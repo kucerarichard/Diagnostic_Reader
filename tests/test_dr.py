@@ -25,7 +25,8 @@ from dr.compile import CompileError, Specimen, build, load_specimen, split_meta,
 from dr.lint import lint
 from dr.regress import RegressionError, compile_cases, load_case, reader_manifest
 from dr.regress import write as write_regression
-from dr.rundir import RunDirError, compiles_in, prepare, slugify
+from dr.rundir import (RunDirError, compiles_in, prepare, slugify, specimen_names,
+                       split_specimens)
 from dr.registry import RegistryError, load_registry, version_ge
 from dr.request import Request, normalize, render_request_line
 from dr.resolve import resolve
@@ -812,7 +813,8 @@ class RunDirTests(unittest.TestCase):
 
     def _prep(self, td, name="couriers", task="read", label=None, text="a poem\n",
               header="", force=False):
-        return prepare(name, task, label, Path(td), text, header, force)
+        return prepare(name, task, label, Path(td), None if text is None else [text],
+                       header, force)
 
     def test_creates_run_and_cards_the_specimen(self):
         with tempfile.TemporaryDirectory() as td:
@@ -885,6 +887,63 @@ class RunDirTests(unittest.TestCase):
             self.assertEqual(compiles_in(run.dir), [])
             (run.out / "build-manifest.json").write_text("{}", encoding="utf-8")
             self.assertEqual(compiles_in(run.dir), ["read"])
+
+    def test_split_on_blank_runs(self):
+        text = "one\nline\n\n\ntwo\nline\n\n\n\nthree\n"
+        self.assertEqual(split_specimens(text, "blank", False),
+                         ["one\nline", "two\nline", "three"])
+
+    def test_single_blank_line_is_a_stanza_break_not_a_split(self):
+        text = "stanza one\nline\n\nstanza two\nline\n"
+        self.assertEqual(split_specimens(text, "blank", False), ["stanza one\nline\n\nstanza two\nline"])
+
+    def test_split_on_a_separator_line(self):
+        text = "one\n---\ntwo\n---\nthree\n"
+        self.assertEqual(split_specimens(text, "---", False), ["one", "two", "three"])
+
+    def test_separator_is_matched_stripped_and_consumed(self):
+        text = "one\n   ---  \ntwo\n"
+        self.assertEqual(split_specimens(text, "---", False), ["one", "two"])
+
+    def test_empty_pieces_are_dropped(self):
+        self.assertEqual(split_specimens("one\n---\n\n---\ntwo\n", "---", False), ["one", "two"])
+
+    def test_split_titles_lifts_a_first_line_followed_by_a_blank(self):
+        text = "Dawn Song\n\nthe poem\nmore\n\n\nNight Song\n\nthe other\nmore\n"
+        got = split_specimens(text, "blank", True)
+        self.assertEqual(got[0], "Title: Dawn Song\n\nthe poem\nmore")
+        self.assertEqual(got[1], "Title: Night Song\n\nthe other\nmore")
+
+    def test_split_titles_leaves_a_chunk_with_no_blank_second_line_alone(self):
+        text = "just\nlines\nhere\n"
+        self.assertEqual(split_specimens(text, "blank", True), ["just\nlines\nhere"])
+
+    def test_split_titles_does_not_double_an_existing_header(self):
+        text = "Title: Given\n\nthe poem\n"
+        self.assertEqual(split_specimens(text, "blank", True), ["Title: Given\n\nthe poem"])
+
+    def test_split_refuses_when_nothing_comes_out(self):
+        with self.assertRaises(RunDirError):
+            split_specimens("\n\n\n", "blank", False)
+
+    def test_several_specimens_are_numbered_and_one_is_not(self):
+        self.assertEqual(specimen_names(1), ["specimen.txt"])
+        self.assertEqual(specimen_names(3),
+                         ["specimen-1.txt", "specimen-2.txt", "specimen-3.txt"])
+
+    def test_run_places_several_and_reuses_them(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = prepare("suite", "read", None, Path(td), ["a\n", "b\n", "c\n"], "", False)
+            self.assertEqual([p.name for p in run.specimens],
+                             ["specimen-1.txt", "specimen-2.txt", "specimen-3.txt"])
+            again = prepare("suite", "workshop", None, Path(td), None, "", False)
+            self.assertEqual(run.specimens, again.specimens)
+
+    def test_changing_the_specimen_count_is_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            prepare("suite", "read", None, Path(td), ["a\n", "b\n"], "", False)
+            with self.assertRaises(RunDirError):
+                prepare("suite", "workshop", None, Path(td), ["a\n"], "", False)
 
     def test_slug(self):
         self.assertEqual(slugify("The Couriers!"), "the-couriers")

@@ -41,8 +41,12 @@ class RunDirError(ValueError):
 class Run:
     dir: Path
     out: Path
-    specimen: Path
+    specimens: List[Path]
     created: bool
+
+    @property
+    def specimen(self) -> Path:
+        return self.specimens[0]
 
 
 def slugify(name: str) -> str:
@@ -77,10 +81,60 @@ def card_header(meta: dict) -> str:
     return "\n".join(lines) + "\n\n" if lines else ""
 
 
+BLANK_RUN = re.compile(r"\n[ \t]*\n[ \t]*\n+")
+
+
+def split_specimens(text: str, sep: str, titles: bool) -> List[str]:
+    """One pasted file into several specimens.
+
+    `sep` is `blank`, meaning a run of two or more blank lines, or a literal line: any line
+    whose stripped text equals `sep` is a separator and is consumed. A single blank line is
+    never a separator, because that is a stanza break.
+
+    With `titles`, a chunk whose first line is followed by a blank line has that line taken
+    as its title and written as a header block. It is opt-in: a poem can open on a short line
+    that is not a title, and guessing silently would put a line of the poem on the card.
+    """
+    text = text.replace("\r\n", "\n")
+    if sep == "blank":
+        chunks = BLANK_RUN.split(text)
+    else:
+        cur, chunks = [], []
+        for line in text.split("\n"):
+            if line.strip() == sep:
+                chunks.append("\n".join(cur)); cur = []
+            else:
+                cur.append(line)
+        chunks.append("\n".join(cur))
+    out = []
+    for c in (c.strip("\n") for c in chunks):
+        if not c.strip():
+            continue
+        out.append(_title_header(c) if titles else c)
+    if not out:
+        raise RunDirError("splitting produced no specimens; check the separator")
+    return out
+
+
+def _title_header(chunk: str) -> str:
+    """Take a first line followed by a blank line as the chunk's title."""
+    if chunk.startswith(tuple(k.title() + ":" for k in CARD_KEYS)):
+        return chunk
+    lines = chunk.split("\n")
+    if len(lines) >= 3 and lines[0].strip() and not lines[1].strip():
+        return f"Title: {lines[0].strip()}\n\n" + "\n".join(lines[2:]).lstrip("\n")
+    return chunk
+
+
 def specimen_body(text: str, header: str) -> str:
     """The canonical text: the supplied card header, or one built from the flags."""
     body = text if text.startswith(tuple(k.title() + ":" for k in CARD_KEYS)) else header + text
     return body if body.endswith("\n") else body + "\n"
+
+
+def specimen_names(n: int) -> List[str]:
+    """One specimen keeps the plain name, so single-specimen runs are unchanged."""
+    return ["specimen.txt"] if n == 1 else [f"specimen-{i}.txt" for i in range(1, n + 1)]
 
 
 def check_specimen(path: Path, body: str, force: bool) -> None:
@@ -102,34 +156,50 @@ def guard_out(out: Path, force: bool) -> None:
             f"--label NAME to put this variant beside it.")
 
 
-def prepare(name: str, task: str, label: Optional[str], root: Path,
-            specimen_text: Optional[str], header: str, force: bool) -> Run:
-    """Resolve the run, place the specimen, and return the paths a compile needs.
+def existing_specimens(run_dir: Path) -> List[Path]:
+    one = run_dir / "specimen.txt"
+    if one.is_file():
+        return [one]
+    return sorted(run_dir.glob("specimen-*.txt"),
+                  key=lambda p: int(re.sub(r"\D", "", p.stem) or 0))
 
-    Every refusal happens before anything is written. The specimen is checked first,
+
+def prepare(name: str, task: str, label: Optional[str], root: Path,
+            specimen_texts: Optional[List[str]], header: str, force: bool) -> Run:
+    """Resolve the run, place the specimens, and return the paths a compile needs.
+
+    Every refusal happens before anything is written. The specimens are checked first,
     because replacing one invalidates every compile in the run that is pinned to it, and
     that is the worse of the two things this guards against.
     """
     slug = slugify(name)
     run_dir, creating = locate(slug, root)
-    sp = run_dir / "specimen.txt"
     out = run_dir / subdir_for(task, label)
 
-    body = None
-    if specimen_text is not None:
-        body = specimen_body(specimen_text, header)
-        check_specimen(sp, body, force)
-    elif not sp.is_file():
+    bodies, paths = None, existing_specimens(run_dir)
+    if specimen_texts:
+        bodies = [specimen_body(t, header) for t in specimen_texts]
+        names = specimen_names(len(bodies))
+        if paths and not force and sorted(p.name for p in paths) != sorted(names):
+            raise RunDirError(
+                f"{run_dir} already holds {', '.join(sorted(p.name for p in paths))} and this "
+                f"command would write {', '.join(names)}. Every compile in this run is pinned "
+                f"to the specimens it read. Pass --force, or use a different --run name.")
+        paths = [run_dir / n for n in names]
+        for p, b in zip(paths, bodies):
+            check_specimen(p, b, force)
+    elif not paths:
         raise RunDirError(
             f"no specimen in {run_dir}. Give --specimen once for a new run; later commands in "
-            f"the same run reuse specimen.txt.")
+            f"the same run reuse what is already there.")
     guard_out(out, force)
 
     run_dir.mkdir(parents=True, exist_ok=True)
-    if body is not None:
-        sp.write_text(body, encoding="utf-8", newline="\n")
+    if bodies is not None:
+        for p, b in zip(paths, bodies):
+            p.write_text(b, encoding="utf-8", newline="\n")
     out.mkdir(parents=True, exist_ok=True)
-    return Run(dir=run_dir, out=out, specimen=sp, created=creating)
+    return Run(dir=run_dir, out=out, specimens=paths, created=creating)
 
 
 def card_stub(run: Run) -> Optional[Path]:

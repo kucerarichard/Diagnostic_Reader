@@ -25,7 +25,8 @@ from .lint import lint
 from .regress import RegressionError, compile_cases
 from .regress import write as write_regression
 from .registry import Registry, RegistryError, load_registry
-from .rundir import RunDirError, card_header, card_stub, compiles_in, prepare
+from .rundir import (RunDirError, card_header, card_stub, compiles_in, prepare,
+                     split_specimens)
 from .request import Request, normalize, render_request_line
 from .resolve import DEFAULT_CHARS_PER_TOKEN, LoadPlan, ResolveError, resolve
 from .snapshot import Snapshot, SnapshotError, load_snapshot
@@ -96,7 +97,18 @@ def add_shared_compile(p: argparse.ArgumentParser) -> None:
                         "second compile of the same task under different options")
     g.add_argument("--runs-dir", type=Path, default=Path("runs"), help="where runs live (default runs)")
     g.add_argument("--force", action="store_true",
-                   help="with --run, replace the canonical specimen or an existing compile")
+                   help="with --run, replace the canonical specimens or an existing compile")
+    g.add_argument("--split-on", nargs="?", const="blank", metavar="SEP",
+                   help="with --run, split one specimen file into several. Bare, or 'blank', "
+                        "splits on a run of two or more blank lines; a single blank line is a "
+                        "stanza break and never splits. Any other value is a separator line, "
+                        "matched on the stripped line and consumed. A separator starting with "
+                        "a dash needs the equals form, --split-on=---, or argparse reads it "
+                        "as a flag")
+    g.add_argument("--split-titles", action="store_true",
+                   help="with --split-on, take each piece's first line as its title when a "
+                        "blank line follows it. Opt-in, since a poem can open on a short line "
+                        "that is not a title")
 
     p.add_argument("--ask", metavar="TEXT", help="free-text operator request appended to the request line")
     p.add_argument("--explain", action="store_true", help="print the load plan instead of compiling")
@@ -459,22 +471,26 @@ def _main(argv: Optional[List[str]]) -> int:
         return 1
     run = None
     out_dir = a.out or Path("compiled-run")
+    if (a.split_on or a.split_titles) and not a.run:
+        print("ERROR: --split-on and --split-titles need --run, since each piece is written "
+              "to its own file in the run directory and hashed there.", file=sys.stderr)
+        return 2
     try:
         if a.run:
             # Read the specimen before the run directory is touched, so that a bad path or a
             # non-text file fails without leaving a half-made run behind. '-' reads stdin.
-            text = None
-            if req.specimens:
-                if len(req.specimens) > 1:
-                    raise RunDirError("--run takes one specimen; the run directory holds one "
-                                      "canonical specimen.txt. Compile the others as their own runs.")
-                text = read_text_file(Path(req.specimens[0]), "specimen")
+            texts = [read_text_file(Path(s), "specimen") for s in req.specimens]
+            if a.split_on:
+                if len(texts) != 1:
+                    raise RunDirError("--split-on takes one file to split; give a single "
+                                      "--specimen, or drop --split-on and pass each file.")
+                texts = split_specimens(texts[0], a.split_on, a.split_titles)
             header = card_header({"title": a.title, "author": a.author, "date": a.date,
                                   "edition": a.edition, "kind": a.kind, "unit": a.unit,
                                   "provenance": a.provenance, "copyright": a.copyright,
                                   "found by": a.found_by})
-            run = prepare(a.run, a.command, a.label, a.runs_dir, text, header, a.force)
-            req.specimens = [str(run.specimen)]
+            run = prepare(a.run, a.command, a.label, a.runs_dir, texts, header, a.force)
+            req.specimens = [str(p) for p in run.specimens]
             out_dir = a.out or run.out
         specimens = load_specimens(req)
         b = build(plan, reg, snap, specimens, part_size=a.part_size)
@@ -494,7 +510,8 @@ def _main(argv: Optional[List[str]]) -> int:
             stub = card_stub(run)
             done = compiles_in(run.dir)
             print(f"Run: {run.dir}{'  (new)' if run.created else ''}")
-            print(f"  specimen: {run.specimen.name}")
+            names = [p.name for p in run.specimens]
+            print(f"  specimen{'s' if len(names) > 1 else ''}: {', '.join(names)}")
             print(f"  compiles: {', '.join(done)}" if done else "")
             if stub:
                 print(f"  started {stub.name}; fill it with tools/run-card.py")

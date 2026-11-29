@@ -109,8 +109,55 @@ The specimen is carded on the way in. Card flags given with `--run` are written 
 `specimen.txt` as a header block, so the saved specimen describes itself and the next command
 needs no flags. A specimen that already carries its own header block is saved unchanged.
 
-`--run` takes one specimen. A run directory holds one canonical specimen; compile others as
-their own runs.
+### Suites
+
+A file is one specimen unless you say otherwise, so a file holding six poems compiles as one
+specimen with one card and one `Length` counting all of it. For a sequence that is one work,
+that is right. For six separate poems it is a misreading written into the card.
+
+`--split-on` cuts one pasted file into several specimens, each written to its own file in the
+run directory and hashed there. It needs `--run`, since that is where the pieces go.
+
+```
+python -m dr read --run thesuite --specimen suite.txt --split-on --split-titles
+```
+
+```
+Run: runs/2026-11-29-thesuite  (new)
+  specimens: specimen-1.txt, specimen-2.txt, specimen-3.txt
+```
+
+They reach the prompt as separate carded specimens, each with its own sha256:
+
+```
+SPECIMEN 1 OF 3: Dawn Song (sha256 027eb9c5ba7f9f08)
+SPECIMEN 2 OF 3: Night Song (sha256 9fbbdfec8d6d7815)
+SPECIMEN 3 OF 3: Noon (sha256 e188fbad2ca854e8)
+```
+
+Bare, or `--split-on blank`, splits on a run of two or more blank lines. A single blank line
+is a stanza break and never splits. Any other value is a separator line, matched on the
+stripped line and consumed:
+
+```
+python -m dr read --run thesuite --specimen suite.txt --split-on=---
+python -m dr read --run thesuite --specimen suite.txt --split-on "* * *"
+```
+
+A separator beginning with a dash needs the equals form. Without it the argument parser reads
+`---` as a flag and refuses the command.
+
+`--split-titles` takes each piece's first line as its title when a blank line follows it, and
+writes it as a header block. It is opt-in because a poem can open on a short line that is not
+a title, and guessing silently would put a line of the poem on the card. A piece that already
+carries a header block is left alone.
+
+Later commands in the run reuse every piece, so `python -m dr workshop --run thesuite` reads
+all three without naming any of them.
+
+One prompt holding several specimens is a different condition from several runs of one
+specimen each. Everything is visible at once, so the voices read the poems against each
+other. For independent readings, use a run per poem.
 
 ### Specimens
 
