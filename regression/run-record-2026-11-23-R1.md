@@ -290,7 +290,7 @@ Under `runs/`, untracked, outside the bundle:
 |---|---|
 | `runs/2026-11-23-R1-sonnet/` | Tier 3 role prompts and `build-manifest.json` for the canonical condition |
 | `runs/2026-11-23-R1-sonnet/source-verification-ledger.md` | the standard R1 should be judged against, read out of the pinned files before any artifact existed, with both hash sets and the condition change recorded |
-| `runs/manual-tier1/R1/` | the Tier 1 R1 condition, reproducible from `regression/tools/` |
+| `runs/manual-tier1/R1/` | the Tier 1 R1 condition as it stood; pinned to boot 0.19 and no longer runnable as written, see that directory's README |
 
 No `reader-output.md` exists in either directory. The ledger was written before the artifact it
 was meant to judge, which is the right order and the only part of the protocol this attempt carried
