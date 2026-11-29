@@ -52,7 +52,7 @@ A reading is six steps, four of them commands and two of them yours. Nothing in 
 ```
 python -m dr inspect poem.txt                                what the compiler will see
 python -m dr read --run swan --specimen poem.txt             compile a prompt
-                                                             paste it; save the reply as output.md
+                                                             upload it; save the reply as output.md
 python -m dr verify runs/.../read/output.md --run runs/...   what the reading did with the poem
 python tools/run-card.py runs/2026-11-29-swan --force        recover the command, with the hashes
 ```
@@ -162,7 +162,7 @@ Three things are refused, because a run directory is a record: overwriting a com
 
 `--out DIR` still writes a compile wherever you point it, for a one-off that does not need a run.
 
-Paste `prompt.md` into the model and save the reply beside it as `output.md`, which is the name the existing runs use and the one `verify` examples assume. A read produces a reading and a workshop a treatment, so the file is named for its place rather than its contents. The directory is then a complete record of what was asked, what was loaded, what was read, and what came back. `tools/run-card.py` fills in the run card from the manifests afterwards; what it cannot reconstruct, and what matters most when a prompt goes to an agent rather than a chat, is which model ran it and what it was told beyond the prompt.
+Give `prompt.md` to the model, by upload where the shell takes one, and save the reply beside it as `output.md`. That is the name the existing runs use and the one the `verify` examples assume; a read produces a reading and a workshop a treatment, so the file is named for its place rather than its contents. The directory is then a complete record of what was asked, what was loaded, what was read, and what came back. `tools/run-card.py` fills in the run card from the manifests afterwards; what it cannot reconstruct, and what matters most when a prompt goes to an agent rather than a chat, is which model ran it and what it was told beyond the prompt.
 
 A regression case works the same way, with `--out` and its own prompt:
 

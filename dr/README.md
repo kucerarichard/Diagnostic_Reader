@@ -131,24 +131,29 @@ A card value sits on one line. A title of any length is fine; a title wrapped on
 line ends the card, and the rest of the block then reads as part of the poem. That used to
 happen silently and now refuses with an error naming the cause.
 
-### Pasting a large prompt
+### Getting the prompt into a model
 
-A prompt is one file and you paste it whole. Above about 200,000 tokens that stops being
-practical in a browser, and a reading of three specimens under two voices at full bundle is
-1.2 MB.
+`prompt.md` is one self-contained file. Upload it. Most chat shells take a file of this
+size, and a reading of three specimens under two voices at full bundle is 1.24 MB.
 
-Two ways down. `--framework tier1-snapshot` cuts the corpora, at the fidelity cost the
-Snapshots section states. Or keep the full bundle and attach it instead of pasting it:
+The file is the whole condition: the framework in load order, the specimen cards, the
+specimens, the LOAD SET repeated, the request line. Nothing has to be attached beside it
+and nothing is assembled in the window.
+
+Two ways down if a shell refuses the size, or takes no uploads and wants text in a box:
+
+`--framework tier1-snapshot` recompiles without the corpora, at the fidelity cost the
+Snapshots section states. The same reading comes to 313 KB.
+
+Or keep the full bundle and split the file:
 
 ```
 python regression/tools/cut-wrapper.py runs/2026-11-29-beauty/read/prompt.md
 ```
 
-That splits the compiled prompt into the part you attach and the part you paste. On the run
-above, 1,233,599 characters become a 11,153-character wrapper and six files to upload. The
-wrapper holds the instructions, the card, the LOAD SET and the request; the files are the
-framework, unchanged. It prints which six to attach, and they come from whichever bundle you
-compiled against.
+That leaves an 11,153-character wrapper to paste and names six framework files to attach
+separately. It is the same condition arriving in two pieces instead of one, and it is worth
+the extra step only when one piece will not go.
 
 ### After a compile
 
