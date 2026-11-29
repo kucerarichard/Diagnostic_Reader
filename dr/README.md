@@ -180,7 +180,7 @@ their card will say instead:
 
 ```
   specimens: specimen-1.txt, specimen-2.txt, specimen-3.txt
-  titles: 2 of 3 pieces have one
+  titles: 2 of 3 pieces carry one
           specimen-2.txt has none, so its card will read "specimen-2"
           --split-titles lifts each piece's first line as its title when a blank line follows it
 ```
@@ -192,7 +192,7 @@ file is the point of the line.
 A lifted title is counted apart, because it is a guess at which line was the title:
 
 ```
-  titles: 3 of 3 pieces have one (3 lifted from first lines)
+  titles: 3 of 3 pieces carry one (3 lifted from first lines)
 ```
 
 On a file whose pieces open on an epigraph rather than a title, `3 lifted` is the prompt to
@@ -352,7 +352,7 @@ python -m dr inspect carson.txt --split-on=--- --author "Anne Carson" --copyrigh
     Author      Anne Carson
     Copyright   in copyright
 
-  titles: 3 of 3 pieces have one
+  titles: 3 of 3 pieces carry one
 ```
 
 It answers the questions that are otherwise only answered by compiling and reading the

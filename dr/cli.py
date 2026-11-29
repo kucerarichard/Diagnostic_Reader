@@ -556,7 +556,7 @@ def _main(argv: Optional[List[str]]) -> int:
                 n = len(run.specimens)
                 got = n - len(untitled)
                 note = f" ({lifted} lifted from first lines)" if lifted else ""
-                print(f"  titles: {got} of {n} piece{'s' if n != 1 else ''} have one{note}")
+                print(f"  titles: {got} of {n} piece{'s' if n != 1 else ''} carry one{note}")
                 for name in untitled:
                     print(f"          {name} has none, so its card will read "
                           f'"{Path(name).stem}"')
@@ -686,7 +686,7 @@ def do_inspect(a: argparse.Namespace) -> int:
 
     titled = sum(1 for p in pieces if p.titled)
     n = len(pieces)
-    print(f"  titles: {titled} of {n} piece{'s' if n != 1 else ''} have one")
+    print(f"  titles: {titled} of {n} piece{'s' if n != 1 else ''} carry one")
     if bad:
         print(f"  {bad} piece{'s' if bad != 1 else ''} will be refused by a compile")
     if not a.split_on and len(raw.split("\n\n\n")) > 1:
