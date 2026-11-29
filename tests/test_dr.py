@@ -511,28 +511,29 @@ class CliCompileTests(unittest.TestCase):
         args = self._suite("Dawn\n\none\n\n\nNight\n\ntwo\n")
         code, out, err = self.run_cli("read", "--quick", *args, "--split-on", "--split-titles")
         self.assertEqual(code, 0, err)
-        self.assertIn("titles: 2 of 2 pieces carry one", out)
-        self.assertNotIn("a piece takes a title only", out)
+        self.assertIn("titles: 2 of 2 pieces have one (2 lifted from first lines)", out)
+        self.assertNotIn("has none", out)
 
     def test_title_count_warns_when_no_blank_line_follows(self):
         args = self._suite("Dawn\none\n\n\nNight\ntwo\n")
         code, out, err = self.run_cli("read", "--quick", *args, "--split-on", "--split-titles")
         self.assertEqual(code, 0, err)
-        self.assertIn("titles: 0 of 2 pieces carry one", out)
+        self.assertIn("titles: 0 of 2 pieces have one", out)
+        self.assertIn('will read "specimen-1"', out)
         self.assertIn("followed by a blank line", out)
 
     def test_title_count_points_at_the_flag_when_it_was_not_given(self):
         args = self._suite("Dawn\n\none\n\n\nNight\n\ntwo\n")
         code, out, err = self.run_cli("read", "--quick", *args, "--split-on")
         self.assertEqual(code, 0, err)
-        self.assertIn("titles: 0 of 2 pieces carry one", out)
-        self.assertIn("pass --split-titles", out)
+        self.assertIn("titles: 0 of 2 pieces have one", out)
+        self.assertIn("--split-titles lifts", out)
 
     def test_a_hand_carded_piece_counts_as_titled(self):
         args = self._suite("Title: Given\n\none\n\n\nNight\n\ntwo\n")
         code, out, err = self.run_cli("read", "--quick", *args, "--split-on", "--split-titles")
         self.assertEqual(code, 0, err)
-        self.assertIn("titles: 2 of 2 pieces carry one", out)
+        self.assertIn("titles: 2 of 2 pieces have one", out)
 
     def test_no_title_line_without_splitting(self):
         code, out, err = self.run_cli("read", "--quick", "--run", "plain",

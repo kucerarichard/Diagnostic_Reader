@@ -175,17 +175,29 @@ is opt-in because a poem can open on a short line that is not a title, and guess
 would put a line of the poem on the card. A piece that already carries a header block is left
 alone.
 
-Splitting reports how many pieces came out with a title, so neither silent case survives the
-first run:
+Splitting reports how many pieces came out with a title, naming any that did not and what
+their card will say instead:
 
 ```
-  specimens: specimen-1.txt, specimen-2.txt
-  titles: 0 of 2 pieces carry one
-          a piece takes a title only when its first line is followed by a blank line
+  specimens: specimen-1.txt, specimen-2.txt, specimen-3.txt
+  titles: 2 of 3 pieces have one
+          specimen-2.txt has none, so its card will read "specimen-2"
+          --split-titles lifts each piece's first line as its title when a blank line follows it
 ```
 
-Without `--split-titles` the same line points at the flag instead. A piece that was already
-carrying its own header block counts as titled.
+A piece with no title falls back to its filename, so the model is told the poem is called
+`specimen-2`, and every quote address and verdict in the reading carries that. Naming the
+file is the point of the line.
+
+A lifted title is counted apart, because it is a guess at which line was the title:
+
+```
+  titles: 3 of 3 pieces have one (3 lifted from first lines)
+```
+
+On a file whose pieces open on an epigraph rather than a title, `3 lifted` is the prompt to
+go and look: the rule takes the first line, so it will have lifted the epigraph. A piece
+carrying its own header block is counted as titled and is never a lift.
 
 Later commands in the run reuse every piece, so `python -m dr workshop --run thesuite` reads
 all three without naming any of them.
