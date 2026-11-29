@@ -556,15 +556,15 @@ def _main(argv: Optional[List[str]]) -> int:
                 n = len(run.specimens)
                 got = n - len(untitled)
                 note = f" ({lifted} lifted from first lines)" if lifted else ""
-                print(f"  titles: {got} of {n} piece{'s' if n != 1 else ''} carry one{note}")
+                print(f"  cards: {got} of {n} piece{'s' if n != 1 else ''} carry a title{note}")
                 for name in untitled:
-                    print(f"          {name} has none, so its card will read "
+                    print(f"         {name} carries none, so its card will read "
                           f'"{Path(name).stem}"')
                 if untitled and not a.split_titles:
-                    print("          --split-titles lifts each piece's first line as its title "
+                    print("         --split-titles lifts each piece's first line as its title "
                           "when a blank line follows it")
                 elif untitled and a.split_titles:
-                    print("          a piece takes a title only when its first line is followed "
+                    print("         a piece takes a title only when its first line is followed "
                           "by a blank line")
             print(f"  compiles: {', '.join(done)}" if done else "")
             if stub:
@@ -686,7 +686,7 @@ def do_inspect(a: argparse.Namespace) -> int:
 
     titled = sum(1 for p in pieces if p.titled)
     n = len(pieces)
-    print(f"  titles: {titled} of {n} piece{'s' if n != 1 else ''} carry one")
+    print(f"  cards: {titled} of {n} piece{'s' if n != 1 else ''} carry a title")
     if bad:
         print(f"  {bad} piece{'s' if bad != 1 else ''} will be refused by a compile")
     if not a.split_on and len(raw.split("\n\n\n")) > 1:
