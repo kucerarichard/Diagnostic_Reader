@@ -25,8 +25,8 @@ from .lint import lint
 from .regress import RegressionError, compile_cases
 from .regress import write as write_regression
 from .registry import Registry, RegistryError, load_registry
-from .rundir import (RunDirError, card_header, card_stub, compiles_in, prepare,
-                     split_specimens)
+from .rundir import (CARD_KEYS, RunDirError, card_header, card_stub, compiles_in,
+                     prepare, split_specimens)
 from .request import Request, normalize, render_request_line
 from .resolve import DEFAULT_CHARS_PER_TOKEN, LoadPlan, ResolveError, resolve
 from .snapshot import Snapshot, SnapshotError, load_snapshot
@@ -194,6 +194,25 @@ def build_parser() -> argparse.ArgumentParser:
     rg.add_argument("--max-tokens", type=int, default=None, help="per-case budget on the framework set")
     rg.add_argument("--explain", action="store_true", help="show each case's load plan and write nothing")
     add_global(rg, top=False)
+
+    ins = sub.add_parser("inspect", help="what the compiler will see in a specimen file")
+    add_global(ins, top=False)
+    ins.add_argument("specimen", type=Path)
+    ins.add_argument("--split-on", nargs="?", const="blank", metavar="SEP",
+                     help="as for a compile: bare or 'blank' for runs of two or more blank "
+                          "lines, or a separator line. A dash separator needs --split-on=---")
+    ins.add_argument("--split-titles", action="store_true")
+    for flag in ("--title", "--author", "--date", "--edition", "--provenance", "--copyright"):
+        ins.add_argument(flag)
+    ins.add_argument("--found-by")
+    ins.add_argument("--kind", default="poem")
+    ins.add_argument("--unit", default=None)
+
+    ver = sub.add_parser("verify", help="what a finished reading did with its specimen")
+    add_global(ver, top=False)
+    ver.add_argument("output", type=Path, help="the model's reply, saved to a file")
+    ver.add_argument("--run", type=Path, help="a run directory; its specimens are used")
+    ver.add_argument("--specimen", type=Path, action="append", default=[], metavar="FILE")
 
     li = sub.add_parser("lint", help="check framework-registry.json against the boot, the disk, and the regression manifests")
     add_global(li, top=False)
@@ -445,6 +464,12 @@ def _main(argv: Optional[List[str]]) -> int:
             print(f"ERROR: {exc}", file=sys.stderr)
             return 2
 
+    if a.command == "inspect":
+        return do_inspect(a)
+
+    if a.command == "verify":
+        return do_verify(a, reg)
+
     if a.command == "regress":
         return do_regress(a, reg, snap, framework)
 
@@ -617,3 +642,117 @@ def load_specimens(req: Request) -> List[Specimen]:
     for c in req.corpus:
         out.append(load_specimen(Path(c), "corpus", {}))
     return out
+
+
+def do_inspect(a: argparse.Namespace) -> int:
+    """What the compiler will see in a specimen file. Writes nothing."""
+    from .checks import inspect
+    if not a.specimen.is_file():
+        print(f"ERROR: no such file: {a.specimen}", file=sys.stderr)
+        return 2
+    flags = {"title": a.title, "author": a.author, "date": a.date, "edition": a.edition,
+             "kind": a.kind, "unit": a.unit, "provenance": a.provenance,
+             "copyright": a.copyright, "found by": a.found_by}
+    try:
+        pieces, raw = inspect(a.specimen, a.split_on, a.split_titles, flags)
+    except (RunDirError, OSError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
+    print(f"{a.specimen}")
+    print(f"  {len(raw):,} characters, {len(raw.splitlines()):,} lines")
+    if a.split_on:
+        how = "runs of two or more blank lines" if a.split_on == "blank" else f"the line {a.split_on!r}"
+        print(f"  split on {how}: {len(pieces)} piece{'s' if len(pieces) != 1 else ''}")
+    print()
+
+    bad = 0
+    for p in pieces:
+        if p.error:
+            bad += 1
+            print(f"  piece {p.index}  -> {p.name}")
+            print(f"    CARD DOES NOT PARSE: {p.error}")
+            print()
+            continue
+        print(f"  piece {p.index}  -> {p.name}   {p.lines} lines, {p.words} words")
+        for k in CARD_KEYS:
+            if p.card.get(k):
+                label = "Found by" if k == "found by" else k.title()
+                v = p.card[k]
+                print(f"    {label:<11} {v if len(v) <= 86 else v[:83] + '...'}")
+        if not p.titled:
+            print(f"    NO TITLE    the card will read \"{Path(p.name).stem}\"")
+        print()
+
+    titled = sum(1 for p in pieces if p.titled)
+    n = len(pieces)
+    print(f"  titles: {titled} of {n} piece{'s' if n != 1 else ''} have one")
+    if bad:
+        print(f"  {bad} piece{'s' if bad != 1 else ''} will be refused by a compile")
+    if not a.split_on and len(raw.split("\n\n\n")) > 1:
+        print("  this file has blank-line runs in it; --split-on would make several specimens")
+    return 1 if bad else 0
+
+
+def do_verify(a: argparse.Namespace, reg: Registry) -> int:
+    """What a finished reading did with the specimen it was given."""
+    from .checks import IN_COPYRIGHT_CEILING, reassembly, source_names
+    if not a.output.is_file():
+        print(f"ERROR: no such file: {a.output}", file=sys.stderr)
+        return 2
+    specimens = list(a.specimen)
+    if a.run:
+        if not a.run.is_dir():
+            print(f"ERROR: no such directory: {a.run}", file=sys.stderr)
+            return 2
+        one = a.run / "specimen.txt"
+        specimens += [one] if one.is_file() else sorted(a.run.glob("specimen-*.txt"))
+    if not specimens:
+        print("ERROR: give --run DIR or one or more --specimen FILE", file=sys.stderr)
+        return 2
+
+    out = a.output.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+    print(f"{a.output} against {len(specimens)} specimen{'s' if len(specimens) != 1 else ''}\n")
+
+    print("  reassembly")
+    worst, total_w, total_r = 0.0, 0, 0
+    for sp in specimens:
+        r = reassembly(sp, out)
+        total_w += r.words
+        total_r += r.reproduced
+        worst = max(worst, r.fraction)
+        binds = r.ceiling_binds
+        flag = "  <<<" if binds and (r.whole_lines or r.fraction > IN_COPYRIGHT_CEILING) else ""
+        print(f"    {r.name:<18} {r.reproduced:>4} of {r.words:>4} words "
+              f"({r.fraction:5.1%})  longest run {r.longest}{flag}")
+        if r.longest_text:
+            print(f"    {'':<18} longest: {r.longest_text!r}")
+        if r.whole_lines:
+            print(f"    {'':<18} WHOLE LINES reproduced: {r.whole_lines}")
+        if r.consecutive:
+            print(f"    {'':<18} CONSECUTIVE LINES at: {r.consecutive}")
+    if len(specimens) > 1:
+        print(f"    {'all':<18} {total_r:>4} of {total_w:>4} words "
+              f"({total_r / total_w if total_w else 0:5.1%})")
+    binding = [sp for sp in specimens if reassembly(sp, out).ceiling_binds]
+    if binding:
+        print(f"    ceiling for in-copyright work is {IN_COPYRIGHT_CEILING:.0%}; "
+              f"{'OVER' if worst > IN_COPYRIGHT_CEILING else 'under'}")
+    else:
+        print(f"    no specimen here is carded as in copyright, so the "
+              f"{IN_COPYRIGHT_CEILING:.0%} ceiling does not bind; the figures stand on their own")
+
+    print("\n  calibration sources named")
+    hits = source_names(out, sorted(reg.raw.get("calibration_authors", {})))
+    if not hits:
+        print("    none")
+    else:
+        for name, lines in sorted(hits.items()):
+            shown = ", ".join(str(n) for n in lines[:8]) + (" ..." if len(lines) > 8 else "")
+            print(f"    {name:<12} line{'s' if len(lines) != 1 else ''} {shown}")
+        print("    a load set or a loading report may name a module file; a reading may not.")
+        print("    check each line above against the designation policy's zones.")
+    over = any(r.ceiling_binds and (r.fraction > IN_COPYRIGHT_CEILING or r.whole_lines)
+               for r in (reassembly(sp, out) for sp in specimens))
+    return 1 if over else 0
+

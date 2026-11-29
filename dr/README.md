@@ -337,6 +337,67 @@ Wrote 2 files to run-R10-D for R10-D
 
 One role is compiled. Suite v0.7 removed the independent evaluator and the LLM adjudicator, so the operator reads the artifact against the case manifest and the suite's criteria. The compiler no longer reads `regression-suite` or `prompt-regime`: those are reference for a person, and a case now compiles from its manifest, its target prompt, and its specimen alone. `regression/tools/` holds the scripts for a hand-run, where the framework is attached as files and only the 3 percent wrapper is pasted, and its README gives the procedure and the by-eye checks.
 
+### inspect
+
+What the compiler will see in a specimen file, before anything is written. No model, no
+compile, nothing created.
+
+```
+python -m dr inspect carson.txt --split-on=--- --author "Anne Carson" --copyright "in copyright"
+```
+
+```
+  piece 1  -> specimen-1.txt   26 lines, 143 words
+    Title       I. I DEDICATE THIS BOOK TO KEATS ...
+    Author      Anne Carson
+    Copyright   in copyright
+
+  titles: 3 of 3 pieces have one
+```
+
+It answers the questions that are otherwise only answered by compiling and reading the
+result: how many pieces the separator produces, what each card will say once the flags are
+merged, which pieces will reach the model with a filename where a title should be, and
+which cards will be refused. Exit code 1 if any card will be refused.
+
+### verify
+
+What a finished reading did with the specimen it was given. Arithmetic only; it judges no
+reading.
+
+```
+python -m dr verify runs/2026-11-29-beauty/read/reading.md --run runs/2026-11-29-beauty
+```
+
+```
+  reassembly
+    specimen.txt         14 of   83 words (16.9%)  longest run 4
+                       longest: 'do not accept it'
+    ceiling for in-copyright work is 25%; under
+
+  calibration sources named
+    Rother       line 18
+    a load set or a loading report may name a module file; a reading may not.
+```
+
+The first half is the kernel's Reassembly Test counted: how much of the poem came back,
+the longest contiguous run, any whole line, any two consecutive lines. Matching is on whole
+words, so `on the mat` is not found inside `on the matter`, and runs under three words are
+ignored because two words of ordinary English appear in any prose about a poem.
+
+The ceiling binds only where the specimen's card says the work is in copyright, which is
+what the kernel says. A public-domain or unknown-status specimen gets the figures and no
+verdict; reporting one against a ceiling that does not apply teaches a reader to ignore the
+check.
+
+The second half lists every line where a calibration source is named. It does not decide
+whether a hit is a leak: a load set and a loading report name module files legitimately and
+a verdict does not, and the designation policy's zones are not marked in the text. It gives
+line numbers so the operator can look.
+
+Exit code 1 only when a binding ceiling is exceeded or a whole line of an in-copyright
+specimen is reproduced.
+
 ### lint
 
 Checks `framework-registry.json` against the boot's Module Registry and Plugin Registry, the files on disk, each file's version line against its file name, and every version floor, then loads every regression case through the resolver. On the current bundle it reproduces the README's Registry Gaps section, plus two notes on R10-A's deliberate fault:
@@ -452,6 +513,8 @@ dr/
   regress.py                regression cases -> reader prompts
   catalog.py                parsers for 7, 12, 13, the kernel's directives, and regression manifests
   lint.py                   consistency checks
+  checks.py                 inspect a specimen before a compile; verify a reading after one
+  rundir.py                 the run-directory convention
   cli.py                    argument grammar and output
 tests/                      the compiler's unit tests (not the regression cases, which are regression/tests/R*/)
   test_dr.py                python -m unittest discover -s tests

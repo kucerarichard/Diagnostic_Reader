@@ -22,6 +22,7 @@ from pathlib import Path
 
 from dr import catalog, cli
 from dr.compile import CompileError, Specimen, build, load_specimen, split_meta, write
+from dr.checks import inspect, reassembly, source_names
 from dr.lint import _lint_doc_commands, _strip_annotation, lint
 from dr.regress import RegressionError, compile_cases, load_case, reader_manifest
 from dr.regress import write as write_regression
@@ -1096,6 +1097,99 @@ class DocCommandTests(unittest.TestCase):
             self.assertEqual(len(errs), 1)
             self.assertIn("--nonsense", errs[0].message)
 
+
+
+class InspectTests(unittest.TestCase):
+    """What the compiler will see, before anything is written."""
+
+    def _file(self, td, body):
+        p = Path(td) / "s.txt"
+        p.write_text(body, encoding="utf-8")
+        return p
+
+    def test_unsplit_file_is_one_piece(self):
+        with tempfile.TemporaryDirectory() as td:
+            pieces, raw = inspect(self._file(td, "a poem\nmore\n"), None, False, {})
+            self.assertEqual(len(pieces), 1)
+            self.assertEqual(pieces[0].name, "specimen.txt")
+            self.assertEqual(pieces[0].lines, 2)
+
+    def test_flags_show_in_every_piece(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = self._file(td, "Title: One\n\na\n---\nTitle: Two\n\nb\n")
+            pieces, _ = inspect(p, "---", False, {"author": "A. Poet", "copyright": "in copyright"})
+            self.assertEqual([x.card["title"] for x in pieces], ["One", "Two"])
+            self.assertTrue(all(x.card["author"] == "A. Poet" for x in pieces))
+            self.assertTrue(all(x.titled for x in pieces))
+
+    def test_an_untitled_piece_is_flagged(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = self._file(td, "Title: One\n\na\n---\nno card here\n")
+            pieces, _ = inspect(p, "---", False, {})
+            self.assertTrue(pieces[0].titled)
+            self.assertFalse(pieces[1].titled)
+
+    def test_a_broken_card_is_reported_not_raised(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = self._file(td, "Title: A Long One\nThat Wrapped\nAuthor: X\n\nbody\n")
+            pieces, _ = inspect(p, None, False, {})
+            self.assertIsNotNone(pieces[0].error)
+            self.assertIn("single line", pieces[0].error)
+
+
+class VerifyTests(unittest.TestCase):
+    """What a reading did with its specimen. Arithmetic only."""
+
+    POEM = "Title: P\nCopyright: in copyright\n\nthe cat sat on the mat\nand then it rained all day\n"
+
+    def _spec(self, td, body=None):
+        p = Path(td) / "specimen.txt"
+        p.write_text(body or self.POEM, encoding="utf-8")
+        return p
+
+    def test_nothing_quoted(self):
+        with tempfile.TemporaryDirectory() as td:
+            r = reassembly(self._spec(td), "A reading that quotes nothing at all.")
+            self.assertEqual(r.reproduced, 0)
+            self.assertEqual(r.longest, 0)
+            self.assertEqual(r.whole_lines, [])
+
+    def test_a_short_quote_is_found_and_measured(self):
+        with tempfile.TemporaryDirectory() as td:
+            r = reassembly(self._spec(td), 'the phrase "the cat sat" does the work')
+            self.assertEqual(r.longest, 3)
+            self.assertEqual(r.reproduced, 3)
+            self.assertEqual(r.whole_lines, [])
+
+    def test_a_whole_line_is_named(self):
+        with tempfile.TemporaryDirectory() as td:
+            r = reassembly(self._spec(td), "it says the cat sat on the mat and stops")
+            self.assertEqual(r.whole_lines, [1])
+
+    def test_consecutive_lines_are_named(self):
+        with tempfile.TemporaryDirectory() as td:
+            out = "the cat sat on the mat\nand then it rained all day"
+            r = reassembly(self._spec(td), out)
+            self.assertEqual(r.whole_lines, [1, 2])
+            self.assertEqual(r.consecutive, [1])
+
+    def test_two_word_overlaps_are_not_counted(self):
+        with tempfile.TemporaryDirectory() as td:
+            r = reassembly(self._spec(td), "on the matter of rain, and then some")
+            self.assertEqual(r.longest, 0)
+
+    def test_the_ceiling_binds_only_on_in_copyright_work(self):
+        with tempfile.TemporaryDirectory() as td:
+            yes = reassembly(self._spec(td), "x")
+            self.assertTrue(yes.ceiling_binds)
+            pd = self.POEM.replace("Copyright: in copyright", "Copyright: public domain")
+            self.assertFalse(reassembly(self._spec(td, pd), "x").ceiling_binds)
+            unk = self.POEM.replace("Copyright: in copyright", "Copyright: unknown")
+            self.assertFalse(reassembly(self._spec(td, unk), "x").ceiling_binds)
+
+    def test_source_names_reports_line_numbers(self):
+        hits = source_names("clean line\nthe Rother module\nalso Rother again\n", ["Rother", "Kowit"])
+        self.assertEqual(hits, {"Rother": [2, 3]})
 
 if __name__ == "__main__":
     unittest.main()
