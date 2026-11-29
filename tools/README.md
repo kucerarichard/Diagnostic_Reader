@@ -25,8 +25,14 @@ The script fills what it can read from the manifests, including a reconstruction
 command from the parsed request, and writes the rest as TODO lines. A card with TODO left in
 it is an incomplete record.
 
-The reconstructed command is close, not guaranteed verbatim. It is built from the request as
-the compiler parsed it, so a flag that left no trace in the request does not come back.
+The command is rebuilt from the request as the compiler parsed it, not from what was typed,
+and the test that matters is whether running it back compiles the same prompt. The suite
+round-trips every task for that: compile, reconstruct, re-run, compare the prompt sha256.
+
+Two flags are deliberately absent and their absence is correct. The card flags are gone
+because they were written into the specimen files the command reads. `--split-on` is gone
+because the pieces it cut are those files. Repeating either would be wrong, and neither
+changes the prompt.
 
 The field most worth filling by hand is what the executor was told beyond the prompt. When a
 prompt is handed to an agent rather than pasted into a chat, the surrounding instructions are

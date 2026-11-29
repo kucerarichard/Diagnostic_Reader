@@ -55,21 +55,97 @@ def prompt_sha(m: dict) -> str:
 
 
 def command_for(task: str, m: dict, out: str = "") -> str:
-    """Reconstruct the command from the parsed request. Close, not guaranteed verbatim."""
+    """Reconstruct the command from the parsed request.
+
+    The manifest records the request as the resolver saw it, not the words typed, so this
+    is rebuilt rather than remembered. It aims at a command that compiles the same prompt:
+    re-running it against the specimens already in the run should reproduce the recorded
+    sha256, and the run card says to check that rather than trust it.
+
+    Two things are deliberately absent. Card flags are gone because they were written into
+    the specimens, which the command reads. --split-on is gone because the pieces it made
+    are those specimens. Both would be wrong to repeat and neither changes the prompt.
+    """
     r = m.get("request", {})
-    parts = ["python -m dr", r.get("task", task)]
-    if r.get("task") == "triangulate":
-        parts = ["python -m dr", "read", "--triangulate"]
+    task = r.get("task", task)
+
+    # The task names in a manifest are modes of `read`, except where they are their own verb.
+    # Keys are the task names framework-registry.json uses, not the flag spellings.
+    READ_MODES = {"quick-read": "--quick", "sidecar": "--sidecar", "triangulate": "--triangulate",
+                  "datum": "--datum", "poetics-scan": "--poetics-scan-only"}
+    if task in READ_MODES:
+        parts = ["python -m dr", "read", READ_MODES[task]]
+    elif task in ("workshop", "scan", "extract"):
+        parts = ["python -m dr", task]
+    else:
+        parts = ["python -m dr", "read"]
+
+    if task == "scan":
+        if r.get("scan_source"):
+            parts.append(r["scan_source"])
+        if r.get("scan_category"):
+            parts += ["--category", r["scan_category"]]
+        if r.get("scan_devices"):
+            parts += ["--devices"] + list(r["scan_devices"])
+        if r.get("scan_or"):
+            parts.append("--or")
+
     if r.get("voices"):
         parts += ["--voices"] + list(r["voices"])
     if r.get("verdict"):
         parts += ["--verdict", r["verdict"]]
+    for v in r.get("counter_voices") or []:
+        parts += ["--counter-voice", v]
+    if r.get("vise"):
+        parts.append("--vise")
+    if r.get("spine"):
+        parts += ["--spine", r["spine"]]
+    if r.get("hermetic"):
+        parts.append("--hermetic")
+    if r.get("battery"):
+        parts.append("--battery")
+    if r.get("ars_poetica"):
+        parts.append("--ars-poetica")
+    if r.get("feedback_bridge"):
+        parts.append("--feedback-bridge")
+    if r.get("rewrites") is True:
+        parts.append("--rewrites")
+    elif r.get("rewrites") is False:
+        parts.append("--no-rewrites")
+    for c in r.get("rewrite_under") or []:
+        parts += ["--rewrite-under", c]
+    if r.get("dial_trial"):
+        parts += ["--dial-trial", r["dial_trial"]]
+    if r.get("contrast_at"):
+        parts += ["--contrast-at", r["contrast_at"]]
+
     for sp in m.get("specimens", []):
-        parts += ["--specimen", sp.get("path", "?").replace("\\", "/")]
+        if sp.get("role") == "specimen" or "role" not in sp:
+            parts += ["--specimen", sp.get("path", "?").replace("\\", "/")]
+    for sp in m.get("specimens", []):
+        if sp.get("role") == "account":
+            parts += ["--account", sp.get("path", "?").replace("\\", "/")]
+        elif sp.get("role") == "corpus":
+            parts += ["--corpus", sp.get("path", "?").replace("\\", "/")]
+
+    if r.get("kind") and r["kind"] != "poem":
+        parts += ["--kind", f'"{r["kind"]}"']
+    if r.get("unit"):
+        parts += ["--unit", r["unit"]]
     if r.get("extensions"):
         parts += ["--extensions"] + list(r["extensions"])
-    if r.get("withhold"):
-        parts += ["--withhold"] + list(r["withhold"])
+    if r.get("plugins"):
+        parts += ["--plugins"] + list(r["plugins"])
+    if r.get("slot_registry"):
+        parts.append("--slot-registry")
+    for flag, key in (("--include", "include"), ("--exclude", "exclude"), ("--withhold", "withhold")):
+        if r.get(key):
+            parts += [flag] + list(r[key])
+    if r.get("no_boot"):
+        parts.append("--no-boot")
+    if m.get("max_tokens"):
+        parts += ["--max-tokens", str(m["max_tokens"])]
+
     snap = m.get("snapshot", "")
     if snap and snap not in (".",):
         parts += ["--framework", snap]

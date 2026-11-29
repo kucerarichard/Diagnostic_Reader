@@ -1,0 +1,182 @@
+{
+  "chars_per_token": 4.0,
+  "excluded": [],
+  "files": [
+    {
+      "name": "0-poetics-boot-hollow-v0_21.md",
+      "reasons": [
+        "entry point"
+      ],
+      "sha256": "9db3c56e6e3f227252d6e331bad98d1dc85a40100f4531bd365617c5ecb8888a",
+      "size": 21140,
+      "stem": "0-poetics-boot-hollow",
+      "step": 0,
+      "version": "0.21"
+    },
+    {
+      "name": "0a-portable-poetics-kernel-v0_3_19.md",
+      "reasons": [
+        "task Full reading"
+      ],
+      "sha256": "2f408d84625414ddc53ce4f6e4c30021c40f0b23a05aa113385a589d338761ff",
+      "size": 125728,
+      "stem": "0a-portable-poetics-kernel",
+      "step": 1,
+      "version": "0.3.19"
+    },
+    {
+      "name": "0c-voice-designations-v0_7.md",
+      "reasons": [
+        "task Full reading"
+      ],
+      "sha256": "ab0b2e67da17db4c0501bebb83cf549f4e755c393ca6cd50caa46c2565f36e29",
+      "size": 21638,
+      "stem": "0c-voice-designations",
+      "step": 2,
+      "version": "0.7"
+    },
+    {
+      "name": "7-device-inventory-extended-v0_4.md",
+      "reasons": [
+        "task Full reading"
+      ],
+      "sha256": "4dde79df1df0c4b32290b694d4f451e73da42dd81f1f50e48613c929be576e44",
+      "size": 85427,
+      "stem": "7-device-inventory-extended",
+      "step": 4,
+      "version": "0.4"
+    },
+    {
+      "name": "1-rother-voice-module-v0_3_1.md",
+      "reasons": [
+        "voice ASSAY"
+      ],
+      "sha256": "39e47be1b787f0e81667fe1a3bdc98b5be965d0b11269dd0f4ef612a3d2279b0",
+      "size": 635387,
+      "stem": "1-rother-voice-module",
+      "step": 5,
+      "version": "0.3.1"
+    },
+    {
+      "name": "4-gonzo-mode-v0_3_1.md",
+      "reasons": [
+        "VISE, ASSAY spine"
+      ],
+      "sha256": "5edf9267357552ecdf385965b4c124b3630a1e44edeb5dca1c26f0686e5f4785",
+      "size": 342789,
+      "stem": "4-gonzo-mode",
+      "step": 6,
+      "version": "0.3.1"
+    }
+  ],
+  "framework_bytes": 1232109,
+  "full_monty_state": "absent",
+  "generator": "dr",
+  "generator_version": "0.2.0",
+  "max_tokens": null,
+  "parts": [
+    {
+      "chars": 1233599,
+      "name": "prompt.md",
+      "sha256": "8cab03d81548ae3527e46c0cfbc413c0e1f8b5933c7e13275ef322badf9b3a07"
+    }
+  ],
+  "plugins": [],
+  "prompt_chars": 1233599,
+  "request": {
+    "account": false,
+    "account_path": null,
+    "ars_poetica": false,
+    "ask": null,
+    "author": null,
+    "battery": false,
+    "contrast_at": null,
+    "copyright": null,
+    "corpus": [],
+    "counter_voices": [],
+    "date": null,
+    "dial_trial": null,
+    "edition": null,
+    "exclude": [],
+    "extensions": [],
+    "feedback_bridge": false,
+    "found_by": null,
+    "hermetic": false,
+    "include": [],
+    "kind": "poem",
+    "no_boot": false,
+    "no_dial_trials": false,
+    "plugins": [],
+    "provenance": null,
+    "rewrite_at": [],
+    "rewrite_under": [],
+    "rewrites": null,
+    "scan_category": null,
+    "scan_devices": [],
+    "scan_or": false,
+    "scan_source": null,
+    "specimens": [
+      "runs\\2026-11-29-beauty\\specimen-1.txt",
+      "runs\\2026-11-29-beauty\\specimen-2.txt",
+      "runs\\2026-11-29-beauty\\specimen-3.txt"
+    ],
+    "spine": "ASSAY",
+    "task": "sidecar",
+    "title": null,
+    "unit": "line",
+    "verdict": null,
+    "vise": true,
+    "voices": [
+      "ASSAY"
+    ],
+    "withhold": []
+  },
+  "request_line": "Full sidecar. ASSAY verdict. VISE verdict, ASSAY spine.",
+  "snapshot": ".",
+  "snapshot_sha256": null,
+  "specimens": [
+    {
+      "meta": {
+        "author": "Anne Carson",
+        "copyright": "in copyright",
+        "edition": "The Beauty Of The Husband. A fictional essay in 29 tangos",
+        "kind": "poem",
+        "provenance": "front matter dedication in three parts, excerpted; in the source each part's Keats epigraph stands above its title, and the titles are hoisted into the card here so the epigraphs fall below them",
+        "title": "I. I DEDICATE THIS BOOK TO KEATS (IS IT YOU WHO TOLD ME KEATS WAS A DOCTOR?) ON GROUNDS THAT A DEDICATION HAS TO BE FLAWED IF A BOOK IS TO REMAIN FREE AND FOR HIS GENERAL SURRENDER TO BEAUTY"
+      },
+      "path": "runs\\2026-11-29-beauty\\specimen-1.txt",
+      "role": "specimen",
+      "sha256": "f388faedbcc8ddb7b19fdc7c615f6e97797067b9818ebe2151d0330713d3eefe"
+    },
+    {
+      "meta": {
+        "author": "Anne Carson",
+        "copyright": "in copyright",
+        "edition": "The Beauty Of The Husband. A fictional essay in 29 tangos",
+        "kind": "poem",
+        "provenance": "front matter dedication in three parts, excerpted; in the source each part's Keats epigraph stands above its title, and the titles are hoisted into the card here so the epigraphs fall below them",
+        "title": "II. BUT A DEDICATION IS ONLY FELICITOUS IF PERFORMED BEFORE WITNESSES—IT IS AN ESSENTIALLY PUBLIC SURRENDER LIKE THAT OF STANDARDS OF BATTLE"
+      },
+      "path": "runs\\2026-11-29-beauty\\specimen-2.txt",
+      "role": "specimen",
+      "sha256": "b848392dd5d06a0dc09f4893bb8469b098903018a01d6784c9b4e403bcb9f19e"
+    },
+    {
+      "meta": {
+        "author": "Anne Carson",
+        "copyright": "in copyright",
+        "edition": "The Beauty Of The Husband. A fictional essay in 29 tangos",
+        "kind": "poem",
+        "provenance": "front matter dedication in three parts, excerpted; in the source each part's Keats epigraph stands above its title, and the titles are hoisted into the card here so the epigraphs fall below them",
+        "title": "III. AND FINALLY A GOOD DEDICATION IS INDIRECT (OVERHEARD, ETC.) AS IF VERDI'S “LA DONNA È MOBILE” HAD BEEN A POEM SCRATCHED ON GLASS"
+      },
+      "path": "runs\\2026-11-29-beauty\\specimen-3.txt",
+      "role": "specimen",
+      "sha256": "2735a6f5ac79871c8bffd1a94fc92c8caa6f57082fd24b9e807e988e09239ded"
+    }
+  ],
+  "task": "Full reading",
+  "token_estimate": 308399,
+  "warnings": [],
+  "withheld": []
+}

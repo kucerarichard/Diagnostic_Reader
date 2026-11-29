@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import ast
 import io
+import shlex
+import importlib.util
 import json
 import shutil
 import subprocess
@@ -1190,6 +1192,94 @@ class VerifyTests(unittest.TestCase):
     def test_source_names_reports_line_numbers(self):
         hits = source_names("clean line\nthe Rother module\nalso Rother again\n", ["Rother", "Kowit"])
         self.assertEqual(hits, {"Rother": [2, 3]})
+
+
+class RunCardCommandTests(unittest.TestCase):
+    """The run card reconstructs a command from the manifest, not from what was typed.
+
+    The only check that means anything is whether running it back compiles the same
+    prompt, so that is the check.
+    """
+
+    def _card_command(self, out_dir):
+        spec = importlib.util.spec_from_file_location("rc", ROOT / "tools" / "run-card.py")
+        rc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(rc)
+        m = json.loads((out_dir / "build-manifest.json").read_text(encoding="utf-8"))
+        return rc.command_for(out_dir.name, m, out_dir.as_posix())
+
+    def _sha(self, out_dir):
+        m = json.loads((out_dir / "build-manifest.json").read_text(encoding="utf-8"))
+        return m["parts"][0]["sha256"]
+
+    def _round_trip(self, *argv):
+        with tempfile.TemporaryDirectory() as td:
+            first = Path(td) / "a"
+            spec = Path(td) / "p.txt"
+            spec.write_text("Title: T\n\na line of verse\nand another\n", encoding="utf-8")
+            args = [a.replace("SPEC", str(spec)) for a in argv]
+            code = cli.main(["--framework", str(ROOT), *args, "--out", str(first)])
+            self.assertEqual(code, 0)
+            cmd = self._card_command(first)
+            self.assertTrue(cmd.startswith("python -m dr "), cmd)
+            again = Path(td) / "b"
+            rerun = shlex.split(cmd)[3:]
+            rerun = rerun[:rerun.index("--out")] if "--out" in rerun else rerun
+            code = cli.main(["--framework", str(ROOT), *rerun, "--out", str(again)])
+            self.assertEqual(code, 0, cmd)
+            self.assertEqual(self._sha(first), self._sha(again),
+                             f"the card's command compiles a different prompt:\n  {cmd}")
+
+    def test_sidecar_round_trips(self):
+        self._round_trip("read", "--specimen", "SPEC")
+
+    def test_vise_and_spine_survive(self):
+        self._round_trip("read", "--voices", "ASSAY", "--vise", "--spine", "ASSAY",
+                         "--specimen", "SPEC")
+
+    def test_triangulation_and_verdict_survive(self):
+        self._round_trip("read", "--triangulate", "--voices", "ASSAY", "PLUMB",
+                         "--verdict", "PLUMB", "--specimen", "SPEC")
+
+    def test_quick_survives(self):
+        self._round_trip("read", "--quick", "--specimen", "SPEC")
+
+    def test_workshop_round_trips(self):
+        self._round_trip("workshop", "--specimen", "SPEC")
+
+    def test_extensions_and_withhold_survive(self):
+        self._round_trip("read", "--voices", "ASSAY", "--extensions", "martino",
+                         "--withhold", "7-device-inventory-extended", "--specimen", "SPEC")
+
+    def test_scan_round_trips(self):
+        self._round_trip("scan", "canon", "--category", "A", "--devices", "apostrophe")
+
+    def test_every_registry_task_is_reachable(self):
+        """A task the registry knows that the reconstruction does not is a silent wrong command."""
+        spec = importlib.util.spec_from_file_location("rc", ROOT / "tools" / "run-card.py")
+        rc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(rc)
+        known = set(json.loads((ROOT / "dr" / "framework-registry.json")
+                               .read_text(encoding="utf-8"))["tasks"])
+        for task in sorted(known):
+            cmd = rc.command_for(task, {"request": {"task": task}, "specimens": []})
+            self.assertTrue(cmd.startswith("python -m dr "), f"{task}: {cmd}")
+            verb = cmd.split()[3]
+            self.assertIn(verb, {"read", "workshop", "scan", "extract"},
+                          f"task {task!r} reconstructs to an unknown subcommand: {cmd}")
+            if task not in ("workshop", "scan", "extract"):
+                self.assertEqual(verb, "read", f"task {task!r} should be a read mode: {cmd}")
+                self.assertTrue(cmd.split()[4].startswith("--"), f"{task}: {cmd}")
+
+    def test_the_task_is_a_read_mode_not_a_subcommand(self):
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "a"
+            spec = Path(td) / "p.txt"
+            spec.write_text("a line\n", encoding="utf-8")
+            cli.main(["--framework", str(ROOT), "read", "--specimen", str(spec), "--out", str(out)])
+            cmd = self._card_command(out)
+            self.assertIn("python -m dr read --sidecar", cmd)
+            self.assertNotIn("dr sidecar", cmd)
 
 if __name__ == "__main__":
     unittest.main()
