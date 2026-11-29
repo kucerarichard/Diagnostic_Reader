@@ -25,7 +25,8 @@ from .lint import lint
 from .regress import RegressionError, compile_cases
 from .regress import write as write_regression
 from .registry import Registry, RegistryError, load_registry
-from .rundir import (CARD_KEYS, RunDirError, card_header, card_stub, compiles_in,
+from .rundir import (CARD_KEYS, COMMAND_FILE, RunDirError, card_header, card_stub,
+                     compiles_in, record_command,
                      prepare, split_specimens)
 from .request import Request, normalize, render_request_line
 from .resolve import DEFAULT_CHARS_PER_TOKEN, LoadPlan, ResolveError, resolve
@@ -537,6 +538,9 @@ def _main(argv: Optional[List[str]]) -> int:
     except (CompileError, OSError, RunDirError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
+    # The manifest records the parsed request and carries no timestamp, so it cannot hold
+    # the command. This can, and it is written for every compile, run directory or not.
+    record_command(out_dir, argv)
     if a.json:
         print(json.dumps({"written": [str(p) for p in written], "manifest": b.manifest}, ensure_ascii=False, indent=2))
     else:

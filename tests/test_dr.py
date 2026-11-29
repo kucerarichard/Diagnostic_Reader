@@ -9,7 +9,7 @@ catalogs do. That is the point.
 from __future__ import annotations
 
 import ast
-import contextlib
+import os
 import io
 import shlex
 import importlib.util
@@ -1234,8 +1234,8 @@ class RunCardTypedCommandTests(unittest.TestCase):
     """The command the operator typed is not the command the manifest can rebuild.
 
     The replay command reads the specimens on disk; the typed one may have read a source
-    file, split it, and written the cards. Nothing records the typed one but the card, so
-    a regenerate that drops it loses the only copy.
+    file, split it, and written the cards. The manifest cannot hold it, so the compile
+    writes it to command.txt and the card reads it from there.
     """
 
     def _script(self):
@@ -1254,52 +1254,75 @@ class RunCardTypedCommandTests(unittest.TestCase):
                   "--out", str(out)])
         return run
 
-    def test_a_pasted_command_survives_force(self):
+    def _card(self, rc, run, *flags):
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc.main([str(run), *flags])
+        return (run / "RUN-CARD.md").read_text(encoding="utf-8"), buf.getvalue()
+
+    def test_the_compile_records_its_own_command(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = self._run_dir(td)
+            recorded = (run / "read" / "command.txt").read_text(encoding="utf-8").strip()
+            self.assertTrue(recorded.startswith("python -m dr "), recorded)
+            self.assertIn("--specimen", recorded)
+            card, said = self._card(self._script(), run)
+            self.assertIn(recorded, card, "the card ignored the recorded command")
+            self.assertIn("read the typed command from command.txt", said)
+
+    def test_quoting_survives_the_round_trip(self):
+        """argv arrives split, so a value with a space has to be re-quoted to paste back."""
+        with tempfile.TemporaryDirectory() as td:
+            run = Path(td) / "a-run"
+            out = run / "read"
+            out.mkdir(parents=True)
+            spec = run / "specimen.txt"
+            spec.write_text("a line of verse\n", encoding="utf-8")
+            cli.main(["--framework", str(ROOT), "read", "--specimen", str(spec),
+                      "--author", "A N Other", "--out", str(out)])
+            line = (out / "command.txt").read_text(encoding="utf-8").strip()
+            self.assertIn("A N Other", line)
+            self.assertEqual(shlex.split(line, posix=(os.name != "nt")).count("A N Other")
+                             + line.count('"A N Other"'), 1,
+                             f"the author value is not quoted as one argument: {line}")
+
+    def test_a_hand_written_command_survives_force(self):
+        """A run compiled before command.txt existed keeps whatever was pasted in."""
         rc = self._script()
         with tempfile.TemporaryDirectory() as td:
             run = self._run_dir(td)
-            with contextlib.redirect_stdout(io.StringIO()):
-                rc.main([str(run)])
+            (run / "read" / "command.txt").unlink()
+            self._card(rc, run)
             card = run / "RUN-CARD.md"
             typed = 'python -m dr read --run x --split-on=--- --author "A N Other"'
             card.write_text(card.read_text(encoding="utf-8").replace(
                 rc.TYPED_PLACEHOLDER, typed), encoding="utf-8")
-
-            buf = io.StringIO()
-            with contextlib.redirect_stdout(buf):
-                rc.main([str(run), "--force"])
-            after = card.read_text(encoding="utf-8")
+            after, said = self._card(rc, run, "--force")
             self.assertIn(typed, after, "the regenerate ate the typed command")
             self.assertNotIn(rc.TYPED_PLACEHOLDER, after)
-            self.assertIn("carried forward", buf.getvalue())
+            self.assertIn("carried forward a hand-written command", said)
 
     def test_the_whole_previous_card_is_kept(self):
         rc = self._script()
         with tempfile.TemporaryDirectory() as td:
             run = self._run_dir(td)
-            with contextlib.redirect_stdout(io.StringIO()):
-                rc.main([str(run)])
+            self._card(rc, run)
             card = run / "RUN-CARD.md"
             card.write_text(card.read_text(encoding="utf-8") +
                             "\na note written by hand\n", encoding="utf-8")
-            with contextlib.redirect_stdout(io.StringIO()):
-                rc.main([str(run), "--force"])
+            self._card(rc, run, "--force")
             prev = run / "RUN-CARD.prev.md"
             self.assertTrue(prev.is_file())
             self.assertIn("a note written by hand", prev.read_text(encoding="utf-8"))
 
-    def test_an_unfilled_placeholder_is_not_carried(self):
+    def test_with_nothing_recorded_the_placeholder_stays(self):
         rc = self._script()
         with tempfile.TemporaryDirectory() as td:
             run = self._run_dir(td)
-            with contextlib.redirect_stdout(io.StringIO()):
-                rc.main([str(run)])
-            buf = io.StringIO()
-            with contextlib.redirect_stdout(buf):
-                rc.main([str(run), "--force"])
-            self.assertNotIn("carried forward", buf.getvalue())
-            self.assertIn(rc.TYPED_PLACEHOLDER,
-                          (run / "RUN-CARD.md").read_text(encoding="utf-8"))
+            (run / "read" / "command.txt").unlink()
+            card, said = self._card(rc, run)
+            self.assertIn(rc.TYPED_PLACEHOLDER, card)
+            self.assertNotIn("carried forward", said)
 
 
 class RunCardCommandTests(unittest.TestCase):

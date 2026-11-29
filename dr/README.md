@@ -82,8 +82,16 @@ The directory, the canonical specimen and a run-card stub are made for you:
 runs/2026-11-29-couriers/
   specimen.txt          carded from the flags, hashed by every compile in this run
   RUN-CARD.md
-  read/                 prompt.md, build-manifest.json
+  read/                 prompt.md, build-manifest.json, command.txt
 ```
+
+`command.txt` is the command you typed, written by the compile itself. Every compile
+writes one, run directory or not, because the manifest cannot: it records the request as
+the resolver parsed it and carries no timestamp, so that identical inputs produce an
+identical manifest. The command that read a source file, split it into three and wrote the
+cards is not recoverable from that, and a shell history dies with its terminal. One line
+per compile, so `cat runs/*/*/command.txt` is the history of everything ever compiled
+here.
 
 The specimen is written once and reused, so later commands need no `--specimen`:
 
@@ -162,7 +170,13 @@ python tools/run-card.py runs/2026-11-29-beauty --force
 ```
 
 `--run` leaves a stub `RUN-CARD.md` when it makes the directory. This fills it from the
-manifests, and it is where the command survives.
+manifests and from the `command.txt` each compile left behind, and it is where the whole
+condition ends up on one page.
+
+There is nothing to paste. Right after a compile the card is still the stub, and the typed
+command is sitting in `runs/<run>/<task>/command.txt`; running this is what moves it onto
+the card. The only fields left by hand are the ones no file knows: which model ran the
+prompt, what it was told beyond the prompt, and what you made of the result.
 
 The command is stored nowhere else. `build-manifest.json` records the request as the
 resolver parsed it, which is not what you typed, and shell history lives somewhere else and
@@ -514,7 +528,7 @@ G         Pragmatic and Ethical Devices         22
 python -m unittest discover -s tests
 ```
 
-132 tests, standard library only, under three seconds. They read the framework files in the repository root, so counts and load sets pinned in them move when the bundle does; that is the point.
+148 tests, standard library only, under four seconds. They read the framework files in the repository root, so counts and load sets pinned in them move when the bundle does; that is the point.
 
 | Group | Pins |
 |---|---|

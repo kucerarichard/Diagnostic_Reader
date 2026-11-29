@@ -21,11 +21,14 @@ compile that is already there. Both guards exist because a run directory is a re
 """
 from __future__ import annotations
 
+import os
 import re
+import shlex
+import sys
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
-from typing import List, Optional
+from typing import List, Optional, Sequence
 
 SLUG_RE = re.compile(r"[^a-z0-9]+")
 DATED_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-")
@@ -232,6 +235,42 @@ def prepare(name: str, task: str, label: Optional[str], root: Path,
     return Run(dir=run_dir, out=out, specimens=paths, created=creating)
 
 
+COMMAND_FILE = "command.txt"
+
+
+def _quote(arg: str) -> str:
+    """Quote one argument so the recorded line can be pasted back into this platform's shell.
+
+    argv arrives already split, so the quoting the operator typed is gone and has to be
+    rebuilt. The rules differ between shells, so each platform gets a line its own shell
+    will parse: POSIX quoting through shlex, and double quotes on Windows, where a literal
+    double quote inside a value is doubled the way cmd and PowerShell both read it.
+    """
+    if arg and not any(c in arg for c in ' \t\n"\'\\|&<>^$`(){}[];*?#~='):
+        return arg
+    if os.name != "nt":
+        return shlex.quote(arg)
+    return '"' + arg.replace('"', '""') + '"'
+
+
+def record_command(out_dir: Path, argv: Optional[Sequence[str]] = None) -> Optional[Path]:
+    """Write the command as typed beside the compile it produced.
+
+    The manifest cannot hold this. It records the request as the resolver parsed it and
+    carries no timestamp, so that identical inputs produce an identical manifest; the
+    command that split a source file into specimens is not recoverable from it, and a
+    shell history dies with its terminal. One line per compile, next to the manifest.
+    """
+    args = list(sys.argv[1:] if argv is None else argv)
+    line = " ".join(["python", "-m", "dr"] + [_quote(a) for a in args])
+    try:
+        path = out_dir / COMMAND_FILE
+        path.write_text(line + "\n", encoding="utf-8", newline="\n")
+        return path
+    except OSError:
+        return None
+
+
 def card_stub(run: Run) -> Optional[Path]:
     """Start a RUN-CARD.md if the run has none. tools/run-card.py fills it properly."""
     card = run.dir / "RUN-CARD.md"
@@ -243,10 +282,11 @@ def card_stub(run: Run) -> Optional[Path]:
         "```\n"
         f"python tools/run-card.py {run.dir.as_posix()} --force\n"
         "```\n\n"
-        "That reconstructs the commands and the conditions. What it cannot reconstruct, and\n"
-        "what matters most when a prompt is handed to an agent rather than pasted into a\n"
-        "chat, is which model ran it and what it was told beyond the prompt. Suite section 5\n"
-        "asks for both and nothing else records them.\n",
+        "That reconstructs the conditions, and picks up the command you typed from the\n"
+        "command.txt each compile leaves beside its manifest. What it cannot reconstruct,\n"
+        "and what matters most when a prompt is handed to an agent rather than pasted into\n"
+        "a chat, is which model ran it and what it was told beyond the prompt. Suite\n"
+        "section 5 asks for both and nothing else records them.\n",
         encoding="utf-8", newline="\n")
     return card
 

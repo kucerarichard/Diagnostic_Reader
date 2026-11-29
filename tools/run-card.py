@@ -19,9 +19,11 @@ one.
 
 Each task carries two commands. The replay command is reconstructed from the manifest and
 compiles the same prompt from the specimens on disk. The typed command is the one the
-operator ran, which may have read a source file, split it, and written the cards, and
-which nothing on disk records. Regenerating with --force carries the typed command
-forward and keeps the whole previous card at RUN-CARD.prev.md.
+operator ran, which may have read a source file, split it, and written the cards; `dr`
+records it at compile time in command.txt beside the manifest, and this reads it from
+there. A run compiled before that existed leaves the block to be filled by hand, and
+regenerating with --force carries a hand-filled block forward and keeps the whole
+previous card at RUN-CARD.prev.md.
 
 Standard library only, Python 3.9 or later, same as the dr package.
 """
@@ -61,6 +63,24 @@ def prompt_sha(m: dict) -> str:
 
 
 TYPED_PLACEHOLDER = "TODO paste the command you ran, before the shell forgets it"
+
+
+def recorded_commands(run_dir: Path) -> dict:
+    """The command each compile recorded for itself, keyed by task.
+
+    `dr` writes command.txt beside every build-manifest.json, so for any run compiled
+    since that landed there is nothing to paste. An older run has no such file, and its
+    typed command is whatever the operator put on the card by hand.
+    """
+    found = {}
+    for cp in sorted(run_dir.glob("*/command.txt")):
+        try:
+            line = cp.read_text(encoding="utf-8").strip()
+        except OSError:
+            continue
+        if line:
+            found[cp.parent.name] = line
+    return found
 
 
 def typed_commands(card: Path) -> dict:
@@ -207,6 +227,7 @@ def main(argv=None) -> int:
     if card.exists() and not a.force:
         print(f"ERROR: {card} exists; pass --force to overwrite", file=sys.stderr); return 2
     carried = typed_commands(card) if card.exists() else {}
+    recorded = recorded_commands(a.run_dir)
     found = manifests(a.run_dir)
     if not found:
         print(f"ERROR: no */build-manifest.json under {a.run_dir}", file=sys.stderr); return 2
@@ -224,7 +245,7 @@ def main(argv=None) -> int:
     for task, m in found:
         snap = m.get("snapshot", "?")
         L += [f"## {task}", "", "As typed:", "",
-              "```", carried.get(task, TYPED_PLACEHOLDER), "```", "",
+              "```", recorded.get(task) or carried.get(task) or TYPED_PLACEHOLDER, "```", "",
               "Replay, reconstructed from the manifest. It reads the specimens already in",
               "the run, so the card flags and --split-on are absent by design:", "",
               "```", command_for(task, m, f"{a.run_dir.as_posix()}/{task}"), "```", "",
@@ -263,14 +284,20 @@ def main(argv=None) -> int:
           "## Limitations", "",
           "TODO fidelity limits, absent files, anything the run could not establish.", ""]
 
-    if card.exists():
+    # The stub dr writes is machine-made and holds nothing an operator put there, so
+    # backing it up would only leave litter in every new run.
+    stub = card.exists() and "Started by `dr --run`" in card.read_text(encoding="utf-8")
+    if card.exists() and not stub:
         prev = card.with_suffix(".prev.md")
         prev.write_text(card.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
         print(f"previous card kept at {prev}")
     card.write_text("\n".join(L), encoding="utf-8", newline="\n")
     todos = sum(1 for line in L if line.lstrip().startswith("TODO"))
-    if carried:
-        print(f"carried forward the typed command for: {', '.join(sorted(carried))}")
+    if recorded:
+        print(f"read the typed command from command.txt for: {', '.join(sorted(recorded))}")
+    hand = sorted(k for k in carried if k not in recorded)
+    if hand:
+        print(f"carried forward a hand-written command for: {', '.join(hand)}")
     print(f"wrote {card} from {len(found)} manifest(s); {todos} TODO lines for you to fill")
     return 0
 

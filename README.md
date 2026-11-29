@@ -40,7 +40,7 @@ Limits. The apparatus has no retrieval: it reads the specimen you supply, as `--
 Run everything from the repository root with `python -m dr`. Python 3.9 or later; on Windows, `py -3` stands in for `python` when it isn't on the path. The three commands that prove an install:
 
 ```
-python -m unittest discover -s tests          132 tests, OK (the compiler's own tests; the regression cases are regression/tests/)
+python -m unittest discover -s tests          148 tests, OK (the compiler's own tests; the regression cases are regression/tests/)
 python -m dr lint                             0 errors; the six warnings are the Registry Gaps below
 python -m dr list tests                       fourteen regression cases
 ```
@@ -54,10 +54,10 @@ python -m dr inspect poem.txt                                what the compiler w
 python -m dr read --run swan --specimen poem.txt             compile a prompt
                                                              upload it; save the reply as output.md
 python -m dr verify runs/.../read/output.md --run runs/...   what the reading did with the poem
-python tools/run-card.py runs/2026-11-29-swan --force        recover the command, with the hashes
+python tools/run-card.py runs/2026-11-29-swan --force        gather it all onto one card
 ```
 
-Re-run the last one with `--force` after any compile and the card stays current; it recovers a command for every compile in the run, so three variants come back as three commands. It is the only place a command is kept, since the manifest stores the parsed request rather than what you typed.
+Nothing in that sequence asks you to copy a command down. The compile writes what you typed to `command.txt` beside its manifest, quoting rebuilt so it pastes back, and the run card picks it up from there. Re-run the last command with `--force` after any compile and the card stays current; it covers every compile in the run, so three variants come back as three commands, each with its own hashes.
 
 The two that are yours are the paste and the reading of what comes back. Neither is automated here and neither will be: the first needs a model you choose, and the second is the thing the apparatus exists to let you do.
 
@@ -127,7 +127,7 @@ The compiler keeps the specimen's bytes as given and records their sha256 in the
 
 ### Output
 
-Each compile writes two files: `prompt.md`, which is the one thing you paste into a model, and `build-manifest.json`, which records the request, every framework file with its hash, the specimen with its hash, and the token estimate. Nothing in either carries a timestamp, so the same inputs produce the same bytes on any machine.
+Each compile writes three files. `prompt.md` is the one thing you give to a model. `build-manifest.json` records the request, every framework file with its hash, the specimen with its hash, and the token estimate; nothing in it carries a timestamp, so the same inputs produce the same bytes on any machine. `command.txt` is the one line you typed, which is exactly what a timestamp-free manifest cannot hold, written so it pastes back into the shell you used.
 
 `--run NAME` is the short way to work. It makes the directory, saves the specimen inside it, and gives each compile its own subdirectory, so nothing has to be created or named by hand and no path is repeated:
 
@@ -141,7 +141,7 @@ python -m dr read --run apple-picking --vise --spine ASSAY --label vise
 runs/2026-11-29-apple-picking/
   specimen.txt          carded from the flags, hashed by every compile here
   RUN-CARD.md           started for you
-  read/                 prompt.md, build-manifest.json
+  read/                 prompt.md, build-manifest.json, command.txt
   workshop/
   read-vise/
 ```
@@ -162,7 +162,7 @@ Three things are refused, because a run directory is a record: overwriting a com
 
 `--out DIR` still writes a compile wherever you point it, for a one-off that does not need a run.
 
-Give `prompt.md` to the model, by upload where the shell takes one, and save the reply beside it as `output.md`. That is the name the existing runs use and the one the `verify` examples assume; a read produces a reading and a workshop a treatment, so the file is named for its place rather than its contents. The directory is then a complete record of what was asked, what was loaded, what was read, and what came back. `tools/run-card.py` fills in the run card from the manifests afterwards; what it cannot reconstruct, and what matters most when a prompt goes to an agent rather than a chat, is which model ran it and what it was told beyond the prompt.
+Give `prompt.md` to the model, by upload where the shell takes one, and save the reply beside it as `output.md`. That is the name the existing runs use and the one the `verify` examples assume; a read produces a reading and a workshop a treatment, so the file is named for its place rather than its contents. The directory is then a complete record of what was asked, what was loaded, what was read, and what came back. `tools/run-card.py` gathers it onto the run card afterwards, taking the conditions from the manifests and the commands from the `command.txt` files, so nothing has to be copied down by hand. The two things no file knows are which model ran the prompt and what it was told beyond the prompt, and those matter most when a prompt goes to an agent rather than a chat.
 
 A regression case works the same way, with `--out` and its own prompt:
 
@@ -172,7 +172,7 @@ python -m dr regress --cases R1 --out runs/2026-11-24-R1
 
 then `reader-output.md` saved beside the prompt, and the operator's reading of it against the case manifest and the suite's criteria. `regression/README.md` has the procedure and a guide to the fourteen cases, and `regression/tools/README.md` has the cheaper form of it, where the framework is attached as files and only the wrapper is pasted.
 
-Under version control, keep the outputs and the manifests and drop the prompts: a prompt regenerates from the manifest's request and hashes, and fourteen of them come to 47 MB. The `.gitignore` ignores the compiler's default output directories (`compiled-run/`, `compiled-regression/`), any `run-*/` scratch directory, and prompt files inside `runs/`, while leaving the rest of `runs/` to be committed.
+Under version control, keep the outputs, the manifests and the commands, and drop the prompts: a prompt regenerates from the manifest's request and hashes, and fourteen of them come to 47 MB. The `.gitignore` ignores the compiler's default output directories (`compiled-run/`, `compiled-regression/`), any `run-*/` scratch directory, and prompt files inside `runs/`, while leaving the rest of `runs/` to be committed.
 
 If the interface caps a single paste below the prompt's size, `--part-size 400000` splits at file boundaries into `prompt-partNofM.md`, each opening with a line saying so.
 

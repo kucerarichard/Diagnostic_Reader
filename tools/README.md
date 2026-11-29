@@ -43,9 +43,10 @@ is correct: the card flags are gone because they were written into the specimen 
 command reads, and `--split-on` is gone because the pieces it cut are those files.
 Repeating either would be wrong, and neither changes the prompt.
 
-**As typed** is the command you actually ran, which the script cannot know. For the Carson
-run the two differ a good deal, because the typed one did work that the replay command no
-longer has to do:
+**As typed** is the command you actually ran. The compile writes it to `command.txt`
+beside its own manifest and this reads it from there, so for any run compiled since that
+landed there is nothing to paste. For the Carson run the two commands differ a good deal,
+because the typed one did work that the replay command no longer has to do:
 
 ```
 python -m dr read --run beauty --specimen ../carson_the_beauty.txt --split-on=--- \
@@ -65,11 +66,12 @@ is how the first command chose the output path and `--sidecar` is what the resol
 of a bare `read`. Both compile the same prompt from here on; only the first one would
 rebuild the run from the source.
 
-Paste the typed command in. It is the one you will search for in six months, and the shell
-history is not where it will be. `--force` carries a filled block forward to the new card,
-so re-running the script after each compile costs nothing, and the whole previous card is
-kept at `RUN-CARD.prev.md` in case something else was lost with it. That file is
-gitignored.
+The typed one is what you will search for in six months, and the shell history is not
+where it will be. A run compiled before `command.txt` existed has an empty block to fill
+by hand; `--force` carries a hand-filled block forward to the new card, so re-running the
+script after each compile costs nothing either way. The whole previous card is kept at
+`RUN-CARD.prev.md` in case something else was lost with it. That file is gitignored;
+`command.txt` is not, because it is part of the record.
 
 The field most worth filling by hand is what the executor was told beyond the prompt. When a
 prompt is handed to an agent rather than pasted into a chat, the surrounding instructions are
