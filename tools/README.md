@@ -29,6 +29,9 @@ It reads every compile in the run directory, so re-running it after each compile
 card current for the whole run: a read, a workshop and a labelled variant come back as three
 commands under three headings, each with its own hashes.
 
+`python -m dr runs` reports which run cards are still stubs and which have TODO lines left,
+so there is no need to remember which runs this was last run against.
+
 The command is rebuilt from the request as the compiler parsed it, not from what was typed,
 and the test that matters is whether running it back compiles the same prompt. The suite
 round-trips every task for that: compile, reconstruct, re-run, compare the prompt sha256.

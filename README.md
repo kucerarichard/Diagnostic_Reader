@@ -59,7 +59,20 @@ python tools/run-card.py runs/2026-11-29-swan --force        gather it all onto 
 
 Nothing in that sequence asks you to copy a command down. The compile writes what you typed to `command.txt` beside its manifest, quoting rebuilt so it pastes back, and the run card picks it up from there. Re-run the last command with `--force` after any compile and the card stays current; it covers every compile in the run, so three variants come back as three commands, each with its own hashes.
 
-Come back to it weeks later and `python -m dr runs` says where each run stopped:
+The two that are yours are the paste and the reading of what comes back. Neither is automated here and neither will be: the first needs a model you choose, and the second is the thing the apparatus exists to let you do.
+
+Everything else can be skipped, with the cost named. `inspect` only matters when a file might not be shaped the way you think. `verify` only matters when the specimen is in copyright or you want the numbers. Skipping the run card costs the gathering and nothing else: the command is in `command.txt` and the condition is in the manifest either way, but no one page holds the whole run. A reading compiled, pasted and read is a complete use of this apparatus, and the other two commands are there when you want them.
+
+Run a second reading of the same poem under different voices with `--label`, or never. Run one of the fourteen regression cases, or none. Nothing is waiting.
+
+### Coming back
+
+Stopping is the normal case, and the cost of stopping is forgetting where you were. `python -m dr runs` reads the disk and says, for each run, what the next thing to do is:
+
+```
+python -m dr runs
+python -m dr runs --pending
+```
 
 ```
 runs/
@@ -71,13 +84,9 @@ runs/
   1 of 3 runs with something left to do
 ```
 
-It reads the disk and reports what is there, so it is honest about one thing: nothing records that `verify` was run, and it does not pretend otherwise. `--pending` drops the finished ones.
+The stages it names are the loop's own, in order: a compile with no `output.md` beside it is waiting for its reply, a run card still in the state `--run` left it is waiting to be filled, and a filled card with TODO lines on it is waiting on you. The first unfinished one is what it reports, with the subdirectory, so the answer is a next step rather than a status word.
 
-The two that are yours are the paste and the reading of what comes back. Neither is automated here and neither will be: the first needs a model you choose, and the second is the thing the apparatus exists to let you do.
-
-Everything else can be skipped, with the cost named. `inspect` only matters when a file might not be shaped the way you think. `verify` only matters when the specimen is in copyright or you want the numbers. Skipping the run card costs the command: the manifest keeps the parsed request and the hashes, so the condition survives, but what you typed does not. A reading compiled, pasted and read is a complete use of this apparatus, and the other three commands are there when you want them.
-
-Run a second reading of the same poem under different voices with `--label`, or never. Run one of the fourteen regression cases, or none. Nothing is waiting.
+It reports what is on disk and nothing else. Nothing records that `verify` was run, so a run marked `done` means its replies are saved and its card is clean, which is not the same as a run you have finished reading. `--pending` drops the finished ones; `--json` carries the lot. `dr/README.md` has the full output, including how a directory of `--out` compiles is listed apart from the runs.
 
 ### Looking around
 

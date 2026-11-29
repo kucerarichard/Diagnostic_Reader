@@ -105,7 +105,8 @@ compile of the one specimen. `--label` is what puts a second compile of the same
 the first rather than on top of it.
 
 A run is found by its slug, not its date, so a command issued days later lands in the same
-directory. `--runs-dir` moves the root from `runs`.
+directory. `--runs-dir` moves the root from `runs`. `python -m dr runs` lists what is under
+that root and where each one stopped, which is the command for a return after a long gap.
 
 Three refusals, because a run directory is a record. A compile that already exists is not
 overwritten; a canonical specimen is not replaced with different text, since every compile in
@@ -177,6 +178,9 @@ There is nothing to paste. Right after a compile the card is still the stub, and
 command is sitting in `runs/<run>/<task>/command.txt`; running this is what moves it onto
 the card. The only fields left by hand are the ones no file knows: which model ran the
 prompt, what it was told beyond the prompt, and what you made of the result.
+
+`python -m dr runs` says which cards are still stubs and which have TODO lines left, so
+the cards that want attention do not have to be remembered.
 
 The command is stored nowhere else. `build-manifest.json` records the request as the
 resolver parsed it, which is not what you typed, and shell history lives somewhere else and
@@ -672,7 +676,7 @@ dr/
   catalog.py                parsers for 7, 12, 13, the kernel's directives, and regression manifests
   lint.py                   consistency checks
   checks.py                 inspect a specimen before a compile; verify a reading after one
-  rundir.py                 the run-directory convention
+  rundir.py                 the run-directory convention; the command record; the survey behind dr runs
   cli.py                    argument grammar and output
 tests/                      the compiler's unit tests (not the regression cases, which are regression/tests/R*/)
   test_dr.py                python -m unittest discover -s tests
