@@ -40,10 +40,28 @@ Limits. The apparatus has no retrieval: it reads the specimen you supply, as `--
 Run everything from the repository root with `python -m dr`. Python 3.9 or later; on Windows, `py -3` stands in for `python` when it isn't on the path. The three commands that prove an install:
 
 ```
-python -m unittest discover -s tests          79 tests, OK (the compiler's own tests; the regression cases are regression/tests/)
+python -m unittest discover -s tests          132 tests, OK (the compiler's own tests; the regression cases are regression/tests/)
 python -m dr lint                             0 errors; the six warnings are the Registry Gaps below
 python -m dr list tests                       fourteen regression cases
 ```
+
+### The loop
+
+A reading is six steps, four of them commands and two of them yours. Nothing in it runs on a schedule and nothing accumulates if you stop.
+
+```
+python -m dr inspect poem.txt                                what the compiler will see
+python -m dr read --run swan --specimen poem.txt             compile a prompt
+                                                             paste it; save the reply as reading.md
+python -m dr verify runs/.../read/reading.md --run runs/...  what the reading did with the poem
+python tools/run-card.py runs/2026-11-29-swan --force        the record of how it was run
+```
+
+The two that are yours are the paste and the reading of what comes back. Neither is automated here and neither will be: the first needs a model you choose, and the second is the thing the apparatus exists to let you do.
+
+Everything else can be skipped. `inspect` only matters when a file might not be shaped the way you think. `verify` only matters when the specimen is in copyright or you want the numbers. The run card only matters if you expect to care later how a run was made. A reading compiled, pasted and read is a complete use of this apparatus, and the other three commands are there when you want them.
+
+Run a second reading of the same poem under different voices with `--label`, or never. Run one of the fourteen regression cases, or none. Nothing is waiting.
 
 ### Looking around
 
@@ -1227,6 +1245,8 @@ The default register is plain procedural English. It uses no em dashes and no de
 ## Outstanding
 
 These items come from the boot's Outstanding list, the catalog, the workshop, the registry, and a check of this bundle against the boot.
+
+It is a record of what is known to be unfinished, not a queue. Nothing here blocks a reading, and an item can sit for a year without costing anything. The list exists so that a gap found once is not rediscovered, and so that a reading that trips over one can tell an apparatus defect from its own.
 
 Audits:
 

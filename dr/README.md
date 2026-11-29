@@ -451,7 +451,7 @@ G         Pragmatic and Ethical Devices         22
 python -m unittest discover -s tests
 ```
 
-79 tests, standard library only, under a second. They read the framework files in the repository root, so counts and load sets pinned in them move when the bundle does; that is the point.
+132 tests, standard library only, under three seconds. They read the framework files in the repository root, so counts and load sets pinned in them move when the bundle does; that is the point.
 
 | Group | Pins |
 |---|---|
@@ -494,11 +494,53 @@ Written beside the prompt. It records the generator version, the request as pars
 
 ## Budget
 
-The voice modules are the bulk of any plan; 95 percent of each one is its source corpus, which is the calibration and stays. A compact mode that stripped revision notes was measured at 0.7 percent of the bundle and was not built. The lever is which voices you load: `explain` shows the cost of each, and `--max-tokens` refuses a plan that will not fit.
+The voice modules are the bulk of any plan, and almost none of that bulk is instructions. `1-rother-voice-module` is 635 KB, of which the analytical header is 35 KB and the rest is a corpus of the critic's published prose. The style mode is 343 KB against a 24 KB header. A compact mode that stripped revision notes was measured at 0.7 percent of the bundle and was not built, because the revision notes are not where the weight is.
 
-## Snapshots
+Two levers. The first is which voices you load: `explain` prices each one, and `--max-tokens` refuses a plan that will not fit. The second is whether you load their corpora at all, which is the next section.
 
-`--framework` takes a directory or a ZIP. A ZIP may hold the files under one top-level folder; the loader finds the folder that holds the kernel. Files are resolved by unversioned stem; when two releases of one stem are present the higher version wins and `lint` reports the pair. Each file's version comes from its header line (`Version:`, `Module version:`, `## Revision Note (vX)`), with the file name as fallback.
+## Snapshots and corpus tiers
+
+`--framework` points at a bundle other than the repository. The use for it is a bundle with the voice corpora cut out.
+
+Each voice module declares its own loading tiers. From `1-rother-voice-module`:
+
+> Tier 1: this header. Use for ordinary Rother-mode deployment.
+>
+> Tier 3: full corpus. Load when a Rother-mode verdict needs maximum fidelity or when a specimen falls outside the Tier 2 range.
+
+The workshop says it flatly: the tiering is a cost rule, and the full corpus is not to be loaded when the header carries the task. `dr` has no tier flag. It loads whole files, so every compile is Tier 3 whether or not the task wants it.
+
+`regression/tools/make-tier1-snapshot.py` builds the Tier 1 bundle. It copies the framework into `tier1-snapshot/`, which `.gitignore` drops, and cuts each voice module and the two source-bearing modes at their own corpus markers, putting a section headed `CORPUS: NOT LOADED (TIER 1)` in place of what it removed so the absence reads as a declared tier rather than a loading fault.
+
+```
+python regression/tools/make-tier1-snapshot.py
+python -m dr read --specimen poem.txt --voices ASSAY --vise --spine ASSAY --framework tier1-snapshot
+```
+
+Where the saving comes from, on that request:
+
+```
+  file                                    Tier 3    Tier 1     saved
+  0-poetics-boot-hollow                     21KB      21KB       0KB
+  0a-portable-poetics-kernel               126KB     126KB       0KB
+  0c-voice-designations                     22KB      22KB       0KB
+  7-device-inventory-extended               85KB      85KB       0KB
+  1-rother-voice-module                    635KB      35KB     600KB
+  4-gonzo-mode                             343KB      24KB     319KB
+                                          1232KB     313KB     919KB
+
+  ~315,000 tokens -> ~80,000
+```
+
+The boot, the kernel, the designation layer and the device inventory do not move, because none of them carries a corpus. Every byte of the saving is two files.
+
+What it costs. The corpus is the calibration, and the module says so. At Tier 1 a voice has its moves described and never demonstrated: it knows the gate wants genealogical placement and a periodic sentence with subordinate torque, and it has not seen one. Whether that changes a verdict is untested and is an open item in `15-martino-extraction`. Both readings run at Tier 1 so far reported the limitation themselves, unprompted, which is at least the apparatus noticing its own condition.
+
+When to reach for it. A Tier 3 reading of one poem under two voices runs around 300,000 tokens, which a current model holds without difficulty, so the snapshot buys nothing there and costs fidelity. It earns its place when the prompt has to fit a smaller context, when you want several variants of one condition cheaply, or when a task leans on procedure rather than voice. For a reading where the voice is the point, load the corpus.
+
+Rebuild the snapshot after any change to the bundle. It is a copy, and a stale copy compiles happily against the wrong version.
+
+`--framework` also takes a ZIP. A ZIP may hold the files under one top-level folder; the loader finds the folder that holds the kernel. Files are resolved by unversioned stem; when two releases of one stem are present the higher version wins and `lint` reports the pair. Each file's version comes from its header line (`Version:`, `Module version:`, `## Revision Note (vX)`), with the file name as fallback.
 
 ## Layout
 

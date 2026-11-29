@@ -556,7 +556,8 @@ def _main(argv: Optional[List[str]]) -> int:
                 n = len(run.specimens)
                 got = n - len(untitled)
                 note = f" ({lifted} lifted from first lines)" if lifted else ""
-                print(f"  cards: {got} of {n} piece{'s' if n != 1 else ''} carry a title{note}")
+                verb = "carry" if n != 1 else "carries"
+                print(f"  cards: {got} of {n} piece{'s' if n != 1 else ''} {verb} a title{note}")
                 for name in untitled:
                     print(f"         {name} carries none, so its card will read "
                           f'"{Path(name).stem}"')
@@ -686,7 +687,8 @@ def do_inspect(a: argparse.Namespace) -> int:
 
     titled = sum(1 for p in pieces if p.titled)
     n = len(pieces)
-    print(f"  cards: {titled} of {n} piece{'s' if n != 1 else ''} carry a title")
+    print(f"  cards: {titled} of {n} piece{'s' if n != 1 else ''} "
+          f"{'carry' if n != 1 else 'carries'} a title")
     if bad:
         print(f"  {bad} piece{'s' if bad != 1 else ''} will be refused by a compile")
     if not a.split_on and len(raw.split("\n\n\n")) > 1:
