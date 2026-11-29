@@ -492,6 +492,14 @@ def _main(argv: Optional[List[str]]) -> int:
                                   "found by": a.found_by})
             run = prepare(a.run, a.command, a.label, a.runs_dir, texts, header, a.force)
             req.specimens = [str(p) for p in run.specimens]
+            # The card flags are now in the saved specimens, merged with whatever card each
+            # already carried. Clearing them here keeps them from also arriving as per-compile
+            # overrides, which the compiler refuses when there is more than one specimen, and
+            # leaves the file on disk as the one account of what the card says. Kind and unit
+            # are not cleared: they shape the load plan, not the card text.
+            for field in ("title", "author", "date", "edition", "provenance", "copyright",
+                          "found_by"):
+                setattr(req, field, None)
             out_dir = a.out or run.out
         specimens = load_specimens(req)
         b = build(plan, reg, snap, specimens, part_size=a.part_size)

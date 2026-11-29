@@ -126,10 +126,40 @@ def _title_header(chunk: str) -> str:
     return chunk
 
 
+def _label(key: str) -> str:
+    return "Found by" if key == "found by" else key.title()
+
+
 def specimen_body(text: str, header: str) -> str:
-    """The canonical text: the supplied card header, or one built from the flags."""
-    body = text if text.startswith(tuple(k.title() + ":" for k in CARD_KEYS)) else header + text
-    return body if body.endswith("\n") else body + "\n"
+    """The canonical text: the card flags merged with whatever card the piece carries.
+
+    The flags describe the whole run, which is what an author, an edition, a provenance and
+    a copyright status usually are. A piece's own keys are more specific and win, so a title
+    lifted from a split, or one hand-written into a piece, keeps its place while the shared
+    fields fill in around it.
+    """
+    from .compile import split_meta                      # deferred: compile is heavier
+
+    own, body = split_meta(text)
+    if not own and _looks_carded(text):
+        raise RunDirError(
+            "this specimen opens like a card but does not parse as one. A card is `Key: value` "
+            "lines with no blank line between them, then one blank line, then the text, and "
+            "each value sits on a single line. A value wrapped onto a second line ends the "
+            "card, and the whole block is then read as part of the poem.")
+    shared, _ = split_meta(header) if header else ({}, "")
+    merged = {**shared, **own}
+    if not merged:
+        return text if text.endswith("\n") else text + "\n"
+    lines = [f"{_label(k)}: {merged[k]}" for k in CARD_KEYS if k in merged]
+    extra = sorted(k for k in merged if k not in CARD_KEYS)
+    lines += [f"{_label(k)}: {merged[k]}" for k in extra]
+    return "\n".join(lines) + "\n\n" + body.strip("\n") + "\n"
+
+
+def _looks_carded(text: str) -> bool:
+    first = text.split("\n", 1)[0].strip()
+    return any(first.lower().startswith(k + ":") for k in CARD_KEYS)
 
 
 def specimen_names(n: int) -> List[str]:

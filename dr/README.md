@@ -107,7 +107,29 @@ rejected command leaves no half-made directory behind.
 
 The specimen is carded on the way in. Card flags given with `--run` are written into
 `specimen.txt` as a header block, so the saved specimen describes itself and the next command
-needs no flags. A specimen that already carries its own header block is saved unchanged.
+needs no flags.
+
+The flags are merged with whatever card the specimen already carries, and the specimen's own
+keys win. With `--split-on` that is what lets a suite share an author: each piece keeps the
+title lifted from the file, and the shared fields fill in around it.
+
+```
+Title: I
+Author: Anne Carson
+Edition: Autobiography of Red, Knopf 1998
+Kind: poem
+Provenance: front matter dedication, three parts, excerpted
+Copyright: in copyright
+
+first part
+```
+
+There is no card field for a work that contains the pieces. `edition` is where the book goes
+and `provenance` is where you say what the excerpt is.
+
+A card value sits on one line. A title of any length is fine; a title wrapped onto a second
+line ends the card, and the rest of the block then reads as part of the poem. That used to
+happen silently and now refuses with an error naming the cause.
 
 ### Suites
 

@@ -134,7 +134,7 @@ Paste a small specimen straight in rather than making a file for it:
 python -m dr read --run couriers --specimen - --author "Sylvia Plath" --copyright "in copyright"
 ```
 
-Card flags are written into the saved specimen as a header block, so it describes itself and later commands need none of them.
+Card flags are written into the saved specimen as a header block, so it describes itself and later commands need none of them. They are merged with any card the specimen already carries, and its own keys win, so a suite split into parts keeps each part's title and shares the author, edition, provenance and copyright. A card value sits on one line: a title wrapped onto a second line ends the card and is refused.
 
 For a file holding several poems, `--split-on` cuts it into one carded specimen per poem. Bare, it splits on a run of two or more blank lines; a single blank line is a stanza break and never splits. `--split-titles` lifts each piece's first line as its title. `dr/README.md` has the separator forms and the reasons both are opt-in.
 

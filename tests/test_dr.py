@@ -984,6 +984,47 @@ class RunDirTests(unittest.TestCase):
             with self.assertRaises(RunDirError):
                 prepare("suite", "workshop", None, Path(td), ["a\n"], "", False)
 
+    def test_flags_merge_into_each_split_piece(self):
+        with tempfile.TemporaryDirectory() as td:
+            header = "Author: Anne Carson\nEdition: Autobiography of Red\n\n"
+            pieces = split_specimens("I\n\none\n\n\nII\n\ntwo\n", "blank", True)
+            run = prepare("ded", "read", None, Path(td), pieces, header, False)
+            first = run.specimens[0].read_text(encoding="utf-8")
+            self.assertTrue(first.startswith("Title: I\n"))
+            self.assertIn("Author: Anne Carson", first)
+            self.assertIn("Edition: Autobiography of Red", first)
+            self.assertTrue(first.endswith("\n\none\n"))
+
+    def test_a_piece_key_beats_the_shared_flag(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = prepare("x", "read", None, Path(td),
+                          ["Title: Own\nAuthor: Piece\n\nbody\n"],
+                          "Title: Flag\nAuthor: Shared\nEdition: E\n\n", False)
+            got = run.specimens[0].read_text(encoding="utf-8")
+            self.assertIn("Title: Own", got)
+            self.assertIn("Author: Piece", got)
+            self.assertNotIn("Shared", got)
+            self.assertIn("Edition: E", got)
+
+    def test_card_keys_come_out_in_their_canonical_order(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = prepare("x", "read", None, Path(td), ["body\n"],
+                          "Copyright: c\nTitle: t\nAuthor: a\n\n", False)
+            head = run.specimens[0].read_text(encoding="utf-8").split("\n\n")[0].split("\n")
+            self.assertEqual(head, ["Title: t", "Author: a", "Copyright: c"])
+
+    def test_a_wrapped_card_value_is_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            with self.assertRaises(RunDirError) as cm:
+                prepare("x", "read", None, Path(td),
+                        ["Title: A Long Title\nThat Wrapped\nAuthor: X\n\nbody\n"], "", False)
+            self.assertIn("single line", str(cm.exception))
+
+    def test_an_uncarded_piece_with_no_flags_is_left_alone(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = prepare("x", "read", None, Path(td), ["just the poem\n"], "", False)
+            self.assertEqual(run.specimens[0].read_text(encoding="utf-8"), "just the poem\n")
+
     def test_slug(self):
         self.assertEqual(slugify("The Couriers!"), "the-couriers")
         self.assertEqual(slugify("  Cold  Slab  "), "cold-slab")
