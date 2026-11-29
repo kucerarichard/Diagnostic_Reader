@@ -9,6 +9,7 @@ catalogs do. That is the point.
 from __future__ import annotations
 
 import ast
+import contextlib
 import io
 import shlex
 import importlib.util
@@ -1227,6 +1228,78 @@ class VerifyTests(unittest.TestCase):
     def test_source_names_reports_line_numbers(self):
         hits = source_names("clean line\nthe Rother module\nalso Rother again\n", ["Rother", "Kowit"])
         self.assertEqual(hits, {"Rother": [2, 3]})
+
+
+class RunCardTypedCommandTests(unittest.TestCase):
+    """The command the operator typed is not the command the manifest can rebuild.
+
+    The replay command reads the specimens on disk; the typed one may have read a source
+    file, split it, and written the cards. Nothing records the typed one but the card, so
+    a regenerate that drops it loses the only copy.
+    """
+
+    def _script(self):
+        spec = importlib.util.spec_from_file_location("rc", ROOT / "tools" / "run-card.py")
+        rc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(rc)
+        return rc
+
+    def _run_dir(self, td):
+        run = Path(td) / "a-run"
+        out = run / "read"
+        out.mkdir(parents=True)
+        spec = run / "specimen.txt"
+        spec.write_text("Title: T\n\na line of verse\n", encoding="utf-8")
+        cli.main(["--framework", str(ROOT), "read", "--specimen", str(spec),
+                  "--out", str(out)])
+        return run
+
+    def test_a_pasted_command_survives_force(self):
+        rc = self._script()
+        with tempfile.TemporaryDirectory() as td:
+            run = self._run_dir(td)
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc.main([str(run)])
+            card = run / "RUN-CARD.md"
+            typed = 'python -m dr read --run x --split-on=--- --author "A N Other"'
+            card.write_text(card.read_text(encoding="utf-8").replace(
+                rc.TYPED_PLACEHOLDER, typed), encoding="utf-8")
+
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc.main([str(run), "--force"])
+            after = card.read_text(encoding="utf-8")
+            self.assertIn(typed, after, "the regenerate ate the typed command")
+            self.assertNotIn(rc.TYPED_PLACEHOLDER, after)
+            self.assertIn("carried forward", buf.getvalue())
+
+    def test_the_whole_previous_card_is_kept(self):
+        rc = self._script()
+        with tempfile.TemporaryDirectory() as td:
+            run = self._run_dir(td)
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc.main([str(run)])
+            card = run / "RUN-CARD.md"
+            card.write_text(card.read_text(encoding="utf-8") +
+                            "\na note written by hand\n", encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc.main([str(run), "--force"])
+            prev = run / "RUN-CARD.prev.md"
+            self.assertTrue(prev.is_file())
+            self.assertIn("a note written by hand", prev.read_text(encoding="utf-8"))
+
+    def test_an_unfilled_placeholder_is_not_carried(self):
+        rc = self._script()
+        with tempfile.TemporaryDirectory() as td:
+            run = self._run_dir(td)
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc.main([str(run)])
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc.main([str(run), "--force"])
+            self.assertNotIn("carried forward", buf.getvalue())
+            self.assertIn(rc.TYPED_PLACEHOLDER,
+                          (run / "RUN-CARD.md").read_text(encoding="utf-8"))
 
 
 class RunCardCommandTests(unittest.TestCase):

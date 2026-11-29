@@ -17,6 +17,12 @@ A run directory holds one subdirectory per task, each with a build-manifest.json
 written as TODO lines; a card with TODO left in it is an incomplete record, not a finished
 one.
 
+Each task carries two commands. The replay command is reconstructed from the manifest and
+compiles the same prompt from the specimens on disk. The typed command is the one the
+operator ran, which may have read a source file, split it, and written the cards, and
+which nothing on disk records. Regenerating with --force carries the typed command
+forward and keeps the whole previous card at RUN-CARD.prev.md.
+
 Standard library only, Python 3.9 or later, same as the dr package.
 """
 from __future__ import annotations
@@ -52,6 +58,41 @@ def prompt_sha(m: dict) -> str:
         return m["parts"][0].get("sha256", "")[:16]
     ps = m.get("prompt_sha256") or {}
     return next(iter(ps.values()), "")[:16]
+
+
+TYPED_PLACEHOLDER = "TODO paste the command you ran, before the shell forgets it"
+
+
+def typed_commands(card: Path) -> dict:
+    """Pull the operator's own commands out of a card that is about to be overwritten.
+
+    The reconstructed command replays a compile from the specimens on disk. It is not
+    what anyone typed: the card flags are gone because they were written into those
+    specimens, and --split-on is gone because the specimens are what it cut. Both
+    statements are true and neither is the other, so the card holds both and this
+    carries the typed one across a regenerate.
+    """
+    try:
+        text = card.read_text(encoding="utf-8")
+    except OSError:
+        return {}
+    found, task, want, fence = {}, None, False, None
+    for line in text.splitlines():
+        if line.startswith("## "):
+            task, want, fence = line[3:].strip(), False, None
+        elif line.strip() == "As typed:":
+            want = True
+        elif want and line.strip() == "```":
+            if fence is None:
+                fence = []
+            else:
+                body = "\n".join(fence).strip()
+                if task and body and not body.startswith("TODO"):
+                    found[task] = body
+                want, fence = False, None
+        elif fence is not None:
+            fence.append(line)
+    return found
 
 
 def command_for(task: str, m: dict, out: str = "") -> str:
@@ -165,6 +206,7 @@ def main(argv=None) -> int:
     card = a.run_dir / "RUN-CARD.md"
     if card.exists() and not a.force:
         print(f"ERROR: {card} exists; pass --force to overwrite", file=sys.stderr); return 2
+    carried = typed_commands(card) if card.exists() else {}
     found = manifests(a.run_dir)
     if not found:
         print(f"ERROR: no */build-manifest.json under {a.run_dir}", file=sys.stderr); return 2
@@ -181,7 +223,10 @@ def main(argv=None) -> int:
 
     for task, m in found:
         snap = m.get("snapshot", "?")
-        L += [f"## {task}", "",
+        L += [f"## {task}", "", "As typed:", "",
+              "```", carried.get(task, TYPED_PLACEHOLDER), "```", "",
+              "Replay, reconstructed from the manifest. It reads the specimens already in",
+              "the run, so the card flags and --split-on are absent by design:", "",
               "```", command_for(task, m, f"{a.run_dir.as_posix()}/{task}"), "```", "",
               "| | |", "|---|---|",
               f"| Request line | `{m.get('request_line','?')}` |",
@@ -218,8 +263,14 @@ def main(argv=None) -> int:
           "## Limitations", "",
           "TODO fidelity limits, absent files, anything the run could not establish.", ""]
 
+    if card.exists():
+        prev = card.with_suffix(".prev.md")
+        prev.write_text(card.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+        print(f"previous card kept at {prev}")
     card.write_text("\n".join(L), encoding="utf-8", newline="\n")
     todos = sum(1 for line in L if line.lstrip().startswith("TODO"))
+    if carried:
+        print(f"carried forward the typed command for: {', '.join(sorted(carried))}")
     print(f"wrote {card} from {len(found)} manifest(s); {todos} TODO lines for you to fill")
     return 0
 

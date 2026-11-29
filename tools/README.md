@@ -33,10 +33,43 @@ The command is rebuilt from the request as the compiler parsed it, not from what
 and the test that matters is whether running it back compiles the same prompt. The suite
 round-trips every task for that: compile, reconstruct, re-run, compare the prompt sha256.
 
-Two flags are deliberately absent and their absence is correct. The card flags are gone
-because they were written into the specimen files the command reads. `--split-on` is gone
-because the pieces it cut are those files. Repeating either would be wrong, and neither
-changes the prompt.
+### The two commands
+
+Each task gets two command blocks, and they are not the same command.
+
+**Replay** is reconstructed from the manifest. It compiles the same prompt from the
+specimens already in the run. Two flags are deliberately absent from it and their absence
+is correct: the card flags are gone because they were written into the specimen files the
+command reads, and `--split-on` is gone because the pieces it cut are those files.
+Repeating either would be wrong, and neither changes the prompt.
+
+**As typed** is the command you actually ran, which the script cannot know. For the Carson
+run the two differ a good deal, because the typed one did work that the replay command no
+longer has to do:
+
+```
+python -m dr read --run beauty --specimen ../carson_the_beauty.txt --split-on=--- \
+    --voices ASSAY --vise --spine ASSAY --author "Anne Carson" --edition "..." \
+    --copyright "in copyright" --provenance "..."
+```
+
+```
+python -m dr read --sidecar --voices ASSAY --vise --spine ASSAY \
+    --specimen runs/2026-11-29-beauty/specimen-1.txt --specimen ...-2.txt \
+    --specimen ...-3.txt --unit line --out runs/2026-11-29-beauty/read
+```
+
+The typed one reads one source file, cuts it into three, and writes the cards. The replay
+one reads the three files that came out and names the sidecar explicitly, since `--run`
+is how the first command chose the output path and `--sidecar` is what the resolver made
+of a bare `read`. Both compile the same prompt from here on; only the first one would
+rebuild the run from the source.
+
+Paste the typed command in. It is the one you will search for in six months, and the shell
+history is not where it will be. `--force` carries a filled block forward to the new card,
+so re-running the script after each compile costs nothing, and the whole previous card is
+kept at `RUN-CARD.prev.md` in case something else was lost with it. That file is
+gitignored.
 
 The field most worth filling by hand is what the executor was told beyond the prompt. When a
 prompt is handed to an agent rather than pasted into a chat, the surrounding instructions are

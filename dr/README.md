@@ -166,8 +166,16 @@ manifests, and it is where the command survives.
 
 The command is stored nowhere else. `build-manifest.json` records the request as the
 resolver parsed it, which is not what you typed, and shell history lives somewhere else and
-dies with the terminal. The card reconstructs a command that compiles the recorded prompt,
-and the test suite round-trips every task to keep that true.
+dies with the terminal.
+
+So the card holds two commands per task. The **replay** command is reconstructed, and the
+test suite round-trips every task to keep it compiling the recorded prompt. It reads the
+specimens already in the run, so a command that split a source file and wrote the cards
+comes back shorter than it went in: `--split-on` and the card flags are absent because
+their work is already on disk. The **as typed** block is yours to paste into, and it is
+the one you will go looking for, because it is the one that rebuilds the run from the
+source. `--force` carries a filled block forward, and keeps the whole previous card at
+`RUN-CARD.prev.md`.
 
 It reads every compile in the run, so a directory holding a read, a workshop and a labelled
 variant comes back with three commands, each under its own heading with its own token

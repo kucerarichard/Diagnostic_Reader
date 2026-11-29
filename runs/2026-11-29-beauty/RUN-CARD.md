@@ -9,11 +9,20 @@ TODO left in it is an incomplete record.
 |---|---|
 | Run ID | `2026-11-29-beauty` |
 | Date | 2026-11-29 |
-| Repository | commit `6bb7c2c` |
+| Repository | commit `ed7d0de` |
 | Working tree | DIRTY at compile time |
 | Compiler | dr 0.2.0 |
 
 ## read
+
+As typed:
+
+```
+python -m dr read --run beauty --specimen ../carson_the_beauty.txt --split-on=--- --voices ASSAY --vise --spine ASSAY --author "Anne Carson" --edition "The Beauty Of The Husband. A fictional essay in 29 tangos" --copyright "in copyright" --provenance "front matter dedication in three parts, excerpted; in the source each part's Keats epigraph stands above its title, and the titles are hoisted into the card here so the epigraphs fall below them"
+```
+
+Replay, reconstructed from the manifest. It reads the specimens already in
+the run, so the card flags and --split-on are absent by design:
 
 ```
 python -m dr read --sidecar --voices ASSAY --vise --spine ASSAY --specimen runs/2026-11-29-beauty/specimen-1.txt --specimen runs/2026-11-29-beauty/specimen-2.txt --specimen runs/2026-11-29-beauty/specimen-3.txt --unit line --out runs/2026-11-29-beauty/read
