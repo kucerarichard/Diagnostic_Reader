@@ -469,7 +469,7 @@ def _main(argv: Optional[List[str]]) -> int:
         print_plan(plan, snap, a)
         print("\nNothing written.", file=sys.stderr)
         return 1
-    run = None
+    run, titled = None, None
     out_dir = a.out or Path("compiled-run")
     if (a.split_on or a.split_titles) and not a.run:
         print("ERROR: --split-on and --split-titles need --run, since each piece is written "
@@ -485,6 +485,7 @@ def _main(argv: Optional[List[str]]) -> int:
                     raise RunDirError("--split-on takes one file to split; give a single "
                                       "--specimen, or drop --split-on and pass each file.")
                 texts = split_specimens(texts[0], a.split_on, a.split_titles)
+                titled = sum(1 for x in texts if x.startswith("Title:"))
             header = card_header({"title": a.title, "author": a.author, "date": a.date,
                                   "edition": a.edition, "kind": a.kind, "unit": a.unit,
                                   "provenance": a.provenance, "copyright": a.copyright,
@@ -512,6 +513,13 @@ def _main(argv: Optional[List[str]]) -> int:
             print(f"Run: {run.dir}{'  (new)' if run.created else ''}")
             names = [p.name for p in run.specimens]
             print(f"  specimen{'s' if len(names) > 1 else ''}: {', '.join(names)}")
+            if titled is not None:
+                n = len(run.specimens)
+                print(f"  titles: {titled} of {n} piece{'s' if n != 1 else ''} carry one")
+                if titled < n:
+                    print("          a piece takes a title only when its first line is followed "
+                          "by a blank line" if a.split_titles else
+                          "          pass --split-titles to lift each piece's first line as its title")
             print(f"  compiles: {', '.join(done)}" if done else "")
             if stub:
                 print(f"  started {stub.name}; fill it with tools/run-card.py")

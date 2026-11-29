@@ -148,9 +148,22 @@ A separator beginning with a dash needs the equals form. Without it the argument
 `---` as a flag and refuses the command.
 
 `--split-titles` takes each piece's first line as its title when a blank line follows it, and
-writes it as a header block. It is opt-in because a poem can open on a short line that is not
-a title, and guessing silently would put a line of the poem on the card. A piece that already
-carries a header block is left alone.
+writes it as a header block. Both conditions hold: first line, and a blank line after it. It
+is opt-in because a poem can open on a short line that is not a title, and guessing silently
+would put a line of the poem on the card. A piece that already carries a header block is left
+alone.
+
+Splitting reports how many pieces came out with a title, so neither silent case survives the
+first run:
+
+```
+  specimens: specimen-1.txt, specimen-2.txt
+  titles: 0 of 2 pieces carry one
+          a piece takes a title only when its first line is followed by a blank line
+```
+
+Without `--split-titles` the same line points at the flag instead. A piece that was already
+carrying its own header block counts as titled.
 
 Later commands in the run reuse every piece, so `python -m dr workshop --run thesuite` reads
 all three without naming any of them.
