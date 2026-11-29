@@ -54,12 +54,14 @@ python -m dr inspect poem.txt                                what the compiler w
 python -m dr read --run swan --specimen poem.txt             compile a prompt
                                                              paste it; save the reply as reading.md
 python -m dr verify runs/.../read/reading.md --run runs/...  what the reading did with the poem
-python tools/run-card.py runs/2026-11-29-swan --force        the record of how it was run
+python tools/run-card.py runs/2026-11-29-swan --force        recover the command, with the hashes
 ```
+
+Re-run the last one with `--force` after any compile and the card stays current; it recovers a command for every compile in the run, so three variants come back as three commands. It is the only place a command is kept, since the manifest stores the parsed request rather than what you typed.
 
 The two that are yours are the paste and the reading of what comes back. Neither is automated here and neither will be: the first needs a model you choose, and the second is the thing the apparatus exists to let you do.
 
-Everything else can be skipped. `inspect` only matters when a file might not be shaped the way you think. `verify` only matters when the specimen is in copyright or you want the numbers. The run card only matters if you expect to care later how a run was made. A reading compiled, pasted and read is a complete use of this apparatus, and the other three commands are there when you want them.
+Everything else can be skipped, with the cost named. `inspect` only matters when a file might not be shaped the way you think. `verify` only matters when the specimen is in copyright or you want the numbers. Skipping the run card costs the command: the manifest keeps the parsed request and the hashes, so the condition survives, but what you typed does not. A reading compiled, pasted and read is a complete use of this apparatus, and the other three commands are there when you want them.
 
 Run a second reading of the same poem under different voices with `--label`, or never. Run one of the fourteen regression cases, or none. Nothing is waiting.
 

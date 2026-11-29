@@ -131,6 +131,35 @@ A card value sits on one line. A title of any length is fine; a title wrapped on
 line ends the card, and the rest of the block then reads as part of the poem. That used to
 happen silently and now refuses with an error naming the cause.
 
+### After a compile
+
+```
+python tools/run-card.py runs/2026-11-29-beauty --force
+```
+
+`--run` leaves a stub `RUN-CARD.md` when it makes the directory. This fills it from the
+manifests, and it is where the command survives.
+
+The command is stored nowhere else. `build-manifest.json` records the request as the
+resolver parsed it, which is not what you typed, and shell history lives somewhere else and
+dies with the terminal. The card reconstructs a command that compiles the recorded prompt,
+and the test suite round-trips every task to keep that true.
+
+It reads every compile in the run, so a directory holding a read, a workshop and a labelled
+variant comes back with three commands, each under its own heading with its own token
+estimate, file count, prompt sha256 and load set:
+
+```
+python -m dr read --sidecar --voices ASSAY --specimen .../specimen.txt --out .../read
+python -m dr read --sidecar --voices ASSAY --vise --spine ASSAY --specimen .../specimen.txt --out .../read-vise
+python -m dr workshop --voices TARE --specimen .../specimen.txt --out .../workshop
+```
+
+Re-run it with `--force` after each compile and one card stays current for the whole run. It
+reads manifests only, so saving a reading beside the prompt does not change what it reports.
+What it cannot know is which model you pasted into and what you told it, which are the TODO
+lines it leaves.
+
 ### Suites
 
 A file is one specimen unless you say otherwise, so a file holding six poems compiles as one

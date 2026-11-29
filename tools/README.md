@@ -25,6 +25,10 @@ The script fills what it can read from the manifests, including a reconstruction
 command from the parsed request, and writes the rest as TODO lines. A card with TODO left in
 it is an incomplete record.
 
+It reads every compile in the run directory, so re-running it after each compile keeps one
+card current for the whole run: a read, a workshop and a labelled variant come back as three
+commands under three headings, each with its own hashes.
+
 The command is rebuilt from the request as the compiler parsed it, not from what was typed,
 and the test that matters is whether running it back compiles the same prompt. The suite
 round-trips every task for that: compile, reconstruct, re-run, compare the prompt sha256.
