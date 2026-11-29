@@ -271,6 +271,102 @@ def record_command(out_dir: Path, argv: Optional[Sequence[str]] = None) -> Optio
         return None
 
 
+@dataclass
+class Compile:
+    """One compiled prompt inside a run, and whether its reply came back."""
+    name: str
+    answered: bool
+
+
+@dataclass
+class Survey:
+    """Where one run was left off, read entirely off the disk.
+
+    It reports what is there, not what was done. Nothing records that `verify` was run,
+    so nothing here claims it was; the stages it can see are whether a compile has a
+    reply saved beside it and whether the run card still has blanks in it.
+    """
+    dir: Path
+    specimens: int
+    compiles: List[Compile]
+    card: str          # "none", "stub", or "filled"
+    todos: int
+
+    @property
+    def unanswered(self) -> List[str]:
+        return [c.name for c in self.compiles if not c.answered]
+
+    @property
+    def tracked(self) -> bool:
+        """Whether this is a reading in progress or a place compiles were put.
+
+        A run directory has a specimen saved in it, a run card, or both. A directory
+        holding nothing but compiles was written with --out, which the docs call a
+        one-off that does not need a run, so there is no next step to prescribe for it.
+        """
+        return bool(self.specimens or self.card != "none")
+
+    @property
+    def next_step(self) -> str:
+        if not self.tracked:
+            return ""
+        if not self.compiles:
+            return "nothing compiled here yet"
+        missing = self.unanswered
+        if missing:
+            # "." is a compile written straight into the directory, which has no subdir
+            # to name, so naming it would read as a path rather than a place.
+            where = "" if missing == ["."] else f" in {', '.join(missing)}"
+            return f"save the reply as output.md{where}"
+        if self.card == "none":
+            return "start a run card"
+        if self.card == "stub":
+            return "fill the run card"
+        if self.todos:
+            return f"{self.todos} TODO line{'s' if self.todos != 1 else ''} on the card"
+        return "done"
+
+
+def survey(run_dir: Path) -> Survey:
+    """Read one run directory and say where it stopped."""
+    names = sorted(p.name for p in run_dir.glob("specimen*.txt"))
+    compiles = []
+    for mp in sorted(run_dir.glob("*/build-manifest.json")):
+        d = mp.parent
+        out = d / "output.md"
+        answered = out.is_file() and out.stat().st_size > 0
+        compiles.append(Compile(d.name, answered))
+    if not compiles and (run_dir / "build-manifest.json").is_file():
+        # A compile written straight into the directory with --out, not --run.
+        out = run_dir / "output.md"
+        compiles.append(Compile(".", out.is_file() and out.stat().st_size > 0))
+
+    card_path = run_dir / "RUN-CARD.md"
+    card, todos = "none", 0
+    if card_path.is_file():
+        try:
+            text = card_path.read_text(encoding="utf-8")
+        except OSError:
+            text = ""
+        card = "stub" if "Started by `dr --run`" in text else "filled"
+        todos = sum(1 for ln in text.splitlines() if ln.lstrip().startswith("TODO"))
+    return Survey(run_dir, len(names), compiles, card, todos)
+
+
+def surveys(runs_dir: Path) -> List[Survey]:
+    """Every run under a runs directory, newest first by name, since names start with a date."""
+    if not runs_dir.is_dir():
+        return []
+    found = []
+    for d in sorted(runs_dir.iterdir(), reverse=True):
+        if not d.is_dir() or d.name.startswith("."):
+            continue
+        s = survey(d)
+        if s.compiles or s.specimens:
+            found.append(s)
+    return found
+
+
 def card_stub(run: Run) -> Optional[Path]:
     """Start a RUN-CARD.md if the run has none. tools/run-card.py fills it properly."""
     card = run.dir / "RUN-CARD.md"

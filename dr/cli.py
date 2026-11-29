@@ -27,7 +27,7 @@ from .regress import write as write_regression
 from .registry import Registry, RegistryError, load_registry
 from .rundir import (CARD_KEYS, COMMAND_FILE, RunDirError, card_header, card_stub,
                      compiles_in, record_command,
-                     prepare, split_specimens)
+                     prepare, split_specimens, surveys)
 from .request import Request, normalize, render_request_line
 from .resolve import DEFAULT_CHARS_PER_TOKEN, LoadPlan, ResolveError, resolve
 from .snapshot import Snapshot, SnapshotError, load_snapshot
@@ -214,6 +214,13 @@ def build_parser() -> argparse.ArgumentParser:
     ver.add_argument("output", type=Path, help="the model's reply, saved to a file")
     ver.add_argument("--run", type=Path, help="a run directory; its specimens are used")
     ver.add_argument("--specimen", type=Path, action="append", default=[], metavar="FILE")
+
+    rn = sub.add_parser("runs", help="every run on disk and where each one was left off")
+    add_global(rn, top=False)
+    rn.add_argument("--runs-dir", type=Path, default=Path("runs"),
+                    help="the root to look in; default runs")
+    rn.add_argument("--pending", action="store_true",
+                    help="only the runs with something left to do")
 
     li = sub.add_parser("lint", help="check framework-registry.json against the boot, the disk, and the regression manifests")
     add_global(li, top=False)
@@ -471,6 +478,9 @@ def _main(argv: Optional[List[str]]) -> int:
     if a.command == "verify":
         return do_verify(a, reg)
 
+    if a.command == "runs":
+        return do_runs(a)
+
     if a.command == "regress":
         return do_regress(a, reg, snap, framework)
 
@@ -698,6 +708,60 @@ def do_inspect(a: argparse.Namespace) -> int:
     if not a.split_on and len(raw.split("\n\n\n")) > 1:
         print("  this file has blank-line runs in it; --split-on would make several specimens")
     return 1 if bad else 0
+
+
+def do_runs(a: argparse.Namespace) -> int:
+    """Every run on disk and where each one was left off.
+
+    The question this answers is the one a long gap produces: what was I in the middle
+    of. It reads the disk and reports what is there. It cannot report that `verify` was
+    run, because nothing records that, and it does not guess.
+    """
+    found = surveys(a.runs_dir)
+    if a.json:
+        print(json.dumps([{
+            "run": s.dir.as_posix(),
+            "specimens": s.specimens,
+            "compiles": [{"name": c.name, "answered": c.answered} for c in s.compiles],
+            "card": s.card,
+            "todos": s.todos,
+            "tracked": s.tracked,
+            "next": s.next_step,
+        } for s in found], ensure_ascii=False, indent=2))
+        return 0
+    if not found:
+        print(f"no runs under {a.runs_dir}")
+        return 0
+
+    tracked = [s for s in found if s.tracked]
+    if a.pending:
+        tracked = [s for s in tracked if s.next_step and s.next_step != "done"]
+        if not tracked:
+            print("nothing pending")
+            return 0
+
+    if tracked:
+        w = max(len(s.dir.name) for s in tracked)
+        c = max(len(", ".join(x.name for x in s.compiles)) or 1 for s in tracked)
+        print(f"{a.runs_dir.as_posix()}/\n")
+        for s in tracked:
+            names = ", ".join(x.name for x in s.compiles) or "-"
+            spec = (f"{s.specimens} specimen{'s' if s.specimens != 1 else ''}"
+                    if s.specimens else "no specimen")
+            print(f"  {s.dir.name:<{w}}  {spec:<12}  {names:<{c}}  {s.next_step}")
+
+    other = [s for s in found if not s.tracked]
+    if other and not a.pending:
+        print("\n  compiles with no specimen or card saved beside them, so not runs:")
+        for s in other:
+            n = len(s.compiles)
+            print(f"    {s.dir.name:<22} {n} compile{'s' if n != 1 else ''}")
+
+    pending = [s for s in tracked if s.next_step and s.next_step != "done"]
+    if not a.pending:
+        print(f"\n  {len(pending)} of {len(tracked)} run"
+              f"{'s' if len(tracked) != 1 else ''} with something left to do")
+    return 0
 
 
 def do_verify(a: argparse.Namespace, reg: Registry) -> int:

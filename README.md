@@ -40,7 +40,7 @@ Limits. The apparatus has no retrieval: it reads the specimen you supply, as `--
 Run everything from the repository root with `python -m dr`. Python 3.9 or later; on Windows, `py -3` stands in for `python` when it isn't on the path. The three commands that prove an install:
 
 ```
-python -m unittest discover -s tests          148 tests, OK (the compiler's own tests; the regression cases are regression/tests/)
+python -m unittest discover -s tests          158 tests, OK (the compiler's own tests; the regression cases are regression/tests/)
 python -m dr lint                             0 errors; the six warnings are the Registry Gaps below
 python -m dr list tests                       fourteen regression cases
 ```
@@ -58,6 +58,20 @@ python tools/run-card.py runs/2026-11-29-swan --force        gather it all onto 
 ```
 
 Nothing in that sequence asks you to copy a command down. The compile writes what you typed to `command.txt` beside its manifest, quoting rebuilt so it pastes back, and the run card picks it up from there. Re-run the last command with `--force` after any compile and the card stays current; it covers every compile in the run, so three variants come back as three commands, each with its own hashes.
+
+Come back to it weeks later and `python -m dr runs` says where each run stopped:
+
+```
+runs/
+
+  2026-11-29-beauty    3 specimens   read               7 TODO lines on the card
+  2026-11-27-slab      1 specimen    reading, workshop  done
+  2026-11-27-couriers  1 specimen    reading, workshop  done
+
+  1 of 3 runs with something left to do
+```
+
+It reads the disk and reports what is there, so it is honest about one thing: nothing records that `verify` was run, and it does not pretend otherwise. `--pending` drops the finished ones.
 
 The two that are yours are the paste and the reading of what comes back. Neither is automated here and neither will be: the first needs a model you choose, and the second is the thing the apparatus exists to let you do.
 

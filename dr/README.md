@@ -475,6 +475,45 @@ in-copyright specimen come back. Those are the two things the kernel's ceiling r
 A single whole line is Source Exposure Level 2, which the ladder permits, so whole lines
 are listed as information and do not fail the run.
 
+### runs
+
+Every run on disk and where each one was left off.
+
+```
+python -m dr runs
+python -m dr runs --pending
+python -m dr runs --runs-dir archive
+python -m dr runs --json
+```
+
+```
+runs/
+
+  2026-11-29-beauty    3 specimens   read               7 TODO lines on the card
+  2026-11-27-slab      1 specimen    reading, workshop  done
+  2026-11-27-couriers  1 specimen    reading, workshop  done
+
+  compiles with no specimen or card saved beside them, so not runs:
+    manual-tier1           4 compiles
+    2026-11-23-R1-sonnet   1 compile
+
+  1 of 3 runs with something left to do
+```
+
+The stages are the ones the disk can show: a compile with no `output.md` beside it is
+waiting for its reply, a run card that is still the stub `--run` wrote is waiting to be
+filled, and a filled card with TODO lines left is waiting on the operator. The order is
+the order of the loop, and the first unfinished stage is what gets named.
+
+It cannot say whether `verify` was run, because nothing records that, so it does not
+guess. A run reported `done` has its replies saved and its card free of TODO lines, which
+is not the same as a run you have finished reading.
+
+The second list is directories under `runs/` holding compiles with no specimen and no
+card, which is what `--out` produces. The docs call that a one-off that does not need a
+run, so nothing is prescribed for it. `runs/manual-tier1` is there for a different
+reason, and that directory's README says what it is.
+
 ### lint
 
 Checks `framework-registry.json` against the boot's Module Registry and Plugin Registry, the files on disk, each file's version line against its file name, and every version floor, then loads every regression case through the resolver. On the current bundle it reproduces the README's Registry Gaps section, plus two notes on R10-A's deliberate fault:
@@ -528,7 +567,7 @@ G         Pragmatic and Ethical Devices         22
 python -m unittest discover -s tests
 ```
 
-148 tests, standard library only, under four seconds. They read the framework files in the repository root, so counts and load sets pinned in them move when the bundle does; that is the point.
+158 tests, standard library only, under five seconds. They read the framework files in the repository root, so counts and load sets pinned in them move when the bundle does; that is the point.
 
 | Group | Pins |
 |---|---|

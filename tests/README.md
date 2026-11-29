@@ -13,7 +13,7 @@ The compiler's own test suite. Nothing here is a Diagnostic Reader regression ca
 
 | File | Holds |
 |---|---|
-| `test_dr.py` | the suite: 148 tests (see `dr/README.md`, Tests) |
+| `test_dr.py` | the suite: 158 tests (see `dr/README.md`, Tests) |
 | `golden.json` | the pinned load set and request line for each task and each regression case |
 | `update_golden.py` | regenerates `golden.json` from the current registry, bundle, and cases |
 

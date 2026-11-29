@@ -1230,6 +1230,130 @@ class VerifyTests(unittest.TestCase):
         self.assertEqual(hits, {"Rother": [2, 3]})
 
 
+class RunsSurveyTests(unittest.TestCase):
+    """Where each run was left off, read off the disk.
+
+    The question a long gap produces is what was I in the middle of. These pin the
+    stages the disk can actually show, and the one it cannot.
+    """
+
+    def _run(self, root, name, *flags):
+        spec = Path(root) / f"{name}-src.txt"
+        spec.write_text("Title: T\n\na line of verse\n", encoding="utf-8")
+        cli.main(["--framework", str(ROOT), "read", "--run", name,
+                  "--runs-dir", str(root), "--specimen", str(spec), *flags])
+        return next(Path(root).glob(f"*-{name}"))
+
+    def _survey(self, run):
+        from dr.rundir import survey
+        return survey(run)
+
+    def test_a_fresh_compile_wants_its_reply(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = self._run(td, "alpha")
+            s = self._survey(run)
+            self.assertTrue(s.tracked)
+            self.assertEqual(s.specimens, 1)
+            self.assertEqual([c.name for c in s.compiles], ["read"])
+            self.assertEqual(s.next_step, "save the reply as output.md in read")
+
+    def test_an_empty_output_file_does_not_count_as_a_reply(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = self._run(td, "alpha")
+            (run / "read" / "output.md").write_text("", encoding="utf-8")
+            self.assertEqual(self._survey(run).next_step,
+                             "save the reply as output.md in read")
+
+    def test_each_unanswered_compile_is_named(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = self._run(td, "alpha")
+            cli.main(["--framework", str(ROOT), "workshop", "--run", "alpha",
+                      "--runs-dir", str(td)])
+            (run / "read" / "output.md").write_text("a reading\n", encoding="utf-8")
+            self.assertEqual(self._survey(run).next_step,
+                             "save the reply as output.md in workshop")
+
+    def test_the_stub_card_is_not_mistaken_for_a_filled_one(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = self._run(td, "alpha")
+            (run / "read" / "output.md").write_text("a reading\n", encoding="utf-8")
+            s = self._survey(run)
+            self.assertEqual(s.card, "stub")
+            self.assertEqual(s.next_step, "fill the run card")
+
+    def test_a_finished_run_says_done(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = self._run(td, "alpha")
+            (run / "read" / "output.md").write_text("a reading\n", encoding="utf-8")
+            (run / "RUN-CARD.md").write_text("# Run card\n\nall filled in\n",
+                                             encoding="utf-8")
+            s = self._survey(run)
+            self.assertEqual(s.card, "filled")
+            self.assertEqual(s.todos, 0)
+            self.assertEqual(s.next_step, "done")
+
+    def test_compiles_with_no_specimen_or_card_prescribe_nothing(self):
+        """--out is for a one-off that does not need a run, so it gets no next step."""
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "loose" / "read"
+            spec = Path(td) / "p.txt"
+            spec.write_text("a line\n", encoding="utf-8")
+            cli.main(["--framework", str(ROOT), "read", "--specimen", str(spec),
+                      "--out", str(out)])
+            s = self._survey(Path(td) / "loose")
+            self.assertFalse(s.tracked)
+            self.assertEqual(s.next_step, "")
+
+    def test_the_listing_separates_runs_from_loose_compiles(self):
+        with tempfile.TemporaryDirectory() as td:
+            self._run(td, "alpha")
+            spec = Path(td) / "p.txt"
+            spec.write_text("a line\n", encoding="utf-8")
+            cli.main(["--framework", str(ROOT), "read", "--specimen", str(spec),
+                      "--out", str(Path(td) / "loose" / "read")])
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                code = cli.main(["--framework", str(ROOT), "runs", "--runs-dir", str(td)])
+            out = buf.getvalue()
+            self.assertEqual(code, 0)
+            self.assertIn("2026-11-29-alpha", out)
+            self.assertIn("so not runs:", out)
+            self.assertIn("loose", out.split("so not runs:")[1])
+            self.assertIn("1 of 1 run with something left to do", out)
+
+    def test_pending_hides_what_is_done(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = self._run(td, "alpha")
+            (run / "read" / "output.md").write_text("a reading\n", encoding="utf-8")
+            (run / "RUN-CARD.md").write_text("# Run card\n", encoding="utf-8")
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                cli.main(["--framework", str(ROOT), "runs", "--runs-dir", str(td),
+                          "--pending"])
+            self.assertIn("nothing pending", buf.getvalue())
+
+    def test_json_carries_every_run_and_its_next_step(self):
+        with tempfile.TemporaryDirectory() as td:
+            self._run(td, "alpha")
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                cli.main(["--framework", str(ROOT), "runs", "--runs-dir", str(td),
+                          "--json"])
+            rows = json.loads(buf.getvalue())
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]["next"], "save the reply as output.md in read")
+            self.assertFalse(rows[0]["compiles"][0]["answered"])
+
+    def test_an_absent_root_is_not_an_error(self):
+        with tempfile.TemporaryDirectory() as td:
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                code = cli.main(["--framework", str(ROOT), "runs",
+                                 "--runs-dir", str(Path(td) / "nope")])
+            self.assertEqual(code, 0)
+            self.assertIn("no runs under", buf.getvalue())
+
+
 class RunCardTypedCommandTests(unittest.TestCase):
     """The command the operator typed is not the command the manifest can rebuild.
 
