@@ -6,7 +6,7 @@ Neither calls a model. Standard library only, Python 3.9 or later, like the `dr`
 | Script | Does |
 |---|---|
 | `make-tier1-snapshot.py` | copies the bundle with each voice module cut at its corpus marker, giving a Tier 1 framework to compile against |
-| `cut-wrapper.py` | strips the framework files out of a compiled reader prompt, leaving the 3 percent you have to paste |
+| `cut-wrapper.py` | strips the framework files out of any compiled prompt, leaving the few percent you have to paste |
 
 ## Why
 
@@ -45,6 +45,14 @@ from `tier1-snapshot/`, paste `reader-wrapper.md`, and save the complete raw res
 Attach from the same bundle you compiled against. The LOAD SET in the wrapper carries each
 file's sha256, and a Tier 1 wrapper with Tier 3 files attached is a condition that matches
 no manifest.
+
+It works on an ordinary compile too, not only a regression prompt. A reading of three
+specimens under two voices at full bundle is 1,233,599 characters; its wrapper is 11,153,
+with six files to attach. Point it at any `prompt.md`:
+
+```
+python regression/tools/cut-wrapper.py runs/2026-11-29-beauty/read/prompt.md
+```
 
 ## Grouping cases by configuration
 
