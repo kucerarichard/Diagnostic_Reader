@@ -25,6 +25,7 @@ from dr.compile import CompileError, Specimen, build, load_specimen, split_meta,
 from dr.lint import lint
 from dr.regress import RegressionError, compile_cases, load_case, reader_manifest
 from dr.regress import write as write_regression
+from dr.rundir import RunDirError, compiles_in, prepare, slugify
 from dr.registry import RegistryError, load_registry, version_ge
 from dr.request import Request, normalize, render_request_line
 from dr.resolve import resolve
@@ -803,6 +804,93 @@ class RobustnessTests(unittest.TestCase):
         explained = [f["stem"] for f in json.loads(out.getvalue())["files"]]
         plan = plan_for(task="workshop", dial_trial="")
         self.assertEqual(explained, plan.stems())
+
+
+
+class RunDirTests(unittest.TestCase):
+    """The run-directory convention. Nothing here compiles, calls a model, or needs a network."""
+
+    def _prep(self, td, name="couriers", task="read", label=None, text="a poem\n",
+              header="", force=False):
+        return prepare(name, task, label, Path(td), text, header, force)
+
+    def test_creates_run_and_cards_the_specimen(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = self._prep(td, header="Title: X\nAuthor: Y\n\n")
+            self.assertTrue(run.created)
+            self.assertTrue(run.dir.name.endswith("-couriers"))
+            self.assertEqual(run.out.name, "read")
+            self.assertEqual(run.specimen.read_text(encoding="utf-8"),
+                             "Title: X\nAuthor: Y\n\na poem\n")
+
+    def test_a_supplied_header_is_not_doubled(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = self._prep(td, text="Title: Already\n\na poem\n", header="Title: Flag\n\n")
+            self.assertEqual(run.specimen.read_text(encoding="utf-8"),
+                             "Title: Already\n\na poem\n")
+
+    def test_found_by_slug_not_date(self):
+        with tempfile.TemporaryDirectory() as td:
+            old = Path(td) / "2020-01-01-couriers"
+            old.mkdir()
+            (old / "specimen.txt").write_text("a poem\n", encoding="utf-8")
+            run = prepare("couriers", "workshop", None, Path(td), None, "", False)
+            self.assertEqual(run.dir, old)
+            self.assertFalse(run.created)
+
+    def test_second_compile_reuses_the_specimen(self):
+        with tempfile.TemporaryDirectory() as td:
+            first = self._prep(td)
+            run = prepare("couriers", "workshop", None, Path(td), None, "", False)
+            self.assertEqual(run.out.name, "workshop")
+            self.assertEqual(run.specimen, first.specimen)
+
+    def test_label_puts_a_variant_beside_it(self):
+        with tempfile.TemporaryDirectory() as td:
+            self._prep(td)
+            run = prepare("couriers", "read", "vise", Path(td), None, "", False)
+            self.assertEqual(run.out.name, "read-vise")
+
+    def test_refuses_to_replace_the_specimen(self):
+        with tempfile.TemporaryDirectory() as td:
+            self._prep(td, text="a poem\n")
+            with self.assertRaises(RunDirError):
+                self._prep(td, task="workshop", text="a different poem\n")
+            run = self._prep(td, task="workshop", text="a different poem\n", force=True)
+            self.assertEqual(run.specimen.read_text(encoding="utf-8"), "a different poem\n")
+
+    def test_identical_specimen_resupplied_is_not_an_error(self):
+        with tempfile.TemporaryDirectory() as td:
+            self._prep(td, text="a poem\n")
+            run = self._prep(td, task="workshop", text="a poem\n")
+            self.assertEqual(run.out.name, "workshop")
+
+    def test_refuses_to_overwrite_a_compile(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = self._prep(td)
+            (run.out / "prompt.md").write_text("x", encoding="utf-8")
+            with self.assertRaises(RunDirError):
+                self._prep(td)
+            self._prep(td, force=True)
+
+    def test_a_refused_run_leaves_nothing_behind(self):
+        with tempfile.TemporaryDirectory() as td:
+            with self.assertRaises(RunDirError):
+                prepare("neverseen", "read", None, Path(td), None, "", False)
+            self.assertEqual(list(Path(td).iterdir()), [])
+
+    def test_compiles_in_lists_only_finished_compiles(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = self._prep(td)
+            self.assertEqual(compiles_in(run.dir), [])
+            (run.out / "build-manifest.json").write_text("{}", encoding="utf-8")
+            self.assertEqual(compiles_in(run.dir), ["read"])
+
+    def test_slug(self):
+        self.assertEqual(slugify("The Couriers!"), "the-couriers")
+        self.assertEqual(slugify("  Cold  Slab  "), "cold-slab")
+        with self.assertRaises(RunDirError):
+            slugify("   ")
 
 
 if __name__ == "__main__":

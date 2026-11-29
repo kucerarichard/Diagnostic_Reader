@@ -20,11 +20,12 @@ from typing import List, Optional
 from . import __version__
 from .catalog import (categories, confinements, devices, dials, directives, filter_confinements,
                       find_device, regression_tests)
-from .compile import CompileError, Specimen, build, load_specimen, write
+from .compile import CompileError, Specimen, build, load_specimen, write, read_text_file
 from .lint import lint
 from .regress import RegressionError, compile_cases
 from .regress import write as write_regression
 from .registry import Registry, RegistryError, load_registry
+from .rundir import RunDirError, card_header, card_stub, compiles_in, prepare
 from .request import Request, normalize, render_request_line
 from .resolve import DEFAULT_CHARS_PER_TOKEN, LoadPlan, ResolveError, resolve
 from .snapshot import Snapshot, SnapshotError, load_snapshot
@@ -85,7 +86,17 @@ def add_shared_compile(p: argparse.ArgumentParser) -> None:
     g.add_argument("--chars-per-token", type=float, default=DEFAULT_CHARS_PER_TOKEN)
     g.add_argument("--part-size", type=int, default=None, metavar="CHARS",
                    help="split the prompt into parts under this many characters, at file boundaries")
-    g.add_argument("--out", type=Path, default=Path("compiled-run"), help="output directory (default compiled-run)")
+    g.add_argument("--out", type=Path, default=None, help="output directory (default compiled-run, or the run's subdirectory with --run)")
+    g.add_argument("--run", metavar="NAME",
+                   help="use the run-directory convention: runs/<date>-<name>/ holding the "
+                        "canonical specimen and one subdirectory per compile. Found by name, not "
+                        "date, so later commands land in the same run and reuse its specimen")
+    g.add_argument("--label", metavar="NAME",
+                   help="with --run, name this compile's subdirectory <task>-<label>, for a "
+                        "second compile of the same task under different options")
+    g.add_argument("--runs-dir", type=Path, default=Path("runs"), help="where runs live (default runs)")
+    g.add_argument("--force", action="store_true",
+                   help="with --run, replace the canonical specimen or an existing compile")
 
     p.add_argument("--ask", metavar="TEXT", help="free-text operator request appended to the request line")
     p.add_argument("--explain", action="store_true", help="print the load plan instead of compiling")
@@ -446,21 +457,47 @@ def _main(argv: Optional[List[str]]) -> int:
         print_plan(plan, snap, a)
         print("\nNothing written.", file=sys.stderr)
         return 1
+    run = None
+    out_dir = a.out or Path("compiled-run")
     try:
+        if a.run:
+            # Read the specimen before the run directory is touched, so that a bad path or a
+            # non-text file fails without leaving a half-made run behind. '-' reads stdin.
+            text = None
+            if req.specimens:
+                if len(req.specimens) > 1:
+                    raise RunDirError("--run takes one specimen; the run directory holds one "
+                                      "canonical specimen.txt. Compile the others as their own runs.")
+                text = read_text_file(Path(req.specimens[0]), "specimen")
+            header = card_header({"title": a.title, "author": a.author, "date": a.date,
+                                  "edition": a.edition, "kind": a.kind, "unit": a.unit,
+                                  "provenance": a.provenance, "copyright": a.copyright,
+                                  "found by": a.found_by})
+            run = prepare(a.run, a.command, a.label, a.runs_dir, text, header, a.force)
+            req.specimens = [str(run.specimen)]
+            out_dir = a.out or run.out
         specimens = load_specimens(req)
         b = build(plan, reg, snap, specimens, part_size=a.part_size)
-        written = write(b, a.out)
-    except (CompileError, OSError) as exc:
+        written = write(b, out_dir)
+    except (CompileError, OSError, RunDirError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
     if a.json:
         print(json.dumps({"written": [str(p) for p in written], "manifest": b.manifest}, ensure_ascii=False, indent=2))
     else:
         m = b.manifest
-        print(f"Wrote {len(written)} files to {a.out}")
+        print(f"Wrote {len(written)} files to {out_dir}")
         for part in m["parts"]:
             print(f"  {part['name']}: {part['chars']:,} chars; sha256 {part['sha256'][:16]}")
         print(f"  build-manifest.json")
+        if run is not None:
+            stub = card_stub(run)
+            done = compiles_in(run.dir)
+            print(f"Run: {run.dir}{'  (new)' if run.created else ''}")
+            print(f"  specimen: {run.specimen.name}")
+            print(f"  compiles: {', '.join(done)}" if done else "")
+            if stub:
+                print(f"  started {stub.name}; fill it with tools/run-card.py")
         print(f"Request line: {plan.request_line.splitlines()[0]}" + (" ..." if "\n" in plan.request_line else ""))
         print(f"~{m['token_estimate']:,} tokens at {m['chars_per_token']:g} chars/token; "
               f"{len(m['files'])} framework files; Full Monty State {m['full_monty_state']}")

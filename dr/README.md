@@ -60,6 +60,58 @@ Triangulate ASSAY and PLUMB. PLUMB closes.
 
 A plan with errors or over budget writes nothing and exits 1. A bad request or a missing or non-text specimen exits 2.
 
+### Runs
+
+`--out` writes a compile wherever it is pointed, which leaves you to invent a layout, create
+the directory, put the specimen somewhere, and repeat both paths on every command. `--run
+NAME` supplies the layout instead.
+
+```
+$ printf 'the poem
+' | python -m dr read --run couriers --specimen - --author "Sylvia Plath"
+Wrote 2 files to runs/2026-11-29-couriers/read
+Run: runs/2026-11-29-couriers  (new)
+  specimen: specimen.txt
+  compiles: read
+  started RUN-CARD.md; fill it with tools/run-card.py
+```
+
+The directory, the canonical specimen and a run-card stub are made for you:
+
+```
+runs/2026-11-29-couriers/
+  specimen.txt          carded from the flags, hashed by every compile in this run
+  RUN-CARD.md
+  read/                 prompt.md, build-manifest.json
+```
+
+The specimen is written once and reused, so later commands need no `--specimen`:
+
+```
+python -m dr workshop --run couriers
+python -m dr read --run couriers --vise --spine ASSAY --label vise
+```
+
+That gives `workshop/` and `read-vise/` beside `read/`, one run directory holding every
+compile of the one specimen. `--label` is what puts a second compile of the same task beside
+the first rather than on top of it.
+
+A run is found by its slug, not its date, so a command issued days later lands in the same
+directory. `--runs-dir` moves the root from `runs`.
+
+Three refusals, because a run directory is a record. A compile that already exists is not
+overwritten; a canonical specimen is not replaced with different text, since every compile in
+the run is pinned to its sha256; and a run named with no specimen to start it is refused.
+`--force` overrides the first two. Every refusal happens before anything is written, so a
+rejected command leaves no half-made directory behind.
+
+The specimen is carded on the way in. Card flags given with `--run` are written into
+`specimen.txt` as a header block, so the saved specimen describes itself and the next command
+needs no flags. A specimen that already carries its own header block is saved unchanged.
+
+`--run` takes one specimen. A run directory holds one canonical specimen; compile others as
+their own runs.
+
 ### Specimens
 
 `--specimen FILE` is required for every task except `scan canon`. It takes a UTF-8 text file, or `-` for stdin, and repeats for more than one specimen. A file may open with a header block that fills the card:
