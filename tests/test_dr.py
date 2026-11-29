@@ -22,7 +22,7 @@ from pathlib import Path
 
 from dr import catalog, cli
 from dr.compile import CompileError, Specimen, build, load_specimen, split_meta, write
-from dr.lint import lint
+from dr.lint import _lint_doc_commands, _strip_annotation, lint
 from dr.regress import RegressionError, compile_cases, load_case, reader_manifest
 from dr.regress import write as write_regression
 from dr.rundir import (RunDirError, compiles_in, prepare, slugify, specimen_names,
@@ -950,6 +950,70 @@ class RunDirTests(unittest.TestCase):
         self.assertEqual(slugify("  Cold  Slab  "), "cold-slab")
         with self.assertRaises(RunDirError):
             slugify("   ")
+
+
+
+class DocCommandTests(unittest.TestCase):
+    """Every `python -m dr` command shown in the docs parses against the real grammar.
+
+    Prose in two READMEs cannot be diffed. A command either parses or it does not, and a
+    flag removed from the parser but left in a code block is the drift that actually bites.
+    """
+
+    def _write(self, td, body):
+        p = Path(td) / "README.md"
+        p.write_text(body, encoding="utf-8")
+        return Path(td)
+
+    def test_the_real_docs_all_parse(self):
+        self.assertEqual([f.message for f in _lint_doc_commands(ROOT) if f.level == "error"], [])
+
+    def test_catches_a_flag_the_parser_no_longer_has(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._write(td, "```\npython -m dr regress --cases R1 --reader-model X\n```\n")
+            errs = [f for f in _lint_doc_commands(root) if f.level == "error"]
+            self.assertEqual(len(errs), 1)
+            self.assertIn("README.md:2", errs[0].message)
+            self.assertIn("--reader-model", errs[0].message)
+
+    def test_catches_a_typo(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._write(td, "```\npython -m dr read --spilt-on\n```\n")
+            self.assertEqual(len(_lint_doc_commands(root)), 1)
+
+    def test_ignores_commands_outside_a_fence(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._write(td, "Run python -m dr read --nonsense to do the thing.\n")
+            self.assertEqual(_lint_doc_commands(root), [])
+
+    def test_ignores_a_usage_synopsis(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._write(td, "```\npython -m dr read [--quick | --sidecar] [--voices V ...]\n"
+                                   "python -m dr list modules | tasks | voices\n```\n")
+            self.assertEqual(_lint_doc_commands(root), [])
+
+    def test_ignores_help(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._write(td, "```\npython -m dr read --help\n```\n")
+            self.assertEqual(_lint_doc_commands(root), [])
+
+    def test_strips_an_inline_annotation(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._write(td, "```\npython -m dr list voices          what each one fires on\n```\n")
+            self.assertEqual(_lint_doc_commands(root), [])
+
+    def test_a_quoted_argument_keeps_its_single_spaces(self):
+        self.assertEqual(_strip_annotation('python -m dr read --author "Robert Frost"'),
+                         'python -m dr read --author "Robert Frost"')
+        self.assertEqual(_strip_annotation('python -m dr read --author "Robert Frost"   note here'),
+                         'python -m dr read --author "Robert Frost"')
+
+    def test_joins_a_continuation(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._write(td, "```\npython -m dr read --run x \\\n    --specimen - --nonsense\n```\n")
+            errs = _lint_doc_commands(root)
+            self.assertEqual(len(errs), 1)
+            self.assertIn("--nonsense", errs[0].message)
 
 
 if __name__ == "__main__":

@@ -51,3 +51,4 @@ The golden file pins stems and request lines, not file hashes or prompt text, so
 | a manifest under `regression/tests/` | same as above; the specimen sha pin is checked too |
 | a catalog file (`7`, `12`, `13`, the kernel's directives) | run the suite; update the pinned count in `CatalogTests` if the new count is right |
 | the framework `README.md` tables | run `python -m dr lint`; the `readme` check reports drift against disk and registry |
+| a command shown in any README | run `python -m dr lint`; the `docs` check parses every documented `python -m dr` command against the real grammar |

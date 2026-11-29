@@ -354,12 +354,14 @@ python -m unittest discover -s tests
 | Compile | section order, fence escaping, card defaults, account and corpus sections, splitting, text-only, over budget writes nothing, identical hashes |
 | Regress | every case loads, fault-injection shapes, R9 as text, the sha pin, the `expect` gate, role prompt contents, embedded outputs |
 | Golden | `tests/golden.json`: the load set and request line for each task and each regression case |
-| Drift | the framework README's Files tables and minimal-sets table agree with the disk and the registry; the registry's own schema; every source parses as Python 3.9 |
+| Drift | the framework README's Files tables and minimal-sets table agree with the disk and the registry; every documented `python -m dr` command parses; the registry's own schema; every source parses as Python 3.9 |
 | Robustness | help renders for every subcommand, non-ASCII specimens round-trip, backtick runs of any length fence correctly, the `generate_prompts.py` shim forwards, explain and compile agree |
 
 `tests/golden.json` is the one file a deliberate change updates. After editing `framework-registry.json`, a case manifest, or a request form, run `python tests/update_golden.py`, read the diff, and commit it with the change. A golden failure with no such edit behind it means a task or case loads something different from what it loaded before, and that is what the test is for.
 
 `dr lint` carries the README drift check too, as `readme` findings, so the check runs where the operator runs lint and not only in the suite.
+
+It also parses every `python -m dr` command shown in the documentation, as `docs` findings. Two READMEs describe this package, the operator's guide and this reference, and prose in them cannot be diffed. A command can: it either parses against the real grammar or it does not, so a flag removed from the parser cannot go on living in a code block. Sixty-six commands across six files are checked, continuations joined. A usage synopsis is skipped, recognised by an optional-argument bracket, a choice brace, or an alternation bar, and so is anything with `--help`. The inline annotations these docs align to the right of a command are stripped at the first run of two or more spaces found outside quotes, so a quoted argument keeps its single spaces. A documented command the parser refuses is an error and exits 1.
 
 ## framework-registry.json
 
