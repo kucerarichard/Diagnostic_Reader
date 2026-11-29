@@ -1189,6 +1189,41 @@ class VerifyTests(unittest.TestCase):
             unk = self.POEM.replace("Copyright: in copyright", "Copyright: unknown")
             self.assertFalse(reassembly(self._spec(td, unk), "x").ceiling_binds)
 
+    def _verify_code(self, td, output, body=None):
+        op = Path(td) / "output.md"
+        op.write_text(output, encoding="utf-8")
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            code = cli.main(["--framework", str(ROOT), "verify", str(op),
+                             "--specimen", str(self._spec(td, body))])
+        return code, buf.getvalue()
+
+    LONG = ("Title: P\nCopyright: in copyright\n\n"
+            "the cat sat on the mat\nand then it rained all day\n"
+            "a third line of plain words here\na fourth to carry the count\n"
+            "a fifth that keeps the poem long\na sixth and then the poem ends\n")
+
+    def test_one_whole_line_is_permitted(self):
+        """Exposure Level 2 is one line, so a single whole line is not a fault.
+
+        The kernel's ceiling restricts the total and two consecutive lines. A tool that
+        fails a run for quoting one line fails it for doing what the ladder allows.
+        """
+        with tempfile.TemporaryDirectory() as td:
+            code, out = self._verify_code(td, "it says the cat sat on the mat and stops",
+                                          body=self.LONG)
+            self.assertEqual(code, 0, out)
+            self.assertNotIn("<<<", out)
+            self.assertIn("whole lines quoted", out)
+
+    def test_consecutive_lines_are_flagged(self):
+        with tempfile.TemporaryDirectory() as td:
+            code, out = self._verify_code(
+                td, "the cat sat on the mat\nand then it rained all day")
+            self.assertEqual(code, 1, out)
+            self.assertIn("<<<", out)
+            self.assertIn("CONSECUTIVE LINES", out)
+
     def test_source_names_reports_line_numbers(self):
         hits = source_names("clean line\nthe Rother module\nalso Rother again\n", ["Rother", "Kowit"])
         self.assertEqual(hits, {"Rother": [2, 3]})

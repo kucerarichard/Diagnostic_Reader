@@ -724,15 +724,18 @@ def do_verify(a: argparse.Namespace, reg: Registry) -> int:
         total_r += r.reproduced
         worst = max(worst, r.fraction)
         binds = r.ceiling_binds
-        flag = "  <<<" if binds and (r.whole_lines or r.fraction > IN_COPYRIGHT_CEILING) else ""
+        # Level 2 of the exposure ladder is one line, so a whole line is a permitted quote.
+        # What the ceiling restricts is the total and two consecutive lines.
+        flag = "  <<<" if binds and (r.consecutive or r.fraction > IN_COPYRIGHT_CEILING) else ""
         print(f"    {r.name:<18} {r.reproduced:>4} of {r.words:>4} words "
               f"({r.fraction:5.1%})  longest run {r.longest}{flag}")
         if r.longest_text:
             print(f"    {'':<18} longest: {r.longest_text!r}")
         if r.whole_lines:
-            print(f"    {'':<18} WHOLE LINES reproduced: {r.whole_lines}")
+            print(f"    {'':<18} whole lines quoted, at Level 2: {r.whole_lines}")
         if r.consecutive:
-            print(f"    {'':<18} CONSECUTIVE LINES at: {r.consecutive}")
+            print(f"    {'':<18} CONSECUTIVE LINES at {r.consecutive}; the ceiling allows these "
+                  f"only where the claim is about the junction")
     if len(specimens) > 1:
         print(f"    {'all':<18} {total_r:>4} of {total_w:>4} words "
               f"({total_r / total_w if total_w else 0:5.1%})")
@@ -754,7 +757,7 @@ def do_verify(a: argparse.Namespace, reg: Registry) -> int:
             print(f"    {name:<12} line{'s' if len(lines) != 1 else ''} {shown}")
         print("    a load set or a loading report may name a module file; a reading may not.")
         print("    check each line above against the designation policy's zones.")
-    over = any(r.ceiling_binds and (r.fraction > IN_COPYRIGHT_CEILING or r.whole_lines)
+    over = any(r.ceiling_binds and (r.fraction > IN_COPYRIGHT_CEILING or r.consecutive)
                for r in (reassembly(sp, out) for sp in specimens))
     return 1 if over else 0
 

@@ -448,8 +448,10 @@ whether a hit is a leak: a load set and a loading report name module files legit
 a verdict does not, and the designation policy's zones are not marked in the text. It gives
 line numbers so the operator can look.
 
-Exit code 1 only when a binding ceiling is exceeded or a whole line of an in-copyright
-specimen is reproduced.
+Exit code 1 only when a binding ceiling is exceeded, or two consecutive lines of an
+in-copyright specimen come back. Those are the two things the kernel's ceiling restricts.
+A single whole line is Source Exposure Level 2, which the ladder permits, so whole lines
+are listed as information and do not fail the run.
 
 ### lint
 
