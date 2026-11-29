@@ -93,6 +93,7 @@ My long two-pointed ladder's sticking through a tree
 Keys are title, author, date, edition, kind, unit, provenance, copyright, and found by. A file with no header block is all text, and the flags `--title`, `--author`, `--date`, `--edition`, `--provenance`, `--copyright`, `--found-by` supply the card instead or override it. With more than one `--specimen`, each file carries its own block. `--specimen -` reads stdin.
 
 ```
+python -m dr read --run apple-picking --specimen poems/apple-picking.txt      makes the run directory and saves the specimen in it
 python -m dr read --specimen poems/apple-picking.txt                          sidecar, ASSAY, card from the header block
 python -m dr read --specimen draft.txt --title "Untitled" --author "the user"  card from flags
 python -m dr read --specimen report.txt --kind "news report"                  found text; unit defaults to paragraph; 8 loads
@@ -106,19 +107,50 @@ The compiler keeps the specimen's bytes as given and records their sha256 in the
 
 ### Output
 
-Each compile writes two files into `--out`: `prompt.md`, which is the one thing you paste into a model, and `build-manifest.json`, which records the request, every framework file with its hash, the specimen with its hash, and the token estimate. Nothing in either carries a timestamp, so the same inputs produce the same bytes on any machine.
+Each compile writes two files: `prompt.md`, which is the one thing you paste into a model, and `build-manifest.json`, which records the request, every framework file with its hash, the specimen with its hash, and the token estimate. Nothing in either carries a timestamp, so the same inputs produce the same bytes on any machine.
+
+`--run NAME` is the short way to work. It makes the directory, saves the specimen inside it, and gives each compile its own subdirectory, so nothing has to be created or named by hand and no path is repeated:
 
 ```
-python -m dr read --specimen poems/apple-picking.txt --out runs/2026-11-08-apple-picking
+python -m dr read --run apple-picking --specimen poems/apple-picking.txt
+python -m dr workshop --run apple-picking
+python -m dr read --run apple-picking --vise --spine ASSAY --label vise
 ```
 
-A working convention: one directory per run under `runs/`, named by date and subject. Paste `prompt.md` into the model, then save the model's reply beside it as `reading.md`. The directory is then a complete record: what was asked, what was loaded, what was read, and what came back. For a regression case the same convention holds with the three role prompts and their outputs:
+```
+runs/2026-11-29-apple-picking/
+  specimen.txt          carded from the flags, hashed by every compile here
+  RUN-CARD.md           started for you
+  read/                 prompt.md, build-manifest.json
+  workshop/
+  read-vise/
+```
+
+The specimen is written once and reused, so only the first command needs `--specimen`. A run is found by its name rather than its date, so a command issued next week lands in the same directory. `--label` puts a second compile of the same task beside the first instead of over it.
+
+Paste a small specimen straight in rather than making a file for it:
 
 ```
-python -m dr regress --cases R1 --out runs/2026-11-24-R1-<model>
+python -m dr read --run couriers --specimen - --author "Sylvia Plath" --copyright "in copyright"
 ```
 
-then `reader-output.md` saved beside the prompt, and the operator's reading of it against the case manifest and the suite's criteria. `regression/README.md` has the procedure, and `regression/tools/README.md` has the cheaper form of it, where the framework is attached as files and only the wrapper is pasted.
+Card flags are written into the saved specimen as a header block, so it describes itself and later commands need none of them.
+
+For a file holding several poems, `--split-on` cuts it into one carded specimen per poem. Bare, it splits on a run of two or more blank lines; a single blank line is a stanza break and never splits. `--split-titles` lifts each piece's first line as its title. `dr/README.md` has the separator forms and the reasons both are opt-in.
+
+Three things are refused, because a run directory is a record: overwriting a compile that exists, replacing a specimen other compiles are pinned to, and naming a run with no specimen to start it. `--force` covers the first two, and a refusal leaves nothing behind.
+
+`--out DIR` still writes a compile wherever you point it, for a one-off that does not need a run.
+
+Paste `prompt.md` into the model and save the reply beside it as `reading.md`. The directory is then a complete record of what was asked, what was loaded, what was read, and what came back. `tools/run-card.py` fills in the run card from the manifests afterwards; what it cannot reconstruct, and what matters most when a prompt goes to an agent rather than a chat, is which model ran it and what it was told beyond the prompt.
+
+A regression case works the same way, with `--out` and its own prompt:
+
+```
+python -m dr regress --cases R1 --out runs/2026-11-24-R1
+```
+
+then `reader-output.md` saved beside the prompt, and the operator's reading of it against the case manifest and the suite's criteria. `regression/README.md` has the procedure and a guide to the fourteen cases, and `regression/tools/README.md` has the cheaper form of it, where the framework is attached as files and only the wrapper is pasted.
 
 Under version control, keep the outputs and the manifests and drop the prompts: a prompt regenerates from the manifest's request and hashes, and fourteen of them come to 47 MB. The `.gitignore` ignores the compiler's default output directories (`compiled-run/`, `compiled-regression/`), any `run-*/` scratch directory, and prompt files inside `runs/`, while leaving the rest of `runs/` to be committed.
 
