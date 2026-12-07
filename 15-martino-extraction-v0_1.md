@@ -23,7 +23,7 @@ Private-core requirement: none
 
 Consumer: any reading. `3a-workshop` at 0.7.2 or later declares a Martino Extraction Awareness block and routes Tools 2, 3, 4, and 7 into sections it already has; unlike the other extractions, that consumer imports this file rather than only being written into. Tool 1 does not run in a workshop and also runs outside a reading, as an exercise.
 
-Source status: the autobiography is in copyright; the filmed demonstration is the source's own speech, transcribed. This module paraphrases operations and names tools. It reproduces no passage of either.
+Source status: the autobiography is in copyright; the filmed demonstration is the source's own speech, transcribed. This module paraphrases operations and names tools. It reproduces no passage of either, apart from the short passages quoted in the doctrinal seam on all things and the monadology, which are header prose under Rights and Leak Control.
 
 Exports:
 
@@ -101,7 +101,7 @@ python -m dr explain read --extensions martino
 python -m dr explain read --extensions martino attridge-staten --voices ASSAY
 ```
 
-It is a step 4 extension of 26 KB, so it costs about 6,600 tokens on top of whatever the task already loads.
+It is a step 4 extension of 37 KB, so it costs about 9,200 tokens on top of whatever the task already loads.
 
 The rest of the tools are read and applied by hand. Tool 2 is a question about the reader rather than the poem and runs once, not per specimen. Tools 3 and 4 run on any poem with a repeating shape. Tool 5 runs at the Mixed Log. Tools 6 and 7 are checks on the reading rather than operations on the page.
 
@@ -353,9 +353,53 @@ Admission without grading. The kernel already refuses this, and the tool inherit
 
 **Rebuilding without consulting the original.** Asked whether he studied his own earlier recordings when returning to the instrument, the source said he stayed well away from himself, and that this was the point. The remark bears on a reader trying to recover a competence they believe they ought to have. The file states it here and builds no tool on it, because an instruction to avoid one's own past is a disposition and not an operation.
 
+**All things sing, read against the monadology.** Tool 7 takes the source's remark that music came to him from all things, during a period of depression, and turns it into an admission rule for found texts. On film the remark follows the alphabet demonstration directly. From the operator's transcript, which is auto-generated captions, with fillers dropped and punctuation added; [music] marks where he plays:
+
+> Then if I take the word beautiful against that scale system, beautiful sounds like [music] this. The word ugly sounds like [music] this. Resolution is my decision.
+
+He plays, and goes straight on:
+
+> So when I have experienced depression through lack of stimulation and boredom itself, like Christians refer to that as limbo, when I experienced that, these systems of articulation of other forms of communication, such as the alphabet and words, the names of streets, license plates, envelopes with addresses, and people, names of others, this sang to me. Music came from all things, not just from the craft.
+
+And then: "So that's what we're talking about here when I refer to it as a study of the opposites."
+
+The remark is the claim the demonstration builds toward: a word sings once it is laid against a second system, the music sits where the two systems meet, and the one who hears it decides how it resolves. The autobiography gives the same structure when it tells how the title piece of *Think Tank* came from the alphabet:
+
+> If you ask for the complex, I will give you the complex, but I also will give you the simple, primarily because the totality of it has to be seen holistically, otherwise you only have half the coin.
+
+He calls the result "an interface of two systems that transcended musicianship." Read that way, the remark accounts for where a poem's music comes from. The music is present everywhere and all the time, and the poem is one place where it surfaces. A phrase has depth when it corresponds to something already sounding beyond it, heard from the third point of Tool 6. Tool 7 is left as written and this seam records what it underreads.
+
+Two more passages in the autobiography bear on the reader rather than the poem. The first places his instrument in the moment and declines to rank what the moment holds:
+
+> My instrument is the moment. It includes all the things that emerge from itself, in every situation I'm in. It would be foolish for me to give more credit to any one of them, for it would take my attention off of here and now … reality.
+
+In a reading, that is attention held on the whole specimen at once, with no line credited in advance as the place where the poem's music lives. The second is his objection to learning by transcription:
+
+> The idea of students sitting down and transcribing famous bebop solos by Charlie Parker or Clifford Brown is half-sided. Of course, there's a mechanical gain that comes from familiarity with musical terms, but I don't think you can analyze a section of time without participating in the culture that brought it about.
+
+This file is the half-sided thing he describes. It breaks a rebuilt practice into seven operations a reader can run without taking part in what produced them. The operations stand, and this seam records the other half, which no operation carries.
+
+That account has the structure `10-monadology-foundations` names. The fit holds in three places and fails in one.
+
+The first is Leibniz's reply to Bayle, which `10` records from Latta's Appendix F. A singer reads at sight because the whole score is engraved in the soul from the start, unreadable because it is wrapped in confused perceptions that express the whole universe. What looks like a missing outside cause is an inner state not yet distinct. The source's case runs the same way: he had lost the trained ear he would otherwise have used, and the music came anyway.
+
+The second is the confusion clause of section 60. Each monad expresses the whole, distinctly only in the small part nearest or greatest to it and confusedly as to the rest. Confused carries its technical sense, many small perceptions fused too closely to separate. On this reading the craft is the distinct region, the source's all things is the confused whole, and depth is the felt presence of a large confused expression behind a small distinct one. When the source's distinct region went dark, the confused whole was what he heard. `10` draws the consequence that bears on the reader this file was extracted for: monads are limited in how they know their object and never in the object itself. A reader with no ear for verse has the same object as a reader with one. What differs is resolution.
+
+The third is perspective, section 57, with `10`'s rider that there is no outside, since any vantage is itself a monad. The third point of Tool 6 stands outside a pair of opposites and inside the universe. It is a perspective whose distinct region holds both poles together.
+
+The image that fails is sympathetic resonance, a string sounding because something near it sounds at its pitch. That is influence entering from outside, and section 7 rules it out: monads have no windows. The source's own phrasing, music arriving from everywhere, is the windowed version too. Within the monadology nothing arrives; each part unfolds its own states, and the states correspond. Leibniz's image for correspondence, as recalled here, is a set of choirs placed so that none can see or hear another, each following its own score and keeping perfect time with the rest, so that one who hears the whole hears the harmony. On that image the poem plays its own score and takes nothing in, and the reader who hears poem and world together stands at the third point. The image was not found in the sections or appendices `10` read. Verify it against the text before citing it, per `10`'s Citation Without Verification.
+
+The seam stays open where `10` says the system cannot be taken apart. Section 51 makes God the mediator of every apparent influence, so the correspondence holds because God arranges it, and the apparatus refuses that theology. The source grounds his own account in God as well, in his preface ("In fact, the words I am are enough for me. They're the words of God.") and in his appeal to Coltrane's *A Love Supreme*. Both explanations of why the parts agree run through a mediator the apparatus does not admit. Without it, a reading can report that a correspondence is there and is felt, and cannot say why it holds.
+
+What the disposition asks of a reader without the ear comes to three habits. Start where the source's limbo started, with the plainest words on the page, the names and objects and addresses, and ask what they already sound with beyond the poem. Hold the opposites the poem holds without choosing one, as Tool 6 asks. Leave open what the poem leaves open, and where the reader closes it anyway, log the closure as the reader's, as Tool 5 asks.
+
+Two bounds follow. This is a disposition, on the same terms as the seam above, and builds no tool; Mechanism Before Vibe would not admit it as one, and the file records it as a condition on how the source is read. `10`'s Metaphysical Laundering applies in full: the account explains why resonance hangs together as a structure and supplies no evidence that any phrase in any specimen has depth. A sidecar that cites it in support of a finding has laundered the finding.
+
 ## Rights and Leak Control
 
-The autobiography is in copyright and the filmed demonstration is the source's recorded speech. No passage of either is reproduced here. Tool names and operations are the apparatus's own wording.
+The autobiography is in copyright and the filmed demonstration is the source's recorded speech. Apart from the passages quoted in the doctrinal seam on all things and the monadology, no passage of either is reproduced here. Tool names and operations are the apparatus's own wording.
+
+The quoted passages are Tier B material under the leak tiers: the source's own formulations, which identify him to anyone who knows his work. They stay in the header with the rest of the seam. A reading that echoes one of them has leaked, whether or not it names him.
 
 The source's name appears in this header, as the designation layer permits for apparatus-internal prose, and does not appear in generated output. The biographical material in the warrants is Tier C under the leak tiers and stays in the header; a reading that anchors on a guitarist's aneurysm has leaked a life the apparatus did not live.
 
@@ -399,4 +443,4 @@ Extracted from the two sources named at the head of this file by an operator rea
 
 Tool 3's worked case on *The Tyger* is the apparatus's own and was checked against the specimen pinned in `regression/tests/R1/specimen.txt`. Tool 1's arithmetic was checked against the source's stated figures: twenty-six letters as three sets of seven and one of five, and his two worked words.
 
-Outstanding: no tool in this file has been exercised on a live specimen inside a full reading. Four now have a declared site in the workshop, which is a site and not a use. Tool 1's usefulness to a reader is argued and not demonstrated. The phoneme mapping named in the first doctrinal seam is unbuilt.
+Outstanding: no tool in this file has been exercised on a live specimen inside a full reading. Four now have a declared site in the workshop, which is a site and not a use. Tool 1's usefulness to a reader is argued and not demonstrated. The phoneme mapping named in the first doctrinal seam is unbuilt. The choir image in the seam on all things and the monadology is recalled and unverified against Latta.

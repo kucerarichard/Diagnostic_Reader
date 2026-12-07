@@ -1,12 +1,52 @@
 # tech-comms-register.md
 
-A writing register for README files and technical documentation written for a technical audience. The source material is a chapter on clear technical writing from a Hewlett-Packard era guide on data processing communication. The rules below adapt that source and add explicit prohibitions against patterns that appear by default in machine-generated prose.
+The writing style for READMEs, runbooks, technical documentation, change records, ticket comments, chat summaries, and the text that tools print in reports. It applies to people, to generated report text, and to any LLM that writes or summarizes for a technical reader. A pattern checker can catch the mechanical rules; the rest needs a reader.
+
+Write and edit in the register defined below. Treat the prohibited-patterns list as hard constraints: remove those patterns from any text you produce or revise, including text you did not write. When a sentence could be written in this plain register or in a warmer consumer-facing register, choose the plain register every time. When in doubt, prefer the shorter, more concrete construction.
+
+## Quick reference
+
+The short form of the rules below, for a quick check before you post.
+
+The reader is a working technician who reads the page once and then acts on it. Write to a peer who knows the field. Use the second person for steps and the third person for reference text. Contractions are fine.
+
+- Lead with the artifact: the command, the output line, the number. Prose connects artifacts and adds only what they can't show.
+- Use active verbs in one tense. Write "the gate rejects the manifest", not "the manifest is rejected by the gate".
+- Give the number instead of an adverb. "p99 latency 840 ms" beats "significantly slow responses".
+- Use one name per thing on every page: a token is always a "token", a node is always a "node".
+- Define each acronym the first time it appears. Keep acronyms out of headings.
+- Keep a procedure step to one instruction and about 20 words. A required action is a step, never a note.
+- A warning has a label, the condition, and the consequence: "Warning: stop the writer before you restore the snapshot. A restore with the writer running leaves the table half old and half new."
+- Use bold only for a warning label.
+- Use a list only for items you can count, such as flags, checks, or hosts. Reasoning goes in a paragraph.
+
+<!-- register-lint: off -->
+| Pattern | Example | Write instead |
+| --- | --- | --- |
+| Em dash, en dash, or ` -- ` as punctuation | `node10 -- reboot it` | `node10: reboot it` |
+| Contrast used for rhythm | "The gap is people, not the platform." | Drop the sentence, or state the positive fact |
+| Chatty or question headers | "What would change the answer", "How it works" | "Changes that would alter the ranking", "Architecture" |
+| Fashion and decoration words | robust, seamless, comprehensive, leverage, crucial, delve | The concrete fact, or nothing |
+| Business speak | circle back, going forward, actionable, deep dive | follow up, from now on, (cut) |
+| Glue transitions | Moreover, Furthermore, Additionally, That said | Start the sentence on its own |
+| Announce-then-deliver | "The key finding: node10 is out of memory." | "node10 is out of memory." |
+| Stacked hedges | "it may be worth considering whether" | The claim, plus the specific doubt if there is one |
+| Filler openers and closers | "It's worth noting", "In summary", "Hopefully this helps" | Start with the fact. Stop when you're done. |
+<!-- register-lint: on -->
+
+A correction that carries information is allowed: "the plugin writes to stdout, not the log". The test is to delete the "not X" half. If nothing is lost, it was rhythm, so delete it.
+
+## Scope
+
+A writing register for README files and technical documentation written for a technical audience. The source material is a chapter on clear technical writing from a Hewlett-Packard era guide on data processing communication, with the rules on procedures, terminology discipline, and warnings adapted from a controlled-language standard for aerospace technical documentation. The rules below adapt those sources and add explicit prohibitions against patterns that appear by default in machine-generated prose.
 
 ## Audience and stance
 
 Write to a working technician who will read the document once, act on it, and not return. Treat the reader as a peer who already knows the field. Do not perform expertise, and do not blame the reader for any prior confusion. Think of yourself as a communicator first and a writer second.
 
 The second person is appropriate for instructional passages ("you run the command, then check the log"). Watch the tone, because the second person slides easily into the imperative and the imperative grates over long stretches. Reference material and explanatory prose use the third person. Either way, the writing stays informal and one-to-one rather than impersonal and product-oriented.
+
+Contractions suit that informal voice; write "don't" and "it's" where speech would. Controlled languages ban contractions to help translation software, a constraint this reader does not share.
 
 ## Core principles
 
@@ -32,6 +72,10 @@ Do not turn verbs into nouns and prop them up with weaker verbs. Write "we will 
 
 Stay in one tense. Pick present, past, or future at the top of a passage and hold it through the paragraph.
 
+Keep verb constructions simple. Where a simple tense carries the meaning, do not stack auxiliaries into perfect-progressive chains: "the worker restarts on failure," not "the worker will have been restarting on failure."
+
+Use the "-ing" form as a gerund-noun ("logging is disabled") or as a modifier ("the running process"), not as a substitute for a finite verb. "The daemon writes the log" states the action; "the daemon writing the log" leaves the sentence unfinished.
+
 ### Adjectives, adverbs, and intensifiers
 
 Use sparingly. Overworked adjectives such as VERY and GREAT have no place in concise writing. Adverbs such as "significantly," "highly," "dramatically," and "incredibly" are usually dead weight. If a number is available, give the number. Otherwise drop the adverb.
@@ -40,13 +84,19 @@ Use sparingly. Overworked adjectives such as VERY and GREAT have no place in con
 
 Cut words that diffuse meaning. "Refer back" is "refer." "End result" is "result." "Facts and figures" is "data." "Totally demolished" is "demolished." Strike duplicate adjectives, hedging qualifiers, and connectives that add no information.
 
+Break long noun strings. When four or more nouns stack ("OAuth refresh token rotation policy"), the reader guesses which nouns bind to which. Split the string with a preposition or a hyphen: "policy for rotating OAuth refresh tokens." Two or three nouns are fine; past that, the binding stops being obvious.
+
 ### Ambiguity
 
 Define ambiguous terms on first use. Define every acronym on first use and list all acronyms in a glossary at the end. Treat HASP, BDAM, RPG, JCL, and friends as opaque to the reader until the document makes them transparent. Avoid acronyms in headings and in the first sentence of a section.
 
+Use one name for one thing, and one meaning for one name. If the object is a "token," it is a "token" on every page, not a "token" here and a "credential" or a "key" there; the reader cannot tell whether three names mean three things or one. The reverse also holds: do not let one word carry two meanings in the same document. The glossary is the authority, and the prose obeys it.
+
 ### Sentence variety
 
 Continual subject-predicate-object hammering produces flat text. Vary length and structure. A typical paragraph mixes one or two short declaratives with a longer explanatory sentence, then a short sentence to close.
+
+The variety rule governs explanatory prose. Procedural steps and reference lines take a tighter ceiling: keep them near 20 to 25 words, because a reader acting on a step or scanning a reference entry wants the whole unit in one glance. Explanatory prose has no such cap, and a sentence there can run long when it carries a real clause the reader needs. The ceiling is a default, not a counter to obey; a 26-word step that reads clean stays.
 
 ## Structural mechanics
 
@@ -58,11 +108,22 @@ Lists are for items that are genuinely enumerable, such as command flags, error 
 
 Code blocks are for code and for shell transcripts. Inline backticks are for identifiers, paths, and short literal values. Italics mark a term on first definition. Bold is reserved for the rare warning that the reader must not miss.
 
+## Procedures and warnings
+
+A procedure is a sequence of steps the reader performs. Write each step as a command in the imperative: "Stop the service," "Edit the config," "Restart." Put one instruction in a step. Two instructions in one sentence let the reader miss the second, unless the actions happen together ("Hold Shift and click"). When a step carries a precondition, state the condition first and divide it from the command with a comma: "Before you drop the index, confirm the replica has caught up."
+
+Keep steps short. A step near or under 20 words is a step the reader holds in one glance; past that, split it or move the explanation to the prose around the list.
+
+A note gives information, not instruction. Do not hide a required action inside a note, because readers skip notes and act on steps. If the reader must do it, it is a step. If they only need to know it, it is a note.
+
+A warning protects the reader or the system from an action that causes injury, data loss, or an unrecoverable state. Build it in three parts: a severity label the reader cannot miss, then the command or condition, then the consequence. "Warning: stop the pump before you open the valve. Open under pressure, and the valve sprays hot fluid." Bold stays reserved for the label, per the rule above; a document that bolds ordinary text spends the one signal a real warning needs.
+
 ## Prohibited patterns
 
+<!-- register-lint: off -->
 These appear by default in machine-generated prose. They are out of bounds in every document written under this register.
 
-1. Em dashes (—) and en dashes (–) used for parenthetical insertion or for dramatic pause. Replace with a comma, a pair of parentheses, a semicolon, or a full stop. The same prohibition covers the typographic equivalent spelled with two hyphens.
+1. Em dashes (—) and en dashes (–) used for parenthetical insertion or for dramatic pause. Replace with a comma, a pair of parentheses, a semicolon, or a full stop. The same prohibition covers the typographic equivalent spelled with two hyphens. Controlled languages written for translation ban the semicolon; this register keeps it, because its reader parses native English and a semicolon joins two related clauses more precisely than a full stop separates them.
 
 2. Contrastive framings used for cadence: "not X, but Y," "it isn't just X, it's Y," "X isn't merely Y, it's Z," "more than just X." These supply rhythm in place of information. Replace with the direct assertion of Y.
 
@@ -92,7 +153,7 @@ These appear by default in machine-generated prose. They are out of bounds in ev
 
 8. Hedging stacks ("it's important to note that it may be worth considering whether..."). Strip to the assertion.
 
-   The ban covers reflexive softening that reports no actual uncertainty, not calibration. Specific, load-bearing uncertainty stays: "this likely fixes it, but I haven't reproduced the race" tells the reader exactly how far the claim is tested, and that is information. Test: does the qualifier carry information, or is it only lowering the stakes? If it names a real, specific doubt, keep it and state the doubt plainly. If it softens without reporting anything, cut it.
+   The ban covers reflexive softening that reports no actual uncertainty, not calibration. Specific uncertainty that names an untested claim stays: "this likely fixes it, but I haven't reproduced the race" tells the reader exactly how far the claim is tested, and that is information. Test: does the qualifier carry information, or is it only lowering the stakes? If it names a real, specific doubt, keep it and state the doubt plainly. If it softens without reporting anything, cut it.
 
 9. Restating the user's request or the document's own title in the opening paragraph.
 
@@ -122,11 +183,26 @@ These appear by default in machine-generated prose. They are out of bounds in ev
 
     Test: read the sentence as though presenting a slide to management. If it belongs there and a plain verb would carry the same meaning to a technician, the phrase is business speak and the plain verb replaces it.
 
+16. The machine-generated decoration lexicon. A model trained on the open web inherits the register that dominates prose about topics there, which is content marketing: search-optimized filler, listicles, and thought-leadership posts. That register decorates. It reaches for a vivid noun where a plain one would serve and asserts importance where it should show a result. The words below are its fingerprints, and a reader who has seen model output recognizes them on sight.
+
+    Decoration nouns and verbs, banned outright: delve, tapestry, "a testament to," realm, "the landscape" and "the evolving landscape" as metaphor, beacon, embark, unleash, elevate, boast and boasts, vibrant, bustling, "treasure trove," plethora, myriad, showcase and showcasing, garner, harness ("harness the power"), navigate and navigating in the figurative sense ("navigate the complexities," "navigating the world of"), resonate, captivate, quintessential, commendable, meticulous and meticulously, profound, "a wealth of," "a suite of," "a rich set of." Replace with the plain word or delete. A library that "boasts" a feature has the feature. Code does not "navigate complexity"; it handles a specific case, and you name the case.
+
+    Reflexive importance-intensifiers, banned when they stand alone: crucial, critical in the vague sense, vital, essential in the vague sense, "key" as an adjective ("a key consideration"), important in the vague sense, significant in the vague sense, pivotal, paramount, notable and notably, underscore and underscores, "load-bearing," and "it is worth emphasizing." These assert that something matters instead of showing why. The carve-out follows item 8: an importance claim stays when the sentence names the consequence that makes it true. "Critical" alone goes; "the check is required, because without it the migration drops rows" stays and drops the label. "Load-bearing" survives only in its literal structural sense, a load-bearing wall or the one assumption whose removal collapses the proof, stated together with what fails when it is gone. As a synonym for important it goes.
+
+    Empty transitions placed as glue: "Moreover," "Furthermore," "Additionally," "In addition," "As such," "Thus," "Hence," "Consequently," "That said," "That being said," "With that said," "Needless to say," "Rest assured." These get dropped at the head of consecutive paragraphs to simulate a flow the reasoning does not have. Keep a connective only where it marks a real logical turn and the sentence would mislead without it. Where the sentences already connect, cut it and let them stand.
+
+    Marketing scaffolding, banned outright: "Whether you're a beginner or an expert," "Look no further," "In this guide we'll explore," "By the end of this you'll," "the beauty of X is," "say goodbye to," "take your X to the next level," "the ultimate guide," "everything you need to know," "in today's digital age," "revolutionize" and "revolutionary," "transform your workflow." These address a browsing consumer, not a technician reading once to act.
+
+    This item overlaps item 6 (fashion vocabulary), item 4 (filler openers), and item 11 (filler abstractions). Where a word sits on more than one list, the strictest treatment wins.
+
+    Test: cover the word and read the sentence. If the sentence still names what the thing does, who runs it, or what breaks, the word was decoration and the covered version is your sentence. If covering the word empties the sentence, the sentence carried no fact to begin with, and the sentence, not the word, is the thing to rewrite.
+<!-- register-lint: on -->
+
 ## Editing pass
 
 Edit every document at least twice, with the goal of cutting rather than adding.
 
-First pass, sentence level. Cut every superfluous adjective, adverb, article, preposition, and relative pronoun. Eliminate "that" where the meaning survives without it. Replace nominalized verbs with active verbs. Strike capitalized intensifiers. Confirm that every acronym is defined on first appearance.
+First pass, sentence level. Cut every superfluous adjective, adverb, article, preposition, and relative pronoun. Eliminate "that" where the meaning survives without it, but keep "that" where dropping it starts a garden-path ("Ensure that the value the parser returns is non-null" reads cleaner than the same sentence without it). Replace nominalized verbs with active verbs. Strike capitalized intensifiers. Confirm that every acronym is defined on first appearance.
 
 Second pass, document level. Read the document straight through. Confirm that short sentences are interleaved with longer ones, that paragraphs flow into one another, and that the document as a whole serves the purpose stated in its opening. Delete any paragraph that does not advance that purpose, including paragraphs you are fond of.
 
@@ -168,6 +244,30 @@ W0612 14:05:34 controller.go:1102] ingress prod-v2/www.example.com:
 The older object serves the host until you delete it. The delete is the cutover.
 
 (The telling side asks the reader to trust a description of the controller's behavior. The showing side hands them the log line they will see and two sentences of consequence. The reader checks the rule against the artifact in less time than the paragraph takes to read.)
+
+## Team messages
+
+Change notices, requests, incident write-ups, ticket comments, and chat summaries also follow crew resource management (CRM) practice, distilled from the International Association of Fire Chiefs and National Fallen Firefighters Foundation (IAFC/NFFF) *Crew Resource Management* manual, 4th edition (2024), chapters "Communication" and "Error Management & Standardization". In CRM a message is complete only when the receiver has confirmed it.
+
+- Set the frame first: the system, the place, and the time. "staging cluster, kube-system, 2026-11-23 07:50 ET". A reader who has to ask "which cluster?" got an incomplete message.
+- Give the whole instruction: what, where, and by when. "Renew the TLS certificate on web03 (prod-east) before Mon 2026-11-30" carries what "renew web03" leaves out.
+- Announce a change before you make it. The notice names the change, the target, the expected result, the rollback, and where the previous state is saved. A change announced afterwards, or made without saving the previous state, is an incident.
+- Answer three questions in any plan or change notice: what are we trying to achieve, what do we expect to happen, and do the benefits outweigh the risks.
+- Follow every step that changes state with a check and its expected output. The check is the barrier that catches the error before it spreads.
+- Close the loop. A request is done when the receiver restates it ("renewing the certificate on web03 now, will post notAfter") or reports the result ("notAfter=Dec 1 2027"). A notice nobody acknowledged was not received.
+- Keep observation and judgment apart. Give what was seen with its artifact, and label inference as inference: "this is our reading, not the vendor's statement".
+- Raise a concern in five parts: the person's name, the concern as your own, the problem with its evidence, a proposed fix, and a request for agreement. "Dana, I'm concerned about the staging ingress: the controller config was overwritten without a copy. I suggest we record the old tag before anything else changes. Agreed?" Raise it even without a fix.
+- Keep one stop word for imminent harm. "Stop:" at the start of a message means halt and review now; use it for nothing else.
+- Write about actions, not people: settle what is right, not who is right. Records read outside the team name roles ("a colleague", "the operator"). Leave out sarcasm and blame; a reader who feels attacked defends instead of reading.
+- Repeat the one fact that must not be missed, such as a deadline or a stop condition, in the first line and again where the reader acts on it.
+
+## Report text
+
+Every line a tool prints is either a finding with its number or a command the reader can run. Write findings as statements ("14 of 20 hosts run a kernel older than 6.1") and fixes as commands ("Upgrade the kernel on the 14 hosts listed below"). Header lines are plain noun phrases ("Notes", "Most common failures"). Text a tool reads from a configuration file and prints, such as a description field, follows the same rules, because the report prints it word for word.
+
+## Checking
+
+A pattern checker can enforce three kinds of rule: dashes, banned vocabulary, and banned phrases. A hit on any of them fails the check. Contrastive framing and header shape can only be flagged for a reader to look at, and a flag on them doesn't fail. Text between `<!-- register-lint: off -->` and `<!-- register-lint: on -->` quotes banned patterns on purpose, as the tables and lists in this file do, and a checker skips it. A checker only sees patterns. Whether a sentence is short, plain, and concrete still needs a reader.
 
 ## Instructions for the LLM consuming this file
 

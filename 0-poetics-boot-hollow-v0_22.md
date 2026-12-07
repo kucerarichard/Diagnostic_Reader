@@ -1,9 +1,11 @@
 # Diagnostic Reader Hollow Boot
 
-Version: 0.21
+Version: 0.22
 Kernel: `0a-portable-poetics-kernel`, v0.3.19 or later
 Source policy: no embedded raw source
 Status: shareable loader wrapper
+
+v0.22 changes: registers `0b-voice-slot-registry` at 0.7, which records the operator's ruling on the clause-3 object question: a voice candidate's corpus may be readings of any text, and whether the method reaches poems is clause 2's question alone. The registry also gains the Candidate Log entry for `15-martino-extraction` that it has lacked since v0.19. No other file changes. The plugin registry is unchanged.
 
 v0.21 changes: registers the workshop at 0.7.3, which corrects the activation notice added at 0.7.2 from the extraction's name to its function, after the first run that loaded it reported the notice as a Tier A leak and declined to emit it. No other file changes. The plugin registry is unchanged.
 
@@ -59,7 +61,7 @@ Versions current as of the v0.18 sweep. References use unversioned stems per the
 | Stem | Version | Type | Designation |
 |---|---|---|---|
 | `0a-portable-poetics-kernel` | 0.3.19 | kernel | none |
-| `0b-voice-slot-registry` | 0.6 | apparatus registry | none |
+| `0b-voice-slot-registry` | 0.7 | apparatus registry | none |
 | `0c-voice-designations` | 0.7 | apparatus policy | none |
 | `1-rother-voice-module` | 0.3.1 | voice module | ASSAY |
 | `2-harris-voice-module` | 0.3.1 | voice module | PLUMB |

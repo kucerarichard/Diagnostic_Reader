@@ -207,10 +207,10 @@ Core and policy:
 
 | Stem | Version | Role | Load when |
 |---|---|---|---|
-| `0-poetics-boot-hollow` | 0.21 | Boot: load order, module registry, plugin registry, Outstanding and Closed lists | Always |
+| `0-poetics-boot-hollow` | 0.22 | Boot: load order, module registry, plugin registry, Outstanding and Closed lists | Always |
 | `0a-portable-poetics-kernel` | 0.3.19 | Kernel: register, reading procedures, checkpoints, directives, designation and source policy, output formats, bay contracts, found text, Poetics Scan | Always, first |
 | `0c-voice-designations` | 0.7 | Designation set, leak tiers, calibration-collision rule for voices, modes, and calibrated extensions, take versus specimen | Always, with any voice, mode, or `13` |
-| `0b-voice-slot-registry` | 0.6 | Slot matrix, voice test, candidate log, reopen conditions | Only when slot status is in question |
+| `0b-voice-slot-registry` | 0.7 | Slot matrix, voice test, candidate log, reopen conditions | Only when slot status is in question |
 | `0d-apparatus-provenance` | 0.3 | History and rationale. Loaded by nothing. Not in this bundle | Never; read for background |
 | `voice-volitional-map` | 0.2 | The five voices' aims, completion tests, and failures in one table | Never; read for background |
 
@@ -291,7 +291,7 @@ Snapshot:      /path/to/Diagnostic_Reader
 Specimens:     draft.txt
 
 step file                                             version      size  why
-0    0-poetics-boot-hollow-v0_21.md                   0.21        20 KB  entry point
+0    0-poetics-boot-hollow-v0_22.md                   0.22        20 KB  entry point
 1    0a-portable-poetics-kernel-v0_3_19.md            0.3.19     126 KB  task Workshop
 2    0c-voice-designations-v0_7.md                    0.7         22 KB  task Workshop
 4    7-device-inventory-extended-v0_4.md              0.4         85 KB  task Workshop
@@ -1291,7 +1291,7 @@ Policy gaps:
 
 9. Closed at `0c` 0.7 and catalog 0.15. The catalog's Section F now governs reprinted specimens in both directions, with a prior-entry clause for specimens already extracted, and `0c` points to it. See the boot's Closed list.
 10. Entries drawn from a calibration source's own poems have no consumer. Kowit's "Hell" and "I Attend a Poetry Reading" are on the page in the stand-up corpus and remain unextracted.
-11. The registry's clause-3 question waits on an operator call: whether a voice candidate's corpus must include at least one worked poem reading.
+11. Closed at `0b` 0.7 by operator ruling: there are other things to read besides poems. A voice candidate's corpus may be readings of any text, and whether the method reaches poems is clause 2's question alone.
 
 Catalog and dials:
 
