@@ -1,0 +1,120 @@
+{
+  "chars_per_token": 4.0,
+  "excluded": [],
+  "files": [
+    {
+      "name": "0-poetics-boot-hollow-v0_23.md",
+      "reasons": [
+        "entry point"
+      ],
+      "sha256": "6af3b77d32191630746621ab8ede9acaf887cb3abafad0b142107a94242ac9d9",
+      "size": 22943,
+      "stem": "0-poetics-boot-hollow",
+      "step": 0,
+      "version": "0.23"
+    },
+    {
+      "name": "0a-portable-poetics-kernel-v0_3_20.md",
+      "reasons": [
+        "task Quick reading"
+      ],
+      "sha256": "43ebcf1bfde81f298f16efd4ae1cbbf89fd15e42e1f0aec14d41840c76a15a09",
+      "size": 129039,
+      "stem": "0a-portable-poetics-kernel",
+      "step": 1,
+      "version": "0.3.20"
+    },
+    {
+      "name": "0c-voice-designations-v0_7.md",
+      "reasons": [
+        "task Quick reading"
+      ],
+      "sha256": "ab0b2e67da17db4c0501bebb83cf549f4e755c393ca6cd50caa46c2565f36e29",
+      "size": 21638,
+      "stem": "0c-voice-designations",
+      "step": 2,
+      "version": "0.7"
+    }
+  ],
+  "framework_bytes": 173620,
+  "full_monty_state": "absent",
+  "generator": "dr",
+  "generator_version": "0.2.0",
+  "max_tokens": null,
+  "parts": [
+    {
+      "chars": 176957,
+      "name": "prompt.md",
+      "sha256": "d6fe2dcc898c32353af49c406ddacb9a2209f72ccc76fe819938c453d2e5e617"
+    }
+  ],
+  "plugins": [],
+  "prompt_chars": 176957,
+  "request": {
+    "account": false,
+    "account_path": null,
+    "ars_poetica": false,
+    "ask": null,
+    "author": null,
+    "battery": false,
+    "contrast_at": null,
+    "copyright": null,
+    "corpus": [],
+    "counter_voices": [],
+    "date": null,
+    "dial_trial": null,
+    "edition": null,
+    "exclude": [],
+    "extensions": [],
+    "feedback_bridge": false,
+    "found_by": null,
+    "hermetic": false,
+    "include": [],
+    "kind": "poem",
+    "no_boot": false,
+    "no_dial_trials": false,
+    "plugins": [],
+    "provenance": null,
+    "rewrite_at": [],
+    "rewrite_under": [],
+    "rewrites": null,
+    "scan_category": null,
+    "scan_devices": [],
+    "scan_or": false,
+    "scan_source": null,
+    "specimens": [
+      "runs\\2026-12-13-beckett-yoke\\specimen.txt"
+    ],
+    "spine": null,
+    "task": "quick-read",
+    "title": null,
+    "unit": "line",
+    "verdict": null,
+    "vise": false,
+    "voices": [],
+    "withhold": []
+  },
+  "request_line": "Quick read.",
+  "snapshot": ".",
+  "snapshot_sha256": null,
+  "specimens": [
+    {
+      "meta": {
+        "author": "Samuel Beckett",
+        "copyright": "in copyright",
+        "date": "1931",
+        "edition": "The European Caravan, ed. Samuel Putnam (1931)",
+        "kind": "poem",
+        "provenance": "published in The European Caravan (1931)",
+        "title": "Yoke of Liberty"
+      },
+      "path": "runs\\2026-12-13-beckett-yoke\\specimen.txt",
+      "role": "specimen",
+      "sha256": "6340436bcaf4f327eeeff19c654687393683a18b1de559bad086fb25cfecc5ac"
+    }
+  ],
+  "task": "Quick reading",
+  "token_estimate": 44239,
+  "warnings": [],
+  "withheld": []
+}
