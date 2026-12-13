@@ -1,8 +1,8 @@
 # JIG WORKSHOP MODE
 
-Version: 0.7.3
+Version: 0.7.4
 Module type: source-bearing workshop mode
-Kernel requirement: Portable Poetics Kernel v0.3.19 for the lyric kind and the bar unit on the card; v0.3.17 for Found Text Compatibility, the Poetics Scan, and the unit address forms; v0.3.16 for Speaker Dial Compatibility and the trial-text exemption; v0.3.14 for every section except dial trials and found text
+Kernel requirement: Portable Poetics Kernel v0.3.20 for the take in the Workshop Verdict and the retake route; v0.3.19 for the lyric kind and the bar unit on the card; v0.3.17 for Found Text Compatibility, the Poetics Scan, and the unit address forms; v0.3.16 for Speaker Dial Compatibility and the trial-text exemption; v0.3.14 for every section except dial trials and found text
 Voice module requirement: the TARE voice module, v0.3.1 or later, preferred
 Private-core requirement: none
 Optional full-monty enhancement: yes
@@ -11,6 +11,8 @@ Required catalog extension for one section: `12-confinement-inventory`. Confinem
 Optional catalog extension: `13-speaker-dials`, for dial trials, dial overlays, the Engine Bay tuning question, and drill-derived experiments. Every other section runs without it.
 Optional directive extension: `15-martino-extraction`, for the shape and axis tests in Engine Bay and Function Bay and the automatic question before the Sound and Cadence Scan. Every section runs without it.
 Corpus status: full workshop-book corpus follows this header
+
+Revision 0.7.4: adds the retake, following the kernel's Live Room at 0.3.20. The Workshop Verdict says which parts of the draft played together and which were overdubbed, and Revision Routes gains the retake: the poet writes the poem again from the top, whole, in one sitting, in their own voice, with what was live in mind. Revision as Work gains a line reading drafts as rehearsal. The retake sits behind the Trial Firewall: the apparatus names the parts and never writes the take. No change to the stance, the output-form numbering, the register lock, or the corpus.
 
 Revision 0.7.3: corrects the activation notice added at 0.7.2, which named the extraction and so put a calibration source's name into generated output, against that file's own rights section and the designation layer's Tier A. The notice now names the function, as every other awareness notice in this file does. The block gains the sentence that the file's name and its source's are barred from output alongside the tool names. Found by the first workshop run that loaded the extension, which suppressed the notice and recorded the conflict rather than emitting it. No other change.
 
@@ -69,6 +71,7 @@ Exports:
 - feedback bridge, output-form section 13, for a specimen posted where a peer will answer
 - named contrast trials in Function Bay on `contrast at:`, opt-in by command
 - the trial firewall
+- the retake route in Revision Routes, and the take in the Workshop Verdict
 - workshop register lock
 - source exposure discipline for workshop specimens
 - output gate
@@ -80,6 +83,7 @@ Imports from kernel:
 - Coscienza, both axes
 - Mechanism before vibe
 - Engine vs. Residue
+- Live Room, for the take and the retake
 - six core dimensions
 - Genopersistation, L0 through L3
 - Mixed Log and closure rule
@@ -419,6 +423,8 @@ Workshop prompt:
 
 The first draft is seed. The poem appears through revision. Workshop attention names routes the draft has made available.
 
+A draft can also be rehearsal. The poet learns the parts by working them, and the poem is then played again from the top, whole. Patching single lines on a draft whose parts never played together adds overdubs.
+
 Workshop prompt:
 
 > Where could this poem still go?
@@ -549,11 +555,13 @@ Optional. Use when critique starts policing craft parts instead of naming action
 
 Name possible next-draft routes. Do not prescribe one unless the page makes one route clearly superior.
 
+The retake is a route. When the draft's live parts are clear and its overdubs are what hold it back, name both, and suggest that the poet write the poem again from the top in one sitting, in their own voice, with the draft closed and the live parts in mind. The apparatus names the parts. It does not write the take, and no trial stands in for one. See The Trial Firewall.
+
 A rewrite trial or a dial trial is not a revision route. See The Trial Firewall.
 
 ### 12. Workshop Verdict
 
-Close in workshop voice. Say what the poem does at its best, what it has not yet earned, and what the next draft should trust.
+Close in workshop voice. Say what the poem does at its best, what it has not yet earned, and what the next draft should trust. Say which parts played together and which were overdubbed, at their addresses. A draft that is not there yet is read to the end before this is said.
 
 The verdict is not a summary. It is the final craft pressure.
 
@@ -703,6 +711,8 @@ A trial enters Revision Routes at section 11 only when the draft's own visible m
 Without this line the mode hands the poet the apparatus's poem, and the Mode Stance is gone. Confinement Bay is subject to Engine Constraints on the same terms as Engine Bay: an imported structure is licensed as a trial and is never licensed as the poem.
 
 Dial trials and dial overlay pairs sit behind the same firewall. A setting a trial reached enters Revision Routes only when the draft's own lines already lean toward it, and the route is stated from those lines.
+
+A trial is never offered as a retake. The retake is the poet's, played from the draft's own live parts.
 
 ### Confinement Bay Constraints
 

@@ -88,11 +88,11 @@ class SnapshotTests(unittest.TestCase):
         self.assertIsNone(header_version("# X\nno version here\n"))
 
     def test_versions_resolved(self):
-        self.assertEqual(SNAP.version_of("0a-portable-poetics-kernel"), "0.3.19")
+        self.assertEqual(SNAP.version_of("0a-portable-poetics-kernel"), "0.3.20")
         self.assertEqual(SNAP.version_of("2-harris-voice-module"), "0.3.1")
         self.assertEqual(SNAP.version_of("12-confinement-inventory"), "0.16")
-        self.assertEqual(SNAP.version_of("0-poetics-boot-hollow"), "0.22")
-        self.assertEqual(SNAP.version_of("3a-workshop"), "0.7.3")
+        self.assertEqual(SNAP.version_of("0-poetics-boot-hollow"), "0.23")
+        self.assertEqual(SNAP.version_of("3a-workshop"), "0.7.4")
         self.assertEqual(SNAP.version_of("15-martino-extraction"), "0.1")
         self.assertEqual(len(SNAP.files), 30)
         self.assertIn("README.md", SNAP.skipped)
@@ -212,7 +212,7 @@ class ResolveTests(unittest.TestCase):
             snap = load_snapshot(d, REG)
             req = normalize(Request(task="workshop", dial_trial=""), REG)
             p = resolve(req, REG, snap, "")
-            self.assertTrue(any("needs 0a-portable-poetics-kernel 0.3.19" in e for e in p.errors))
+            self.assertTrue(any("needs 0a-portable-poetics-kernel 0.3.20" in e for e in p.errors))
             self.assertTrue(any("13-speaker-dials needs 0a-portable-poetics-kernel 0.3.16" in e for e in p.errors))
 
     def test_deterministic(self):

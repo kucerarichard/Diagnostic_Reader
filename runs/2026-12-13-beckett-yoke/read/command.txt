@@ -1,0 +1,1 @@
+python -m dr read --quick --run beckett-yoke --specimen C:/Users/kucerar/AppData/Local/Temp/claude/s/852860055831/scratchpad/yoke-of-liberty.txt

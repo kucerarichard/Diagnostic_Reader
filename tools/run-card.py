@@ -233,8 +233,8 @@ def main(argv=None) -> int:
         print(f"ERROR: no */build-manifest.json under {a.run_dir}", file=sys.stderr); return 2
 
     L = [f"# Run card: {a.run_dir.name}", "",
-         "Filled from the build manifests. Lines marked TODO are the operator's; a card with",
-         "TODO left in it is an incomplete record.", "", "## Environment", "",
+         "Filled from the build manifests. Lines marked TODO are the operator's; a card",
+         "with TODO left in it is an incomplete record.", "", "## Environment", "",
          "| | |", "|---|---|",
          f"| Run ID | `{a.run_dir.name}` |",
          f"| Date | {date.today().isoformat()} |",

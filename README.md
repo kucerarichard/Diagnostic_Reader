@@ -2,7 +2,7 @@
 
 # Diagnostic Reader
 
-Operator's guide to the Diagnostic Reader, a poetics apparatus that runs on a language model loaded with the files in this bundle. Its standard mode is the diagnostic reading. You give it a text, a poem or any found text with its kind declared, and the kernel reads it: critic voices take the zones they claim, voices with nothing to say stand down, and the device inventory names devices when it's loaded. On a found text the Poetics Scan runs first and grades what stands up. A style mode, a scan mode, and the JIG workshop extend the reading. The confinement catalog and the speaker dials serve the workshop.
+Operator's guide to the Diagnostic Reader, a poetics apparatus that runs on a language model loaded with the files in this bundle. Its standard mode is the diagnostic reading. You give it a text, a poem or any found text with its kind declared, and the kernel reads it: critic voices take the zones they claim, voices with nothing to say stand down, and the device inventory names devices when it's loaded. Every reading reports its take, the Live Room's account of which parts of the text played together and where, so you know what to listen for when you read it again. On a found text the Poetics Scan runs first and grades what stands up. A style mode, a scan mode, and the JIG workshop extend the reading. The confinement catalog and the speaker dials serve the workshop.
 
 The apparatus is loaded by a compiler. `dr`, the package in `dr/`, takes a request and a specimen file, resolves the request into the framework files the task needs, in the boot's load order, and writes one prompt holding the files, the specimen card, and the request in the plain-language form the kernel recognizes. You paste that prompt into a model. The chat-shell practice of uploading files by hand and typing a request into the context still works, and this file states the rules either way; the compiler is the one that checks them.
 
@@ -23,7 +23,7 @@ This README is apparatus-internal. It names calibration sources, which output ne
 
 | Mode | Returns | Command | Request line it renders |
 |---|---|---|---|
-| Reading, the standard mode | A minimal runtime or a full sidecar, with voiced zones and triangulated commentary | `dr read --quick` / `dr read` / `dr read --triangulate --voices ASSAY PLUMB` | `Quick read.` / `Full sidecar.` / `Triangulate ASSAY and PLUMB.` |
+| Reading, the standard mode | A minimal runtime or a full sidecar, with voiced zones, triangulated commentary, and the take | `dr read --quick` / `dr read` / `dr read --triangulate --voices ASSAY PLUMB` | `Quick read.` / `Full sidecar.` / `Triangulate ASSAY and PLUMB.` |
 | VISE style mode | A closing verdict in propulsive cadence, riding a voice | `dr read --voices PLUMB --vise` | `VISE verdict, PLUMB spine.` |
 | Scan Mode | A specimen carrying a named device, then a sidecar on it | `dr scan canon --category A --devices apostrophe` | `Scan canon A for apostrophe` |
 | JIG workshop | A thirteen-section craft treatment of a draft, with Confinement Bay, optional rewrite trials, optional dial trials, and the Feedback Bridge | `dr workshop` | `workshop this specimen` |
@@ -114,6 +114,7 @@ python -m dr explain read --triangulate --voices ASSAY PLUMB --verdict PLUMB
 python -m dr explain workshop --dial-trial --rewrites
 python -m dr explain read --voices DATUM                    watch 11 arrive as "required by 5-hersh-voice-module"
 python -m dr explain read --kind "news report"              watch 8 arrive for found text
+python -m dr explain read --quick --ask "Live Room only."   the kernel carries the Live Room; nothing else loads
 python -m dr explain read --triangulate --voices ASSAY PLUMB --max-tokens 300000     over budget: exit 1, nothing written
 python -m dr read --help                                    the full flag set
 ```
@@ -141,6 +142,8 @@ python -m dr read --specimen poems/apple-picking.txt                          si
 python -m dr read --specimen draft.txt --title "Untitled" --author "the user"  card from flags
 python -m dr read --specimen report.txt --kind "news report"                  found text; unit defaults to paragraph; 8 loads
 python -m dr workshop --specimen draft.txt --provenance "the user's own draft" --copyright "the user's"
+python -m dr read --quick --specimen poem.txt --ask "Live Room only: the take, with live parts and overdubs at their addresses."
+python -m dr read --quick --specimen poem.txt --ask "Where do the parts answer each other? Tell me what to listen for on the next pass."
 python -m dr read --datum --specimen poem.txt --account note.txt              DATUM: the account is a second file, held at P2
 python -m dr scan supplied --category B --devices caesura --corpus poems.txt  the corpus is one or more files
 python -m dr scan canon --category A --devices apostrophe                     no specimen; the model names one
@@ -207,10 +210,10 @@ Core and policy:
 
 | Stem | Version | Role | Load when |
 |---|---|---|---|
-| `0-poetics-boot-hollow` | 0.22 | Boot: load order, module registry, plugin registry, Outstanding and Closed lists | Always |
-| `0a-portable-poetics-kernel` | 0.3.19 | Kernel: register, reading procedures, checkpoints, directives, designation and source policy, output formats, bay contracts, found text, Poetics Scan | Always, first |
+| `0-poetics-boot-hollow` | 0.23 | Boot: load order, module registry, plugin registry, Outstanding and Closed lists | Always |
+| `0a-portable-poetics-kernel` | 0.3.20 | Kernel: register, reading procedures, checkpoints, directives, designation and source policy, output formats, bay contracts, found text, Poetics Scan, Live Room | Always, first |
 | `0c-voice-designations` | 0.7 | Designation set, leak tiers, calibration-collision rule for voices, modes, and calibrated extensions, take versus specimen | Always, with any voice, mode, or `13` |
-| `0b-voice-slot-registry` | 0.7 | Slot matrix, voice test, candidate log, reopen conditions | Only when slot status is in question |
+| `0b-voice-slot-registry` | 0.8 | Slot matrix, voice test, candidate log, reopen conditions | Only when slot status is in question |
 | `0d-apparatus-provenance` | 0.3 | History and rationale. Loaded by nothing. Not in this bundle | Never; read for background |
 | `voice-volitional-map` | 0.2 | The five voices' aims, completion tests, and failures in one table | Never; read for background |
 
@@ -224,7 +227,7 @@ Voices and modes:
 | `3-perloff-voice-module` | 0.3.1 | RETICLE voice | Procedural or avant-garde specimens |
 | `5-hersh-voice-module` | 0.1 | DATUM voice | A specimen's account of itself against a record; needs `11` |
 | `4-gonzo-mode` | 0.3.1 | VISE style mode; rides any voice | On request |
-| `3a-workshop` | 0.7.3 | JIG workshop mode, with found-text treatment and named contrast trials | Workshop requests |
+| `3a-workshop` | 0.7.4 | JIG workshop mode, with found-text treatment and named contrast trials | Workshop requests |
 
 Extensions and notes:
 
@@ -291,17 +294,17 @@ Snapshot:      /path/to/Diagnostic_Reader
 Specimens:     draft.txt
 
 step file                                             version      size  why
-0    0-poetics-boot-hollow-v0_22.md                   0.22        20 KB  entry point
-1    0a-portable-poetics-kernel-v0_3_19.md            0.3.19     126 KB  task Workshop
+0    0-poetics-boot-hollow-v0_23.md                   0.23        23 KB  entry point
+1    0a-portable-poetics-kernel-v0_3_20.md            0.3.20     131 KB  task Workshop
 2    0c-voice-designations-v0_7.md                    0.7         22 KB  task Workshop
 4    7-device-inventory-extended-v0_4.md              0.4         85 KB  task Workshop
 4    12-confinement-inventory-v0_16.md                0.16       431 KB  task Workshop
 4    13-speaker-dials-v0_3.md                         0.3         53 KB  dial trial or dial overlay requested
 5    3-kowit-voice-module-v0_3_1.md                   0.3.1      189 KB  task Workshop; voice TARE
-6    3a-workshop-v0_7_3.md                            0.7.3      660 KB  task Workshop; JIG workshop
+6    3a-workshop-v0_7_4.md                            0.7.4      666 KB  task Workshop; JIG workshop
 
 Full Monty State: absent
-Total: 1.58 MB across 8 files; ~396,182 tokens at 4 chars/token
+Total: 1.60 MB across 8 files; ~400,132 tokens at 4 chars/token
 Plan OK.
 ```
 
@@ -410,6 +413,7 @@ Current engine: [one sentence]
 Coscienza risk: [over-read or under-read]
 Live hypotheses: [dominant plus up to two]
 Directive fired: [one portable directive]
+Take: [live parts and overdubs at their addresses; with no overdubs, the nearest candidate and the test it passed; then what to listen for on the next pass; or stood down with the reason]
 Verdict: [plain paragraph]
 ```
 
@@ -421,6 +425,7 @@ Current engine: exhaustion turns the finished harvest into a dream the speaker c
 Coscienza risk: over-read. The death reading is available, and the poem holds it level with ordinary sleep rather than choosing it.
 Live hypotheses: dominant, the sleep stays unclassified; qualified-live, the harvest stands for a finished life's work.
 Directive fired: Weak Signal. The one witness who could answer is gone, and the close turns on that absence.
+Take: live. The opening's ladder comes back in the instep that "keeps the pressure of a ladder-round," and the ice pane the speaker let "fall and break" returns in the harvest's rule, "lift down, and not let fall." The short lines land where sleep takes over: "But I was well / Upon my way to sleep before it fell." No overdubs. The nearest is "ten thousand thousand fruit," which passes the stock-phrase test: the count answers the cellar's "load on load" and goes straight to "touch." On the next pass, listen for the ladder that stays in the body after the climbing stops.
 Verdict: The poem won't settle what kind of sleep is coming. A reading that names it death supplies the answer the poem withholds.
 ```
 
@@ -445,7 +450,7 @@ The same poem is the catalog's Apple-Picking specimen; see Confinement Inventory
 ### Phase Tensions            Failed System, Intentional Glitch, Transparent Argument, or open
 ### Portable Directives       each directive that fires
 ### Triangulated Commentary   voices with something distinct to say, each in its own person
-### Final Classification      type, operating mode, infrastructure, pressure point, resonant line, diagnostic lesson
+### Final Classification      type, operating mode, infrastructure, pressure point, resonant line, take, diagnostic lesson
 ### Verdict                   plain prose, or the bound voice
 ```
 
@@ -520,6 +525,50 @@ Every reading passes ten checks before it ships:
 The kernel's output gate closes the run:
 
 > Did the reading name the mechanism, pressure point, evidence, live uncertainty, and source exposure choice in plain terms?
+
+### Live Room
+
+The Live Room is for reading. It tells you where a poem's parts answer each other, so that on the next pass you hear them, and where a part was laid on and goes flat. It is the kernel's judgment after the reading, from 0.3.20, and it asks whether the parts played together in one take, the way a band plays in one room, or were laid down one at a time against a finished track:
+
+> Did the parts play together in one take, and where do they answer each other?
+
+The parts are everything that sounds in the poem: the speaker, the images, the syntax, the line, the sound, the form, the occasion, and the influences it carries. A live part answers what another part just did, in reading order, and is credited with two addresses and the reaction between them. An overdub fits the poem and nothing answers it. It shows one of three signs: swap, where the part could be exchanged for another of its kind and no other line would change; stock phrase, where a set phrase stands where speech would be; and leader, where one influence sits up front and the others fill slots it set for them. A take that finds no overdubs still names the nearest candidate, at its address, and the test it passed, so "no overdubs" carries evidence the way a live part does. The nearest candidate is only the closest call and doesn't have to fail. Every take but a stand-down ends with a listening line, what to listen for on the next whole pass, at its address: the live part that carries the take, or, when nothing played, the overdub to hear going flat.
+
+A quick read reports it on a `Take:` line, and a sidecar in Final Classification's `take` field:
+
+```text
+Take: live; no overdubs, nearest at L6, passes the swap test because L11 answers it; listen for L2 to L9
+Take: live with overdubs, at L4-9 and L14; listen for L15-17
+Take: overdubbed; hear L3 go flat
+Take: stood down, cut-up
+```
+
+The evidence is what registered on a whole pass in reading order. A later pass read whole counts, the way a record played again is heard whole. A pass that goes back to fit the pieces together is assembly, and a part that comes alive only then was mixed by the reader. A voice that makes a part matter by bringing in biography or reception is credited in Triangulated Commentary and leaves the take alone. Engine and take are separate questions: a part can be engine and still be overdubbed.
+
+The judgment doesn't score polish or effort, and roughness, dashes, and direct address can be overdubbed too. It stands down for a cut-up, a collage, a cento, a found text read as found, and a rendering that broke the take; on a lyric it flags itself as made without the carrier. When the take is live, the verdict says so and gives the reasons. A verdict bound to a voice may argue with the take field and does not change it.
+
+It runs in every reading, quick or full, and needs no flag. To point a reading at it, or to ask for it alone:
+
+```
+python -m dr read --quick --specimen poem.txt                               the take is a line in the quick read
+python -m dr read --specimen poem.txt                                       and a field in the sidecar
+python -m dr read --quick --specimen poem.txt --ask "Where do the parts answer each other? Tell me what to listen for on the next pass."
+python -m dr read --quick --specimen poem.txt --ask "Live Room only: the take, with live parts and overdubs at their addresses."
+python -m dr read --triangulate --voices ASSAY TARE --specimen poem.txt --ask "Fill the take before the commentary."
+python -m dr workshop --specimen draft.txt --ask "Name the live parts and the overdubs. Is the retake the route?"
+```
+
+In a chat:
+
+```text
+Quick read. Where do the parts answer each other? Tell me what to listen for on the next pass.
+Quick read. Live Room only: the take, with live parts and overdubs at their addresses.
+Full sidecar. Fill the take before the commentary.
+workshop this specimen
+Name the live parts and the overdubs. Is the retake the route?
+```
+
+A draft gets the same reading in the workshop, which carries the take into the Workshop Verdict and the retake route; see Workshop. `proposals/2026-12-13-live-room.md` holds the sources and a worked case on Kowit's "Hell", which comes out live with overdubs at the place-name catalog and at "In a word".
 
 ### Found Text
 
@@ -831,6 +880,8 @@ The treatment has twelve sections: Opening Reading, Image Inventory, Sound and C
 The three bays descend in scale. Confinement Bay works at condition scale, on what the poem is able to know. Engine Bay works at poem scale, on what drives it, and names the Defamiliarization and Compartmentalization Engines when the draft supports them. Function Bay works at passage scale, on what one passage performs, and ends with one experiment. Confinement Bay's extraction and breach scan are standard. Engine Bay, Function Bay, and every kind of trial are optional, and an omitted section is left as an honest gap rather than renumbered away.
 
 Function Bay's contrast trial can be named on `contrast at: [device]`, which turns the contrast on one device from the inventory: the wrong-way trial overuses or misplaces it, and the cleaner trial places it where the passage's action needs it. It ships in the trial form with `Reached` and `Seam`, and it is the apparatus's device-level trial without being a third trial class. On a found text the sections run at the declared unit, and section 4 reads the break at that unit.
+
+The Workshop Verdict names which parts of the draft played together and which were overdubbed, from the kernel's Live Room, and reads the draft to the end before it says so. Revision Routes can offer the retake: the poet closes the draft and writes the poem again from the top in one sitting, in their own voice, with the live parts in mind. The apparatus names the parts and never writes the take, and no trial stands in for one.
 
 ### Confinement Bay
 
@@ -1322,6 +1373,10 @@ Compiler:
 24. R9 as a text canon scan is unexercised. Its first run tests whether the model marks reconstructed quotations as reconstructed when nothing in the prompt supplies a text.
 25. `dr/framework-registry.json` mirrors the boot by hand. `dr lint` reports drift against the boot's tables and the disk, and the mirror is a second place to edit when a module, dependency, or task changes. Item 16 is the same gap seen from the boot's side.
 26. The regression base for R10 loads two voices and `11`; the suite's test cards were written against a condition that loaded every file. Whether the narrower base changes any card's reading of graceful degradation is open until the first run.
+
+Live Room:
+
+27. The Live Room in `0a` 0.3.20 was run by hand on *Hell* in `proposals/2026-12-13-live-room.md`. Two blind quick reads of Beckett's "Yoke of Liberty", run `2026-12-13-beckett-yoke`, filled the take. The first, before the nearest-candidate rule, found six answering pairs at their addresses and no overdubs, and said what to listen for on the next pass. The second, under the rule, found four live parts and one overdub, "sensitive" at L6 w2 on the swap sign, named the nearest leader candidate and passed it, and declined to credit a reading that formed only on a pass back from L13 to L1. One run per condition cannot separate the rule's effect from run-to-run variance. The boot carries this item without specimens or results, since it loads into every reading. Still untested: an overdub found by a reading, a stand-down, and a voice-bound verdict against the take field. The next test is a sidecar with a voice verdict on a specimen with overdubs. The six existing full-monty plugins record Final Classification without a take and are not backfilled.
 
 ### Closed
 

@@ -1,6 +1,6 @@
 # VOICE SLOT REGISTRY
 
-Version: 0.7
+Version: 0.8
 
 An apparatus-level registry for the Portable Poetics Kernel v0.3. It holds the voice slot matrix, the test a thinker must pass to occupy a slot, the log of candidates considered, and the conditions under which a closed slot reopens. It runs standalone and requires no private core.
 
@@ -79,6 +79,8 @@ The reason generalizes past any candidate. A method claiming to see the whole ca
 
 The absence recorded in v0.1 has grown, and honesty requires saying so rather than letting the new slot obscure it. All five loaded voices are suspicious readers. Rother suspects reception, Kowit suspects the priesthood, Perloff suspects the unexamined lyric, Harris suspects the institution's account of its own cost, and Hersh suspects every account of itself that any party has committed to. Nothing in the matrix argues that a poem participates in an inheritance which is not a conspiracy. Adding the fifth voice deepens that absence rather than addressing it, since the new voice is the most systematically suspicious of the five. It is still not the same absence as the whole-system view, and conflating the two is how a closed slot gets reopened on a candidate who addresses neither.
 
+The kernel's Live Room, at 0.3.20, answers part of the absence above and fills no slot. It reads influences as players answering each other in the poem, which is inheritance as participation, the account the matrix lacked. It states where it does not apply, so it is not the whole-system view, and it has no critic's corpus, so it is not a voice. It sits in the kernel, in the default register.
+
 ## Candidate Log
 
 Each entry at its actual weight, which is not the same for all of them.
@@ -140,6 +142,8 @@ The second one is the instructive failure. This registry added Stale Matrix as a
 **v0.6, the two-register source.** `14-attridge-staten-extraction` is the first candidate to fail clause 3 with a corpus that would otherwise satisfy it. The clause asks for a corpus of actual readings behind the register, and the source has nine; what it lacks is one register, since the book is a dialogue whose two authors disagree in print. The clause had assumed a single author. It is not amended, because the assumption is right for a voice, which renders in one first person; the finding is that a dialogical source can pass every clause on content and still be unbuildable as a voice, and that what such a source has to give is procedure. The extraction asymmetry gains two instances, recorded above.
 
 **v0.7, the clause-3 object question, ruled.** The operator took the first option recorded at v0.2: there are other things to read besides poems. Clause 3 now states its silence deliberately. A register is trainable from any corpus of sustained readings, and whether the method reaches poems is clause 2's question alone. The tighter reading, one worked poem case before a pass, is not adopted. No loaded voice changes state, since both journalist voices passed on the reading now ruled, and the Hersh module's outlined poem case stays as content without being evidence the clause needs. One log entry moves with the ruling: Leibniz's clause-3 fail now rests on the ground the clause names, that he left no corpus of readings of any text. Separately, Martino gains the entry he lacked, the v0.5 lesson found again: `15-martino-extraction` was registered at boot v0.19 and checked against this registry for a free identifier, and no log entry was written. His entry records the extraction's purpose and no clause results, since he was never a voice candidate.
+
+**v0.8, the Live Room.** Records that the kernel's Live Room at 0.3.20 answers part of the absence recorded under The Whole-System Slot, and why it is neither a voice nor the whole-system view. No slot, voice, or candidate changes.
 
 A condition only gets tested by a case it was not written for. Expect the next amendment to arrive the same way.
 

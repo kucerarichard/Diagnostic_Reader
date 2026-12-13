@@ -1,9 +1,11 @@
 # Diagnostic Reader Hollow Boot
 
-Version: 0.22
-Kernel: `0a-portable-poetics-kernel`, v0.3.19 or later
+Version: 0.23
+Kernel: `0a-portable-poetics-kernel`, v0.3.20 or later
 Source policy: no embedded raw source
 Status: shareable loader wrapper
+
+v0.23 changes: registers `0a-portable-poetics-kernel` at 0.3.20, which adds the Live Room, a judgment after the reading on whether the poem's parts played together in one take, with a `take` field in Final Classification and the Minimal Runtime, a line in the Verdict, and a homograph entry for `live`. The take serves the reader as well as the verdict and ends with what to listen for on the next whole pass. Registers `3a-workshop` at 0.7.4, which adds the retake route and names the take in the Workshop Verdict, and `0b-voice-slot-registry` at 0.8, which records that the Live Room answers part of the absence under the whole-system slot and fills no slot. Raises this file's kernel floor to 0.3.20, which the workshop now needs. Adds one Outstanding item: the Live Room has had one blind quick read, and overdubs, stand-downs, and a voice-bound verdict are untested. The plugin registry is unchanged.
 
 v0.22 changes: registers `0b-voice-slot-registry` at 0.7, which records the operator's ruling on the clause-3 object question: a voice candidate's corpus may be readings of any text, and whether the method reaches poems is clause 2's question alone. The registry also gains the Candidate Log entry for `15-martino-extraction` that it has lacked since v0.19. No other file changes. The plugin registry is unchanged.
 
@@ -60,15 +62,15 @@ Versions current as of the v0.18 sweep. References use unversioned stems per the
 
 | Stem | Version | Type | Designation |
 |---|---|---|---|
-| `0a-portable-poetics-kernel` | 0.3.19 | kernel | none |
-| `0b-voice-slot-registry` | 0.7 | apparatus registry | none |
+| `0a-portable-poetics-kernel` | 0.3.20 | kernel | none |
+| `0b-voice-slot-registry` | 0.8 | apparatus registry | none |
 | `0c-voice-designations` | 0.7 | apparatus policy | none |
 | `1-rother-voice-module` | 0.3.1 | voice module | ASSAY |
 | `2-harris-voice-module` | 0.3.1 | voice module | PLUMB |
 | `3-kowit-voice-module` | 0.3.1 | voice module | TARE |
 | `3-perloff-voice-module` | 0.3.1 | voice module | RETICLE |
 | `5-hersh-voice-module` | 0.1 | voice module | DATUM |
-| `3a-workshop` | 0.7.3 | workshop mode | JIG |
+| `3a-workshop` | 0.7.4 | workshop mode | JIG |
 | `4-gonzo-mode` | 0.3.1 | style mode | VISE |
 | `7-device-inventory-extended` | 0.4 | device extension | none |
 | `8-frye-extraction` | 0.6 | directive extension | none |
@@ -117,6 +119,8 @@ Devices for the lyric kind are not in `7-device-inventory-extended`. Candidates 
 The Feedback Bridge in `3a-workshop` is exercised on one specimen. Its gate asks whether a peer could say every sentence, which no other gate asks. The rule set was drafted to match feedback the operator had already posted, and a bridge that agrees with that post is weak evidence that the rules are right; the test is a specimen where the operator has not posted first.
 
 A lyric's Poetics Scan is undecided. The scan runs by default on any kind but poem and grades what stands up, and a lyric declares a poetics in its kind, so the overt grade is likely automatic. Whether the scan adds anything on a lyric, or should stand down for the kind, has not been set.
+
+The Live Room in `0a-portable-poetics-kernel` was run by hand on one specimen in the proposal that occasioned it, and has had blind quick reads. The README's Outstanding list names the specimens and results; they stay out of this file because it loads into every reading, and a result recorded here would reach the next reading of the same specimen. Still untested: an overdub found by a reading, a stand-down, and a voice-bound verdict against the take field. The next test is a sidecar with a voice verdict on a specimen with overdubs. The six existing full-monty plugins record Final Classification without a take and are not backfilled.
 
 ## Closed
 

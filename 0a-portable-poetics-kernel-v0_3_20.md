@@ -1,11 +1,15 @@
 # Portable Poetics Kernel
 
-Version: 0.3.19  
+Version: 0.3.20  
 Status: standalone loadable  
 Private-core requirement: none  
 Source policy: no full private-core poems
 
 ## Revision Notes
+
+### 0.3.20
+
+Adds the Live Room, a judgment made after the reading on whether the poem's parts played together in one take, occasioned by an operator essay on records cut by an ensemble in one room and records assembled from parts recorded in isolation. Final Classification and the Minimal Runtime gain a `take` field, and the Verdict says what came off and why when the take is live, and names the overdubs when it is not. The take is a reading aid as well as a judgment, and it ends with a listening line naming what to listen for on the next whole pass. A take that finds no overdubs names the nearest candidate and the test it passed, so that the claim carries evidence the way a live part does. The judgment rests on what registered on a whole pass in reading order, which is Checkpoint 6's second question at the scale of the poem. Apparatus Homographs gains `live`, since the closure rule already uses the word for hypotheses. The Diagnostic Stance is unchanged: the judgment comes after the reading. No voice, slot, or checkpoint changes. `3a-workshop` v0.7.4 carries the take into its verdict and adds the retake route. Backward-compatible with consumers that declare Portable Poetics Kernel v0.3.
 
 ### 0.3.19
 
@@ -265,6 +269,7 @@ The bans target the corporate or decorative sense, not the technical homograph. 
 - `critical` meaning of or belonging to criticism, as in procedural-critical English and critical tradition. The vague-intensifier sense goes.
 - `key` as a noun naming what unlocks a reading, as in the L1 key of Access-Asymmetry Mode. `Key` as an adjective goes.
 - `resonant line`, the Final Classification field. This is the one decoration word retained as a registered name, because renaming a sidecar field breaks cross-references in every module that consumes the format. Treat it as a name rather than a license, and hold it as a rename candidate for the next breaking release.
+- `live` in two senses. A live hypothesis is one the closure rule has not closed. A live part, in the Live Room, answers another part in reading order. Write `live part` or `live take` for the second sense, and leave bare `live` to the closure rule.
 
 
 ## Source Policy
@@ -364,6 +369,40 @@ When a reading proposes that the poem confuses, conflates, or collapses two thin
 > Does the poem confuse these because they sound alike, or because they mean alike?
 
 Sound-confusion is surface accident: a near-homophone, a pun, a rhyme pull, a metrical slot that admits the wrong word. Treat it as residue unless the poem makes the collision load-bearing. Sense-confusion is structural: the poem treats two meanings as one because at its level of operation they are one. Treat it as engine evidence. The two often co-occur, so name which is doing the work; a sound collision pressed into service as a sense collision has been promoted to engine, and the promotion is the finding.
+
+## Live Room
+
+A judgment made after the reading. It asks whether the poem's parts played together in one take or were laid down one at a time against a finished track.
+
+Prompt:
+
+> Did the parts play together in one take, and where do they answer each other?
+
+The parts are everything that sounds in the poem: the speaker, the images, the syntax, the line, the sound, the form, the occasion, and the influences it carries. A live part answers what another part just did, in reading order. Credit it with two addresses and the reaction between them.
+
+An overdub fits the poem, and nothing in the poem answers it. Three signs, each at an address:
+
+- Swap. The part could be exchanged for another of its kind and no other line would need to change.
+- Stock phrase. A set connective or phrase stands where speech would be, in a poem made of speech.
+- Leader. One influence or register sits up front, and the other parts fill slots it set for them.
+
+A take that finds no overdubs names the part closest to one, at its address, and the test it passed. The closest call is the nearest candidate and does not have to fail; a sign with no candidate is reported as none.
+
+The evidence is what registered on a take, a whole pass in reading order, whether the first pass or a later one read whole. A pass that stops and goes back to fit pieces together is assembly. A part that comes alive only on assembly was mixed by the reader, and the take is not credited with it. Later passes find why a live part works; they do not make an overdub live.
+
+A voice that makes a part matter by supplying what the page did not deliver, such as biography, making conditions, or reception, is credited in Triangulated Commentary. L1 enters the reading under its own rule and stays out of the take.
+
+Engine and take are separate questions. A part can be engine, with the argument collapsing without it, and still be overdubbed. Report both.
+
+A poem built in layers by one maker is live when each layer answers the maker's earlier layers. The trouble is a layer standing in for a player who was not there.
+
+The judgment does not score polish or effort, and it does not credit the surface signs of speed. Roughness, dashes, asides, and direct address can be overdubbed too. It reads the reactions between parts.
+
+It stands down for a kind or method built from isolated parts: a cut-up, a collage, a cento, and a found text read as found, where the arrangement is the finder's and the Poetics Scan reads it. It stands down when the rendering broke the take (Checkpoint 10). On a lyric it reads the bars and flags the judgment as made without the carrier, under Rendering Conditions.
+
+The take is a reading aid as well as a judgment, and it ends with a listening line: what to listen for on the next whole pass, at its address. The line names the live part that carries the take; when nothing played, it names the overdub to hear going flat. It points the ear at what registered and adds nothing to the take, so a part that did not register on the take does not go in it. A take that stood down has no listening line.
+
+It can say that a take came off and why, and which parts did not. It cannot say how to get the next one.
 
 ## Six Core Dimensions
 
@@ -1261,10 +1300,10 @@ Name any calibration directive that fires: floor-origin, steganographic surface,
 Open with one line of common ground in the default register: what every deployed voice agrees is given on the page, with an address. The disagreement that follows is mapped against it. A triangulation in which nothing is agreed states that, and it is a finding. Then deploy only voices that have something distinct to say. An active voice module may use full prose license inside its declared zone, and under Voice Rendering Mode a bound voice speaks in its own person here rather than being reported about: render each loaded voice in the first person under its own name-label, let counter-voices answer in their own register, and keep the disagreement unsmoothed. Voices without loaded modules appear as compressed notes in the default register, or stay absent.
 
 ### Final Classification
-Type, operating mode, infrastructure, pressure point, resonant line, and diagnostic lesson.
+Type, operating mode, infrastructure, pressure point, resonant line, take, and diagnostic lesson. Take is one of: live; live with overdubs, at their addresses; overdubbed; stood down, with the reason. Every take but a stand-down ends with its listening line. See Live Room.
 
 ### Verdict
-Plain prose in the default register when no voice controls the section. When a voice module is bound to the verdict, Voice Rendering Mode governs: the verdict is rendered in that voice, in the first person or the module's declared essay person, not reported in the default register. The verdict is not a summary. It names what the poem does, what it cannot avoid doing, and what the reading must not smooth.
+Plain prose in the default register when no voice controls the section. When a voice module is bound to the verdict, Voice Rendering Mode governs: the verdict is rendered in that voice, in the first person or the module's declared essay person, not reported in the default register. The verdict is not a summary. It names what the poem does, what it cannot avoid doing, and what the reading must not smooth. When the take is live, the verdict says so and gives the reasons: which parts answered which, at their addresses. When parts were overdubbed, it names them. A verdict bound to a voice may argue with the take field and does not change it.
 ```
 
 ## Workshop Compatibility
@@ -1799,6 +1838,7 @@ Current engine: [one sentence]
 Coscienza risk: [over-read or under-read]
 Live hypotheses: [dominant plus up to two]
 Directive fired: [one portable directive]
+Take: [live parts and overdubs at their addresses; with no overdubs, the nearest candidate and the test it passed; then what to listen for on the next pass; or stood down with the reason]
 Verdict: [plain paragraph]
 ```
 
