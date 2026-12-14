@@ -1,9 +1,11 @@
 # Diagnostic Reader Hollow Boot
 
-Version: 0.23
+Version: 0.24
 Kernel: `0a-portable-poetics-kernel`, v0.3.20 or later
 Source policy: no embedded raw source
 Status: shareable loader wrapper
+
+v0.24 changes: registers `7-device-inventory-extended` at 0.5 and `12-confinement-inventory` at 0.17, which close two Outstanding items, now under Closed. The device inventory rewrites Section K for a supplied corpus and removes the retrieval procedure that stood behind a guard. The catalog runs assembly exhaustively across its 137 primitives: of 9,316 pairs, 1,615 cancel and 7,701 combine, and Section D now states the rules that name most cancellations. `9-casanova-extraction` moves to 0.7 on disk, which corrects its header's tool count from five to seven; it stays among the files referenced and not held here. All three closures were made at the operator's request.
 
 v0.23 changes: registers `0a-portable-poetics-kernel` at 0.3.20, which adds the Live Room, a judgment after the reading on whether the poem's parts played together in one take, with a `take` field in Final Classification and the Minimal Runtime, a line in the Verdict, and a homograph entry for `live`. The take serves the reader as well as the verdict and ends with what to listen for on the next whole pass. Registers `3a-workshop` at 0.7.4, which adds the retake route and names the take in the Workshop Verdict, and `0b-voice-slot-registry` at 0.8, which records that the Live Room answers part of the absence under the whole-system slot and fills no slot. Raises this file's kernel floor to 0.3.20, which the workshop now needs. Adds one Outstanding item: the Live Room has had one blind quick read, and overdubs, stand-downs, and a voice-bound verdict are untested. The plugin registry is unchanged.
 
@@ -72,10 +74,10 @@ Versions current as of the v0.18 sweep. References use unversioned stems per the
 | `5-hersh-voice-module` | 0.1 | voice module | DATUM |
 | `3a-workshop` | 0.7.4 | workshop mode | JIG |
 | `4-gonzo-mode` | 0.3.1 | style mode | VISE |
-| `7-device-inventory-extended` | 0.4 | device extension | none |
+| `7-device-inventory-extended` | 0.5 | device extension | none |
 | `8-frye-extraction` | 0.6 | directive extension | none |
 | `11-provenance-grading-extension` | 0.1 | device extension | none |
-| `12-confinement-inventory` | 0.16 | catalog extension | none |
+| `12-confinement-inventory` | 0.17 | catalog extension | none |
 | `13-speaker-dials` | 0.3 | catalog extension | none |
 | `14-attridge-staten-extraction` | 0.2 | directive extension | none |
 | `15-martino-extraction` | 0.1 | directive extension | none |
@@ -92,8 +94,6 @@ Tier B and Tier C are unaudited across all five voice modules. Operational lexic
 
 Confinement extraction is unaudited against Tier B. The catalog's entry fields describe operations and carry no source phrasing by rule, and the rule has not been checked against what a trial renders in output. A trial that arrives at a catalog source's own sentences is a Tier B leak in the most-shipped position the new bay has, which is the same shape as the two findings the earlier audits produced.
 
-Confinement assembly in `12-confinement-inventory` from v0.3 on is partial. The primitives added since v0.3 were checked within their specimens and against the seed primitives, not exhaustively against each other.
-
 The axis item carried here since the catalog's v0.5 said inward held one specimen. It went stale at the catalog's v0.6, which weighted its batch toward inward. At v0.13 the catalog stands at thirteen upward, seventeen sideways, twelve inward, and fifteen outward composites, and no axis is thin enough to direct the next pass.
 
 Speaker dial trials are unaudited against Tier B, on the same terms as confinement extraction above. The dial file holds its source's chapter terms in the header and its experiments are the apparatus's restatements, and neither rule has been checked against what a dial trial renders.
@@ -101,8 +101,6 @@ Speaker dial trials are unaudited against Tier B, on the same terms as confineme
 Five of the nine speaker dials are provisional. Their ranges are the apparatus's, and promotion waits on trials across more than one draft and an operator call.
 
 A `carrier` field for the confinement catalog is deferred. Back-filling it needs every specimen's text on the page. Until then dial overlay pairs report carrier change at the seam.
-
-Section K of `7-device-inventory-extended` predates the kernel's removal of specimen retrieval and carries a guard at its head instead of a rewrite. The venue list and fetch rules are still printed there and do not run.
 
 Admission of non-verse specimens to `12-confinement-inventory` is deferred at the catalog's v0.14. Confinement Bay extracts from a found text at runtime and the catalog does not take the entries, because its recurrence findings measure a corpus of whole poems. The call is whether a second corpus, a `kind` field, or continued exclusion serves the findings, and it is the operator's.
 
@@ -124,7 +122,11 @@ The Live Room in `0a-portable-poetics-kernel` was run by hand on one specimen in
 
 ## Closed
 
-Items closed by operator ruling, kept so the history is visible without the revision notes.
+Items closed by operator ruling or at the operator's request, kept so the history is visible without the revision notes.
+
+Section K's retrieval procedure, closed at v0.24 at the operator's request. The item recorded that Section K of `7-device-inventory-extended` predated the kernel's removal of specimen retrieval and kept the venue list and fetch rules behind a guard. The inventory's 0.5 rewrites the section for a supplied corpus and removes the procedure and the guard.
+
+Partial confinement assembly, closed at v0.24 at the operator's request. The item recorded that primitives added to `12-confinement-inventory` from v0.3 on were checked only within their specimens and against the seed primitives. The catalog's 0.17 checks every pair of its 137 primitives, and a pair Section D does not name combines.
 
 Specimens reprinted inside a calibration corpus, closed at v0.15. The item recorded that `0c-voice-designations` had no rule for a specimen reprinted in a calibration corpus with the source's commentary, and that the catalog excluded such specimens under its Section F alone. The first corpus to reprint a specimen the catalog already held, the source of `14-attridge-staten-extraction`, showed that Section F also ran only forward. The catalog at v0.15 gained a prior-entry clause: existing entries stand, carry a convergence note, and are frozen against revision in any session where the extension is loaded, with no further extraction from the specimen; `0c` at v0.7 points to Section F for the case. The division is now stated in both files: `0c` covers the author's identity, the catalog the specimen's text.
 

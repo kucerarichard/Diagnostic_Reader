@@ -90,8 +90,8 @@ class SnapshotTests(unittest.TestCase):
     def test_versions_resolved(self):
         self.assertEqual(SNAP.version_of("0a-portable-poetics-kernel"), "0.3.20")
         self.assertEqual(SNAP.version_of("2-harris-voice-module"), "0.3.1")
-        self.assertEqual(SNAP.version_of("12-confinement-inventory"), "0.16")
-        self.assertEqual(SNAP.version_of("0-poetics-boot-hollow"), "0.23")
+        self.assertEqual(SNAP.version_of("12-confinement-inventory"), "0.17")
+        self.assertEqual(SNAP.version_of("0-poetics-boot-hollow"), "0.24")
         self.assertEqual(SNAP.version_of("3a-workshop"), "0.7.4")
         self.assertEqual(SNAP.version_of("15-martino-extraction"), "0.1")
         self.assertEqual(len(SNAP.files), 30)

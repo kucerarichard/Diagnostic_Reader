@@ -210,7 +210,7 @@ Core and policy:
 
 | Stem | Version | Role | Load when |
 |---|---|---|---|
-| `0-poetics-boot-hollow` | 0.23 | Boot: load order, module registry, plugin registry, Outstanding and Closed lists | Always |
+| `0-poetics-boot-hollow` | 0.24 | Boot: load order, module registry, plugin registry, Outstanding and Closed lists | Always |
 | `0a-portable-poetics-kernel` | 0.3.20 | Kernel: register, reading procedures, checkpoints, directives, designation and source policy, output formats, bay contracts, found text, Poetics Scan, Live Room | Always, first |
 | `0c-voice-designations` | 0.7 | Designation set, leak tiers, calibration-collision rule for voices, modes, and calibrated extensions, take versus specimen | Always, with any voice, mode, or `13` |
 | `0b-voice-slot-registry` | 0.8 | Slot matrix, voice test, candidate log, reopen conditions | Only when slot status is in question |
@@ -233,14 +233,14 @@ Extensions and notes:
 
 | Stem | Version | Role | Load when |
 |---|---|---|---|
-| `7-device-inventory-extended` | 0.4 | 192 devices in Categories A to G, the Hermetic re-sort (H), training corpus (I), specimen clusters (J), and Scan Mode (K). Replaces the kernel's lite inventory while loaded | Any reading that needs device-level naming; Scan Mode; workshop; device names for `13` |
+| `7-device-inventory-extended` | 0.5 | 192 devices in Categories A to G, the Hermetic re-sort (H), training corpus (I), specimen clusters (J), and Scan Mode (K). Replaces the kernel's lite inventory while loaded | Any reading that needs device-level naming; Scan Mode; workshop; device names for `13` |
 | `7a-nom-function-battery` | 0.2 | Five function-level tests built from the inventory's Nôm and English-simulation entries. Runs on every specimen while loaded | Double-surface or script-friction questions; needs `7` |
 | `8-frye-extraction` | 0.6 | Radical of presentation, paired fallacy guards, and melos and opsis channel separation. No voice zone | Rendering and reception questions; by default for any specimen whose kind is not poem |
-| `9-casanova-extraction` | 0.6 | Seven tools and one directive on a work's position in international literary space, gated by a crossing test. No voice zone | A positional claim that changes what the page shows |
+| `9-casanova-extraction` | 0.7 | Seven tools and one directive on a work's position in international literary space, gated by a crossing test. No voice zone | A positional claim that changes what the page shows |
 | `10-monadology-foundations` | 0.2 | Leibniz foundations for three house disciplines. Fires nothing | When those foundations are in question |
 | `11-provenance-grading-extension` | 0.1 | P0 to P5 claim ladder | DATUM; auditing catalog stakes |
 | `compartmentalization-engine` | 0.1 | An engine type and a constrained opt-in lens | A poem built around a wound it walls off rather than resolves |
-| `12-confinement-inventory` | 0.16 | Confinement catalog | Confinement Bay; catalog work |
+| `12-confinement-inventory` | 0.17 | Confinement catalog | Confinement Bay; catalog work |
 | `13-speaker-dials` | 0.3 | Speaker dial catalog: nine dials, four checks, trial forms, eleven experiments | Workshop dial trials; needs kernel 0.3.16 and `3a` |
 | `15-martino-extraction` | 0.1 | Seven operations from a musician's rebuilt system; fires on warrant | On request |
 | `14-attridge-staten-extraction` | 0.2 | Fourteen reading operations from a dialogue between two critics, with a refusal ledger. No voice zone | Any reading that wants its tools; fires on warrant |
@@ -294,17 +294,17 @@ Snapshot:      /path/to/Diagnostic_Reader
 Specimens:     draft.txt
 
 step file                                             version      size  why
-0    0-poetics-boot-hollow-v0_23.md                   0.23        23 KB  entry point
-1    0a-portable-poetics-kernel-v0_3_20.md            0.3.20     131 KB  task Workshop
+0    0-poetics-boot-hollow-v0_24.md                   0.24        24 KB  entry point
+1    0a-portable-poetics-kernel-v0_3_20.md            0.3.20     129 KB  task Workshop
 2    0c-voice-designations-v0_7.md                    0.7         22 KB  task Workshop
-4    7-device-inventory-extended-v0_4.md              0.4         85 KB  task Workshop
-4    12-confinement-inventory-v0_16.md                0.16       431 KB  task Workshop
+4    7-device-inventory-extended-v0_5.md              0.5         84 KB  task Workshop
+4    12-confinement-inventory-v0_17.md                0.17       452 KB  task Workshop
 4    13-speaker-dials-v0_3.md                         0.3         53 KB  dial trial or dial overlay requested
 5    3-kowit-voice-module-v0_3_1.md                   0.3.1      189 KB  task Workshop; voice TARE
-6    3a-workshop-v0_7_4.md                            0.7.4      666 KB  task Workshop; JIG workshop
+6    3a-workshop-v0_7_4.md                            0.7.4      656 KB  task Workshop; JIG workshop
 
 Full Monty State: absent
-Total: 1.60 MB across 8 files; ~400,132 tokens at 4 chars/token
+Total: 1.61 MB across 8 files; ~402,336 tokens at 4 chars/token
 Plan OK.
 ```
 
@@ -843,7 +843,7 @@ $ python -m dr list devices --find apostrophe
 
 An empty scan is a result. If nothing in the named source carries the devices with reasonable confidence, the apparatus reports the empty scan and stops. It doesn't relax the criteria or fabricate a candidate; re-tuning is your call.
 
-Section K predates the kernel's removal of retrieval and still prints venue lists and fetch rules. A guard at its head says they don't run: read Source B as an operator-supplied corpus and `Scan feedback` as `Scan supplied`. Specimen integrity, deanonymization refusal, and the bias flag still apply.
+A supplied scan reads the whole corpus before it picks a piece, and when more than one piece carries the devices, the catch names the others so you can re-tune to them. Specimen integrity, deanonymization refusal, and the bias flag apply to what you supply, the last as selection bias in your choice of corpus. Section K reads `Scan feedback`, the trigger from before the kernel removed retrieval, as `Scan supplied`.
 
 ## Workshop
 
@@ -1082,7 +1082,7 @@ The catalog's sections:
 - A: composites, one per specimen, not combinable.
 - B: primitives, two to four per specimen, combinable.
 - C: overlays. The catalog holds one, accidental ars poetica, which fires only on explicit `+ ars poetica`. Speaker dial settings are overlays under the same definition and cap, and live in `13`.
-- D: combination tables. These hold the refusal ceiling, the overlay cap, the recorded cancellations and live pairs, and the recurrence notes.
+- D: combination tables. These hold the refusal ceiling, the overlay cap, the cancellation rules, the cancellations and live pairs, and the recurrence notes. From v0.17 assembly is exhaustive, so a pair that no rule and no row names combines.
 - E: the selection rule.
 - F: rights and stand-down rules.
 - G: the Candidate Log of extracted, held, rejected, and deferred items.
@@ -1129,7 +1129,7 @@ Each batch in the catalog followed this procedure:
 6. Select up to the batch ceiling, breaking ties by the thinnest axis.
 7. Write one composite and two to four primitives per specimen.
 8. Write each stake field with the page's cost first at P0, then any biographical cost graded on the P0 to P5 ladder.
-9. Check assembly against the existing entries.
+9. Check assembly against every existing primitive: the Section D rules first, then each entry's Forbidden field.
 10. Record cancellations, live pairs, and recurrences in Section D.
 11. Update the index tables, the Candidate Log, the Provenance table, and the revision note.
 12. Register the new catalog version in the boot's Module Registry, with a version note.
@@ -1256,7 +1256,7 @@ Where the catalog can test it, recurrence looks like rediscovery rather than tra
 
 ### Caveats
 
-- Recurrences are recorded when noticed, and assembly has been partial since v0.3, so every count here is a floor.
+- Recurrences are recorded when noticed, so every count here is a floor.
 - Specimens were chosen by the knowledge test with axis tiebreaks, not sampled at random.
 - The post-pandemic and 2003 to 2019 rows rest on three and two poems from single books.
 - Post-war here means the stand-up anthology only.
@@ -1335,8 +1335,8 @@ Consistency work:
 
 5. The ASSAY, TARE, and RETICLE modules still carry source names in labels, zone names, and gate lines. The designation layer supersedes them at runtime.
 6. The workshop's Register Lock exempts only Engine Bay and Function Bay from translation, while its Device Resolution Map calls Confinement Bay a device-name zone. The working resolution, plain workshop speech with device names where precise, isn't written into `3a-workshop`.
-7. Section K of `7-device-inventory-extended` still prints the retrieval procedure the kernel removed at 0.3.10, behind a guard rather than rewritten. See Scan Mode.
-8. The header of `9-casanova-extraction` says five tools. Its body holds seven and a directive, which is what the registry records.
+7. Closed at `7` 0.5. Section K is rewritten for a supplied corpus, and the venue list, fetch budget, and the rest of the retrieval procedure are gone with the guard. See Scan Mode.
+8. Closed at `9` 0.7. The header says seven tools, and the manifest's procedures list all seven.
 
 Policy gaps:
 
@@ -1346,7 +1346,7 @@ Policy gaps:
 
 Catalog and dials:
 
-12. Catalog assembly has been partial since v0.3. Pairs across new specimens were checked where apparent, not exhaustively.
+12. Closed at `12` 0.17. Assembly ran across all 137 primitives: of 9,316 pairs, 1,615 cancel and 7,701 combine. Section D states the rules that name most cancellations, records the other 132 in rows, and adds 20 live pairs. A pair Section D does not name combines.
 13. Five of the nine speaker dials are provisional. Promotion waits on trials across more than one draft and an operator call.
 14. A `carrier` field for the catalog is deferred until every specimen's text is on the page. Until then dial overlay pairs report carrier change at the seam.
 15. The 1900 collection's author is unidentified. Odette Tyler is a P4 lead from internal evidence. Held candidates wait in the Candidate Log, among them Beckett's "Serena III" and Machan's "Hazel Tells LaVerne".
@@ -1379,6 +1379,12 @@ Live Room:
 27. The Live Room in `0a` 0.3.20 was run by hand on *Hell* in `proposals/2026-12-13-live-room.md`. Three blind quick reads of Beckett's "Yoke of Liberty", run `2026-12-13-beckett-yoke`, filled the take. The first, before the nearest-candidate rule, found six answering pairs at their addresses and no overdubs, and said what to listen for on the next pass. The second, under the rule, found four live parts and one overdub, "sensitive" at L6 w2 on the swap sign, named the nearest leader candidate and passed it, and declined to credit a reading that formed only on a pass back from L13 to L1. The third, under the required listening line, found three live parts and no overdubs, named the nearest candidate for each sign, and ended "listen at L3/4 for the threat standing alone and the adjective that cuts it down." The swap test on "sensitive" went both ways: the second run failed it and the third passed it as answered by the pride at L7. One run per condition cannot separate the kernel changes from run-to-run variance. The boot carries this item without specimens or results, since it loads into every reading. Still untested: an overdub found by a reading, a stand-down, and a voice-bound verdict against the take field. The next test is a sidecar with a voice verdict on a specimen with overdubs. The six existing full-monty plugins record Final Classification without a take and are not backfilled.
 
 ### Closed
+
+Closed at boot v0.24 at the operator's request, items 7, 8, and 12 above:
+
+- Item 7, Section K's retrieval procedure. `7-device-inventory-extended` 0.5 rewrites Section K for a supplied corpus and removes the procedure with its guard.
+- Item 8, the Casanova tool count. `9-casanova-extraction` 0.7 gives seven tools in its header and its manifest.
+- Item 12, partial catalog assembly. `12-confinement-inventory` 0.17 checks every pair of its 137 primitives, and Section D names each cancellation.
 
 Closed at boot v0.13 by operator ruling:
 

@@ -1,6 +1,8 @@
 # EXTENDED DEVICE INVENTORY
 
-Version: 0.4
+Version: 0.5
+
+Revision 0.5: rewrites Section K for a corpus the operator supplies, the source kernel 0.3.10 put in place of retrieved workshop uploads. Removes the retrieval procedure that the section's v0.2 guard had marked as not running: the workshop venue list, the fetch budget, the recency default, body-only fetching, the pre-flight estimate for rare devices, and the budget-exhausted outcome. The guard goes with them. Source B is renamed Supplied. Specimen integrity, deanonymization refusal, source exposure, and the Source B bias flag stay, rescoped to a supplied text, and a supplied scan gains a short procedure for choosing among the pieces in a corpus. `Scan feedback` is read as `Scan supplied`. Corrects the device count in Section K's Terminology from 189 to 192. No entry changes.
 
 Revision 0.4: carries the kernel's reading-order question, added at Checkpoint 6 in kernel 0.3.18. The scan finds devices and the question decides which are credited: a device whose effect registered in reading order before the scan named it enters the sidecar, and a device whose effect appears only in the scan is reported as a finding about the scan. No change to any entry or count.
 
@@ -19,7 +21,7 @@ Private-core requirement: none
 Optional private-core enhancement: a full monty plugin may enrich device examples with source-bearing calibration. The extension runs without one.
 
 Exports:
-- triggers: device-level naming resolution for every sidecar; Hermetic chamber re-sort on structural warrant; Scan mode for device-driven specimen fetch
+- triggers: device-level naming resolution for every sidecar; Hermetic chamber re-sort on structural warrant; Scan mode for device-driven specimen scan against the canon or a supplied corpus
 - procedures: replace Device Inventory Lite as the active device catalog while loaded; tag devices by alchemical function on opt-in; locate and diagnose specimens by named device
 - integrations: serve as the device-naming resolution for JIG workshop mode, `3a-workshop`, when that module is loaded, under the workshop register lock; supply the device names `13-speaker-dials` uses at its poles and shifts
 - output fields: device tables A through G, Hermetic tag table H, training corpus I, specimen clusters J, scan catch output K
@@ -59,7 +61,7 @@ When a voice module is bound, closing prose and any triangulation the extension 
 - **H.** Hermetic / Alchemical Subcluster: vessel / seal / valve / transmuter re-sort, fresh count
 - **I.** Corpus for Training and Stress-Testing
 - **J.** High-Value Device Clusters by Specimen
-- **K.** Scan Mode: Device-Driven Specimen Fetch (operating mode, not catalog)
+- **K.** Scan Mode: Device-Driven Specimen Scan (operating mode, not catalog)
 
 Total inventory: 192 devices (183 core + 9 Nôm / simulation / wildcard extras).
 
@@ -479,42 +481,40 @@ Devices most worth tracking in each corpus poem when stress-testing the inventor
 | ***The Building*** | descriptive sweep, late disclosure, institutional architecture, social survey, mortality compression |
 | ***Another Life*** | montage, voice shift, typographic emphasis, memory braid, cinematic sequencing translated into syntax |
 
-## K. Scan Mode: Device-Driven Specimen Fetch
+## K. Scan Mode: Device-Driven Specimen Scan
 
-Guard, added at v0.2. This section predates kernel v0.3.10, which removed specimen retrieval from the apparatus and changed Scan Mode's Source B from retrieved workshop uploads to operator-supplied corpora. Until the section is rewritten, read Source B as an operator-supplied corpus and `Scan feedback` as `Scan supplied`. The venue list, the fetch budget, the recency default, body-only fetching, and the budget-exhausted outcome do not run. Specimen integrity, deanonymization refusal, and the Source B bias flag still apply, the last rescoped to selection bias in what the operator supplies. Where this section and the kernel disagree on retrieval, the kernel governs, whatever the extension precedence order would otherwise say.
+A device-driven operating mode for tuning the inventory outward toward specimens. The user names a source, a Category, and one or more devices. The apparatus finds a specimen in the named source that carries the devices, verifies each device in the text, reports provenance and the source's epistemic rating, then runs a full sidecar against the catch. The keyword `Scan` followed by an explicit source flag triggers it.
 
-A supplied corpus is any text the operator puts on the page, from v0.3. It need not be poems. `Scan supplied` runs on a newspaper, a script, or a set of found fragments on the same terms, with kind and unit declared, and the device verification uses the unit's address forms.
-
-A device-driven operating mode for tuning the inventory outward toward specimens. The user names a source, a Category, and device(s); the apparatus locates a candidate poem from the named source, verifies the device is present in the text, reports provenance and the source-appropriate epistemic rating, then runs a full sidecar against the catch. Triggered by the keyword `Scan` followed by an explicit source flag.
+The mode retrieves nothing. Kernel v0.3.10 removed specimen retrieval from the apparatus: a canon scan names a work from the model's own knowledge with a standard reference the user can follow, and a supplied scan reads a corpus the operator has put on the page. Where this section and the kernel disagree, the kernel governs, whatever the extension precedence order would otherwise say.
 
 ### Two-Source Operation
 
-Scan mode operates against exactly two sources, positioned at opposite ends of the over-read / under-read spectrum. The middle zone (curated-but-not-canonical contemporary publication, journal selections, MFA chapbooks, Poetry Foundation feature pages) is excluded by design. That middle zone is where apparatus confabulation is hardest to detect: enough training-data signal to produce plausible readings, not enough to ground them, and editorial smoothing without canonical density to mark the smoothing. Operating only at the extremes keeps each mode's failure pattern visible and lets the user calibrate against the source's known biases rather than against an unmarked blend.
+Scan mode operates against exactly two sources, positioned at opposite ends of the over-read / under-read spectrum. The middle zone (curated-but-not-canonical contemporary publication, journal selections, MFA chapbooks, Poetry Foundation feature pages) is excluded by design. That middle zone is where apparatus confabulation is hardest to detect: enough training-data signal to produce plausible readings, not enough to ground them, and editorial smoothing without canonical density to mark the smoothing. Operating only at the extremes keeps each mode's failure pattern visible and lets the user calibrate against the source's known biases rather than against an unmarked blend. The exclusion governs what the apparatus picks. A supplied corpus is the operator's pick and may come from anywhere; when the apparatus recognizes a supplied text as published work it holds partial signal for, it says so in the tuning report and reads from the page.
 
 - **Source A, Canon.** Read-to-death canonical work. The apparatus identifies a canonical specimen that carries the named device and names its provenance: author, title, and a standard reference, so the user can reach the actual text. Algorithmic Reconstitution applies here as a diagnostic flag, not as a license to output reconstructed text. Reconstruction-strength rating is mandatory, and the consensus-smoothing flag fires when the sidecar is producing averaged interpretation drawn from the corpus of existing readings rather than fresh apparatus engagement. The scan does not reproduce the full poem. For copyrighted canonical work it verifies the device with a pressure quote and cites the source; full text appears only when the work is public domain and the kernel Level 4 conditions hold.
-- **Source B, Feedback.** Original composed poetry uploaded by authors to venues where the act of posting is a request for critique. Defining property: the poem is in workshop-state, not publication-state, and the author has invited analytical engagement. Primary venues: r/OCPoetry (feedback required by subreddit rule), r/poetry_critics, r/poetasters, r/justpoetry, r/Poem, r/Poems, r/OCPoetryFree, r/PoetryWorkshop, Allpoetry workshop sections, Hellopoetry critique threads, analogous workshop-state forums. **Excluded from Source B**: author websites, Substack publications, journal pages, curated venues, anywhere the upload is publication-state rather than workshop-state. The apparatus produces uninvited critique only on work whose author has explicitly invited it.
+- **Source B, Supplied.** A corpus the operator puts on the page: one text or many, of any kind. It need not be poems. `Scan supplied` runs on a newspaper, a script, a folder of drafts, or a set of found fragments on the same terms, with kind and unit declared, and the device verification uses the unit's address forms. Source B is the counterweight to Source A's consensus smoothing: the apparatus seldom holds a body of existing readings for a supplied text, so the reading has to come from the page. The operator's act of supplying the corpus is the warrant for reading it.
 
-**Source B scan procedure:** choose one recent poem from the allowed workshop venues; fetch only post title, author handle, posting date, and poem body; do not fetch comments; stop after ten fetches if no suitable poem is found; then run the standard scan output below. The output uses the default register and claims no named voice. A Kowit-voiced workshop reading requires the Kowit voice module or a plugin that supplies it to be loaded, otherwise it fails Checkpoint 7 as voice drift. Do not substitute poems from blogs, Substack, magazines, or non-listed sites.
+**Supplied scan procedure.** Read the corpus whole before choosing. Choose the piece that carries the named devices; when more than one does, choose one and name the others in the tuning report so the user can re-tune to them. Then run the standard scan output below. The output uses the default register and claims no named voice. A Kowit-voiced workshop reading requires the Kowit voice module or a plugin that supplies it to be loaded, otherwise it fails Checkpoint 7 as voice drift.
 
-**Source exposure in scan mode.** Scan mode inherits the kernel Source Policy and Checkpoint 5, Source Exposure. It reports provenance, a device-verification pressure quote, and the diagnostic sidecar. It does not reproduce the full posted poem. Posting to a workshop venue invites critique, which is the warrant for reading and quoting under the source-exposure levels; it is not a license to reproduce the whole work in full. The handle, venue, posting date, and URL let the user open the original. Full reproduction is reserved for public-domain work under Level 4 conditions and does not apply to live workshop posts.
+**Source exposure in scan mode.** Scan mode inherits the kernel Source Policy and Checkpoint 5, Source Exposure. It reports provenance, a device-verification pressure quote, and the diagnostic sidecar. It does not reproduce the full specimen. For a supplied text, exposure follows the copyright status in the specimen address: work in copyright or of unknown status is held to located quotes under the kernel's default ceiling and the reassembly test. Full reproduction is reserved for public-domain work under Level 4 conditions.
 
 ### Terminology
 
 - **Category**: a top-level grouping of devices in the extended inventory. Categories A through H. Each Category collects devices that share a structural domain (deictic/scalar, sonic/prosodic, etc.).
-- **Device**: a named operation within a Category. The inventory contains 189 devices total across the Categories, from v0.2.
-- **Source flag**: `canon` or `feedback`, required on every fetch-bearing scan. List commands do not require a source flag (Categories and devices are source-agnostic).
+- **Device**: a named operation within a Category. The inventory contains 192 devices total across Categories A through G, from v0.3.
+- **Source flag**: `canon` or `supplied`, required on every scan that returns a catch. List commands do not require a source flag (Categories and devices are source-agnostic).
 
 ### Trigger Grammar
 
 - `Scan canon {Category} for {device}`: Source A, single device, single Category
-- `Scan feedback {Category} for {device}`: Source B, single device, single Category
+- `Scan supplied {Category} for {device}`: Source B, single device, single Category, against the corpus on the page
 - `Scan {source} {Category} for {device1} and {device2}`: multi-device, same Category, same source (conjunctive AND by default)
 - `Scan {source} {Category1} for {device1}, {Category2} for {device2}`: multi-Category, same source
 - `Scan list categories` (also `Scan list cat`, `Scan list cats`): Category catalog (no source flag)
 - `Scan list {Category} devices`: device catalog (no source flag)
 
-The source flag is required on every fetch-bearing scan. The apparatus does not assume a default and does not silently substitute one source for the other; if the source flag is omitted the apparatus asks before scanning. Variants accepted on the source flag: `canon` / `canonical`, `feedback` / `workshop` / `draft`. Cross-source scans (`Scan canon A for apostrophe, feedback B for caesura`) are not supported. One source per scan keeps the provenance discipline clean. Category and device names accept variants as before. Case-insensitive throughout.
-Category names accept variants: section letter, short name, or full name (`A` / `Deictic` / `Deictic and Scalar`). Device names accept reasonable variants on the listed name. Case-insensitive throughout. This is a natural-language tuning interface, not a strict-syntax one, so the apparatus parses intent rather than enforcing form.
+The source flag is required on every scan that returns a catch. The apparatus does not assume a default and does not silently substitute one source for the other; if the source flag is omitted the apparatus asks before scanning, and a supplied scan with no corpus on the page asks for the corpus. Variants accepted on the source flag: `canon` / `canonical`, `supplied` / `corpus`. `Scan feedback`, the trigger from before kernel v0.3.10, is read as `Scan supplied`. Cross-source scans (`Scan canon A for apostrophe, supplied B for caesura`) are not supported. One source per scan keeps the provenance discipline clean.
+Category names accept variants: section letter, short name, or full name (`A` / `Deictic` / `Deictic and Scalar`). Device names accept reasonable variants on the listed name. Case-insensitive throughout. This is a natural-language tuning interface: the apparatus parses intent and does not enforce form.
 
 ### Output Form For A Scan Catch
 
@@ -524,19 +524,19 @@ The two sources produce different provenance patterns. The structure of the side
 
 1. **Tuning report**: source confirmed (`canon`); what was scanned; opt-ins invoked; multi-criteria semantics (AND/OR) noted; any re-tuning history.
 2. **Catch**: title, author, date, edition or standard reference.
-3. **Reconstruction strength**: strong / weak / asymmetric per Algorithmic Reconstitution. Dense-corpus canonical work returns strong; specimen-with-dominant-archival-source returns asymmetric; specimens near the edge of canonical density return weak and trigger consideration of whether `feedback` would be the more honest source. Mandatory.
+3. **Reconstruction strength**: strong / weak / asymmetric per Algorithmic Reconstitution. Dense-corpus canonical work returns strong; specimen-with-dominant-archival-source returns asymmetric; specimens near the edge of canonical density return weak and trigger consideration of whether a supplied text would be the more honest source. Mandatory.
 4. **Device verification**: locate the device in the cited source with a pressure quote, naming the standard reference. False catch reported as such; hard fail if device not present.
 5. **Standard sidecar**: Kernel Sidecar Format reading at extended-inventory resolution. Section H fires only if the specimen's structural warrant invokes it.
 6. **Consensus-smoothing flag**: fires when the sidecar is producing averaged interpretation drawn from the corpus of existing readings rather than fresh apparatus engagement. The text-provenance is clean reconstitution; the interpretive-provenance may still be smoothed, and that smoothing is named.
 7. **Closing prose**: apparatus-direct, no voice attribution unless a voice module is loaded.
 
-**Source B catch (Feedback):**
+**Source B catch (Supplied):**
 
-1. **Tuning report**: source confirmed (`feedback`); what was scanned; opt-ins invoked; multi-criteria semantics (AND/OR) noted; venues queried.
-2. **Catch**: title if present, author handle as posted, posting date, venue (subreddit or site name), URL, fetch timestamp.
+1. **Tuning report**: source confirmed (`supplied`); the corpus as supplied, with its kind and unit; what was scanned; opt-ins invoked; multi-criteria semantics (AND/OR) noted; other pieces in the corpus that carry the devices, if any.
+2. **Catch**: title, author or handle, and date as the corpus gives them, and the piece's place in the corpus (file, record, or position). A field the corpus does not carry is reported as absent.
 3. **Interpretive groundedness**: strong / moderate / weak. The Source B equivalent of reconstruction strength, measuring how much corpus the apparatus has for reading this *kind* of work: register, aesthetic tradition, formal idiom. A recognizable post-2010 internet-poetry lyric returns moderate-to-strong; an idiosyncratic form the apparatus has no model for returns weak and the limitation is flagged. Mandatory.
-4. **Specimen integrity**: note formatting quirks, transcription issues, lineation anomalies, missing punctuation, or other upload effects. The upload IS the artifact in this mode; the apparatus reads what was actually posted rather than normalizing toward conventional lineation.
-5. **Device verification**: locate the device in the posted text. False catch reported as such; hard fail if device not present.
+4. **Specimen integrity**: note formatting quirks, transcription issues, lineation anomalies, missing punctuation, or other effects of how the text reached the page. The supplied text is the artifact in this mode; the apparatus reads what was supplied rather than normalizing toward conventional lineation.
+5. **Device verification**: locate the device in the supplied text. False catch reported as such; hard fail if device not present.
 6. **Standard sidecar**: Kernel Sidecar Format reading at extended-inventory resolution. Section H fires only if the specimen's structural warrant invokes it. Period-fluency flag fires if the apparatus lacks crisp models for the work's compositional register.
 7. **Closing prose**: apparatus-direct, no voice attribution unless a voice module is loaded.
 
@@ -545,25 +545,19 @@ The two sources produce different provenance patterns. The structure of the side
 The mode operates under the standing apparatus. Boot-file disciplines carry through; several branch per source.
 
 - **Nôm / English-simulation / wildcard opt-in.** Applies in both sources. Scanning Category D or F for `[Nôm]`, `[Eng sim]`, or `[Wildcard]` devices requires explicit opt-in. The apparatus declines silent routing of multi-script readings into Anglo-American specimens. This is the kernel constrained opt-in English-Nom Hybrid Signals. Hồ Xuân Hương is the calibration case where opt-in is structurally warranted.
-- **Period-fit.** Applies in both sources, with different periods. *Source A*: vocabulary native to the compositional moment of the canonical work; later vocabulary flagged as anachronism per Checkpoint 2. *Source B*: vocabulary native to "online workshop, present moment" (workshop aesthetics, internet-poetry register, generational reading habits), and the apparatus must flag honestly when it lacks fluency in that register rather than defaulting to MFA-canon vocabulary.
+- **Period-fit.** Applies in both sources, with different periods. *Source A*: vocabulary native to the compositional moment of the canonical work; later vocabulary flagged as anachronism per Checkpoint 2. *Source B*: vocabulary native to the supplied text's own period and register, and the apparatus must flag honestly when it lacks fluency in that register rather than defaulting to MFA-canon vocabulary.
 - **Coscienza applied to the apparatus (Access Honesty), branching per source.**
   - *Source A*: bias toward canonical specimens at the expense of thinner-corpus work; plus consensus-smoothing in the sidecar's interpretation. Both flagged when present.
-  - *Source B*: bias toward the demographic and aesthetic profile of who uploads to which forum (Reddit poetry skews young, English-language, anglophone, internet-fluent; Allpoetry and Hellopoetry have their own profiles); plus the risk of imposing canonical reading-vocabulary on work that may not be operating in the canonical tradition. Both flagged when present.
-- **Specimen integrity (Source B only).** The workshop upload may have formatting quirks, missing punctuation, dropped lines, or other transcription effects. The upload is the artifact; the apparatus reads what was posted and notes integrity issues rather than normalizing them away. A poem whose lineation reads as unstable is read as a poem with unstable lineation, not silently regularized.
-- **Deanonymization refusal (Source B only).** Usernames are public but pseudonymous. The apparatus reports the handle as cited but does not aggregate across the author's other posts, does not search out the author's offline identity, does not cross-reference the handle against other platforms, and does not produce commentary that would identify the author beyond what the post itself reveals.
-- **Hard fail on empty scan.** If the apparatus cannot locate a specimen meeting the criteria in the named source with reasonable confidence, it reports the empty scan and stops. It does not substitute the other source. It does not relax criteria silently. It does not fabricate a candidate. The user can re-tune explicitly: switch source, relax a criterion, switch to OR semantics, or split the scan. The substitution must be the user's call, named in the open. A false catch wastes the user's time and corrupts the inventory's calibration; the mode prefers honest absence to manufactured presence.
-- **Cost discipline (Source B only).** Web fetches consume context proportional to what comes back; the apparatus operates under explicit budget rules rather than open-ended hunting.
-  - *Fetch budget.* Default ceiling of ten fetches per scan. On reaching the ceiling without a confirmed device match, the apparatus stops and reports the result as a budget-exhausted scan rather than continuing indefinitely. User can extend the budget explicitly per scan (`Scan feedback A for anadiplosis — budget 25`).
-  - *Body-only fetches.* The apparatus retrieves post title, author handle, posting date, and poem body only. Comment threads, including existing critique below the post, are not fetched. The author's feedback request is the warrant for the scan; the existing critique would multiply context cost without analytical gain and would risk anchoring the apparatus's reading to a prior reader's frame.
-  - *Recency default.* Scans target posts from the last 30 days unless the user requests otherwise. Archive scans available on opt-in (`Scan feedback A for apostrophe — archive`), which raises the fetch budget proportionally given the deeper search space.
-  - *Pre-flight estimate for rare devices.* For devices the apparatus expects to be uncommon in Source B venues (anadiplosis, syllepsis, prosopopoeia, certain Category H transmuters), the apparatus reports the expected scan depth before proceeding and asks for confirmation. Same discipline as Nôm/sim opt-in: name the cost shape before incurring it.
-  - *Budget-exhausted scan is not hard fail.* A budget exhaustion reports "scanned N posts, no confirmed match within budget" and is structurally distinct from "no specimen exists in this source matching the criteria." The user can extend the budget, switch source, or relax criteria. The apparatus does not silently extend the budget and does not substitute a Source A catch to fill the budget-exhausted result.
+  - *Source B*: selection bias in what the operator supplies, since a catch can be no wider than the corpus and the corpus reflects the operator's choices; plus the risk of imposing canonical reading-vocabulary on work that may not be operating in the canonical tradition. Both flagged when present.
+- **Specimen integrity (Source B only).** A supplied text may have formatting quirks, missing punctuation, dropped lines, or other transcription effects. The supplied text is the artifact; the apparatus reads what was supplied and notes integrity issues rather than normalizing them away. A poem whose lineation reads as unstable is read as a poem with unstable lineation, not silently regularized.
+- **Deanonymization refusal (Source B only).** A supplied text may carry a handle, a private name, or other details of a person who is not a public author. The apparatus reports what the corpus gives as cited but does not aggregate across the person's other writing, does not search out an offline identity, does not cross-reference a handle against other platforms, and does not produce commentary that would identify the person beyond what the text itself reveals.
+- **Hard fail on empty scan.** If the apparatus cannot locate a specimen meeting the criteria in the named source with reasonable confidence, it reports the empty scan and stops. For a supplied scan, an empty scan means no piece in the corpus carries the devices. The apparatus does not substitute the other source. It does not relax criteria silently. It does not fabricate a candidate. The user can re-tune explicitly: switch source, supply a different corpus, relax a criterion, switch to OR semantics, or split the scan. The substitution must be the user's call, named in the open. A false catch wastes the user's time and corrupts the inventory's calibration; the mode prefers honest absence to manufactured presence.
 
 ### Multi-Criteria Handling
 
 - **Conjunctive (default).** All named devices must be present in the returned specimen. Each device's location is reported separately so the user can verify the conjunction is real.
 - **Disjunctive (on request).** The user can specify OR semantics; the mode returns a specimen carrying at least one of the named devices, flagging which.
-- **No single specimen.** Hard fail applies. If no poem in the named source satisfies all criteria with reasonable confidence, the apparatus reports the empty scan and does not substitute. The user can then re-tune explicitly.
+- **No single specimen.** Hard fail applies. If no specimen in the named source satisfies all criteria with reasonable confidence, the apparatus reports the empty scan and does not substitute. The user can then re-tune explicitly.
 
 ### List Commands
 
@@ -574,10 +568,10 @@ The mode operates under the standing apparatus. Boot-file disciplines carry thro
 
 A scan is a session, not a verdict. After any catch, or after a hard fail, the user can request:
 
-- A source switch: `canon` to `feedback` or vice versa, same Category and device.
+- A source switch: `canon` to `supplied` or the reverse, same Category and device.
 - A different Category or device.
 - *Source A specific*: a thinner-corpus pick when reconstruction strength was strong (counter-canonical re-tune); a canonical pick when reconstruction strength was weak (safety re-tune).
-- *Source B specific*: a different venue or demographic register when the first catch's profile bias was noted; a return to a previously-caught specimen for deeper engagement.
+- *Source B specific*: a different piece from the same corpus, including one the tuning report named; a different corpus when the first catch's selection bias was noted; a return to a previously caught specimen for deeper engagement.
 - Multi-criteria refinement on the same theme.
 - Switch from AND to OR or vice versa.
 - Period or tradition constraint (`Scan canon A for apostrophe — post-1950 only` or `— non-Anglo-American only`).

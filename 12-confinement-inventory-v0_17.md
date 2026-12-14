@@ -1,6 +1,8 @@
 # CONFINEMENT INVENTORY
 
-Version: 0.16
+Version: 0.17
+
+Revision 0.17: changes no entries. Runs assembly exhaustively across all 137 primitives, which closes the partial-assembly note that stood from v0.3. Every primitive was tagged on the fields assembly turns on, candidate pairs were computed from the tags, every entry's Forbidden field was checked against every other entry, and each candidate was judged. Of the 9,316 pairs of primitives, 1,615 cancel: 71 recorded before this revision and 1,544 added. Rules on a class or on the whole poem name 1,412 of the added cancellations, and 78 added rows carry the other 132. The other 7,701 pairs combine. Adds the rules, the rows, and 20 live pairs to Section D, and adds cf-jc-04 to ov-01's cancellations in Section C. Two entries' Assembly fields named pairs a draft rule cancelled, cf-og-03 with cf-hu-02 and cf-pw-02 with cf-ss-02; both stand as combinable, as the entries say. No recorded row changes.
 
 Revision 0.16: changes no entries. Records Jackfruit, held at v0.12 as a variant of River Snail, as a recurrence in Section D: it runs cf-rs-02, speakable figure, and cf-ob-03, fated test, together, and is the fated test's second case from the same poet. Amends the Candidate Log's held row to match. Occasioned by an operator question about which of the selection's poems answers an eighteenth-century apostrophe to a sick flower; the catalog records the operations and not the reply, and the specimen that would carry the other side is excluded under Section F.
 
@@ -6152,7 +6154,7 @@ A second class of overlay lives outside this file, from v0.13. A speaker dial se
 
 **Forbidden.** Naming writing, poems, language, the page, or the reader. Any activity chosen for its resemblance to composition rather than for its rules.
 
-**Interaction.** Cancels with cf-sc-05, which requires a speaker who cannot see what he is doing. Runs on everything else. With cf-sb-01 and cf-sb-03 it runs in the functional rather than the figural mode: a destroyed vernacular object did the work the poem now does, and the succession stays unstated.
+**Interaction.** Cancels with cf-sc-05, which requires a speaker who cannot see what he is doing, and from v0.17 with cf-jc-04, whose verdict needs the same blindness. Runs on everything else. With cf-sb-01 and cf-sb-03 it runs in the functional rather than the figural mode: a destroyed vernacular object did the work the poem now does, and the succession stays unstated.
 
 **Stake note.** The overlay has no stake of its own and does not repair a denatured confinement. Applying it to a costume trial produces a costume trial with a thesis.
 
@@ -6165,6 +6167,34 @@ Combination is at primitive level only. Composites do not combine.
 **Cap: three primitives per trial**, plus at most one overlay. Beyond three the trial is executing a specification rather than running a confinement, and the seam note becomes unwritable because there are too many candidate causes.
 
 **Dial overlays, from v0.13.** A speaker dial setting counts against the one-overlay cap, so ov-01 and a dial setting do not run in one trial. Two overlays give the seam two candidate causes, which is the reason for the primitive cap as well. A dial overlay runs as a pair: the first trial runs the confinement without it, the second runs the same confinement over the same span with it, and the second seam reports what changed at the fold. The pair is the two default trials.
+
+**Cancellation rules, from v0.17.** The exhaustive pass at v0.17 found that most cancellations follow from a few rules. Each rule below names its members, and any pair it names cancels. A pair a rule names that was already recorded keeps its row and its own reason in the table below.
+
+Rules on a single slot. Any two members of one class cancel, except the pairs listed as exceptions.
+
+- **Close.** Both dictate the poem's last move, and a trial closes once. Members: cf-ca-04, cf-cl-02, cf-cl-03, cf-co-03, cf-dt-03, cf-ec-02, cf-fc-03, cf-gw-03, cf-he-03, cf-hu-04, cf-jc-04, cf-kh-02, cf-kh-03, cf-ma-04, cf-mc-03, cf-me-03, cf-mt-04, cf-nh-02, cf-nh-03, cf-no-04, cf-ob-03, cf-oo-03, cf-pd-02, cf-ph-04, cf-sc-04, cf-sm-03, cf-ss-03, cf-tb-03, cf-tm-02, cf-ul-03, cf-um-03, cf-vt-03, cf-wh-04, cf-wi-03, cf-yh-03. Exceptions, where one ending carries both moves: cf-cl-02 + cf-cl-03, cf-kh-02 + cf-kh-03, and cf-nh-02 + cf-nh-03, each from one specimen whose poem closes on both; cf-cl-02 + cf-nh-02, cf-cl-02 + cf-pd-02, cf-hu-04 + cf-mc-03, cf-mc-03 + cf-nh-03, cf-nh-02 + cf-vt-03, and cf-nh-03 + cf-oo-03, which an entry's Assembly field records as combining; cf-hu-04 + cf-ul-03 and cf-mc-03 + cf-yh-03, recorded live pairs.
+- **Outsourcing.** A poem outsources its load-bearing statement or knowledge once. Members: cf-ah-02, cf-ap-02, cf-dt-03, cf-ec-02, cf-hi-02, cf-mt-04, cf-ob-03, cf-pr-05, cf-wl-02.
+- **Fixed sequence.** Two externally fixed sequences; each takes the order the other needs. Members: cf-ah-02, cf-cl-02, cf-hu-03, cf-pd-02, cf-ph-04, cf-sc-04. Exception: cf-cl-02 + cf-pd-02, where each narrowing section closes one form, so one sequence serves both.
+- **Addressee.** Both fix whom the poem addresses: different parties contradict, and the same party twice adds nothing. Members: cf-as-03, cf-dt-02, cf-he-02, cf-hu-02, cf-kh-02, cf-kh-03, cf-nh-03, cf-oo-02, cf-pr-02, cf-pr-05, cf-rs-03, cf-tm-02, cf-um-02, cf-wh-04, cf-wl-03. Exceptions, where one party is addressed and the speech divides between the two: cf-hu-02 + cf-kh-03; cf-hu-02 + cf-wh-04; cf-kh-02 + cf-kh-03; cf-pr-02 + cf-pr-05; cf-pr-02 + cf-um-02; cf-he-02 + cf-wl-03; cf-dt-02 + cf-nh-03; cf-rs-03 + cf-um-02.
+- **Readings held level.** Both hold two readings level; the second adds nothing. Members: cf-ap-04, cf-cl-03, cf-cl-04, cf-et-04, cf-gw-02, cf-no-02, cf-pd-03, cf-ph-02, cf-pn-03, cf-um-03, cf-vt-02, cf-wl-04. Exceptions: cf-ap-04 + cf-wl-04, which Apple-Picking runs together (see Recorded recurrence), and cf-cl-03 + cf-cl-04, from one specimen.
+- **Means of knowing.** Both locate the decisive fact or the limit in what a means of knowing reaches; the second adds nothing. Members: cf-dt-03, cf-lp-03, cf-mt-03, cf-ob-03, cf-ul-02. The body primitives cf-ap-03 and cf-te-02 are outside the class: the body is how each knows, not where a limit falls, and the two are a recorded live pair.
+- **Past a death.** Two resolutions scheduled at or past a death; the second adds nothing. Members: cf-ec-02, cf-mc-03, cf-vu-02, cf-wa-04.
+
+Rules on the whole poem. Each of these primitives sets the grammar or the voice of the entire poem, so it cancels every primitive that needs what it rules out.
+
+- **cf-ah-02, ledger life.** The record has no speaker and no comment. It runs only with cf-ah-03, cf-ah-04, cf-hi-03, cf-jc-02, cf-mc-04, cf-me-04, cf-mt-02, cf-no-02, cf-ol-03, cf-ps-03, cf-sb-03, cf-sb-04, cf-sc-03, cf-wa-03, cf-wi-02, whose operations the record's own entries can carry, and cancels every other primitive.
+- **cf-mc-04, uncounted speaker.** The poem keeps the third person throughout and nothing places the speaker. It runs only with cf-ah-02, cf-ah-03, cf-ah-04, cf-al-02, cf-al-03, cf-ap-02, cf-as-02, cf-ca-04, cf-cl-03, cf-dt-03, cf-eb-02, cf-ec-02, cf-gw-02, cf-gw-03, cf-he-03, cf-hi-02, cf-hi-03, cf-hl-02, cf-hl-03, cf-jc-02, cf-jc-03, cf-jc-04, cf-ma-03, cf-mc-02, cf-mc-03, cf-me-04, cf-mt-02, cf-mt-03, cf-mt-04, cf-nh-02, cf-no-02, cf-no-03, cf-no-04, cf-ob-03, cf-og-02, cf-ol-02, cf-ol-03, cf-oo-03, cf-pd-02, cf-pd-03, cf-ph-03, cf-pn-02, cf-ps-03, cf-pu-02, cf-pu-03, cf-rs-02, cf-sb-03, cf-sb-04, cf-sc-03, cf-sc-04, cf-sc-05, cf-tb-02, cf-tb-03, cf-te-02, cf-te-03, cf-tm-03, cf-ul-02, cf-vt-02, cf-vt-03, cf-wa-03, cf-wh-02, cf-wl-02, and cancels every other primitive, since each needs a first or second person or a placed speaker.
+- **cf-hu-02, petition only.** Every main verb is a request. It runs only with cf-ca-04, cf-co-03, cf-eb-02, cf-eb-03, cf-hu-03, cf-hu-04, cf-kh-03, cf-mc-02, cf-og-03, cf-sb-02, cf-sc-03, cf-ss-03, cf-wh-04, cf-wl-02, and cancels every other primitive, since each needs a statement.
+- **cf-ol-02, idiom stack.** The poem uses only commonplace phrases, without comment. It runs only with cf-as-02, cf-eb-02, cf-mc-04, cf-ol-03, cf-wi-02, and cancels every other primitive.
+- **cf-ol-03, title as the only frame, and cf-vt-02, two-way formula.** One allows no statement in the poem's own voice outside the title; the other runs ritual formulas that commit to nothing. Each cancels every primitive that needs a statement in the speaker's own voice that judges, claims, explains, concludes, confesses, or commits: cf-al-03, cf-ap-02, cf-ap-04, cf-as-04, cf-ca-02, cf-ca-03, cf-cl-02, cf-cl-03, cf-cl-04, cf-co-02, cf-eb-03, cf-ec-02, cf-et-02, cf-et-04, cf-fc-02, cf-fc-03, cf-gw-03, cf-he-02, cf-he-03, cf-hu-04, cf-jc-03, cf-jc-04, cf-kh-02, cf-lp-03, cf-ma-03, cf-ma-04, cf-mc-02, cf-mc-03, cf-mt-03, cf-mt-04, cf-nh-02, cf-nh-03, cf-ob-03, cf-og-03, cf-pd-02, cf-pd-03, cf-ph-03, cf-pn-03, cf-pn-04, cf-pr-04, cf-ps-02, cf-pw-02, cf-pw-03, cf-sc-02, cf-sc-04, cf-sc-05, cf-sh-03, cf-sm-02, cf-ss-02, cf-ss-03, cf-tb-03, cf-ul-02, cf-ul-03, cf-um-03, cf-wa-02, cf-wa-04, cf-wh-02, cf-wl-04, cf-yh-03. cf-ol-03 also cancels cf-pr-05, whose premise sits in an epigraph, and cf-vt-03, whose ritual cry is a second frame.
+- **cf-pw-03, body as answer.** Every question is answered at once. It cancels every primitive that leaves a question open: cf-ap-02, cf-cl-04, cf-co-03, cf-gw-02, cf-he-03, cf-kh-02, cf-kh-03, cf-me-03, cf-no-03, cf-pr-02, cf-tm-02, cf-tm-03, cf-um-02, cf-wh-04.
+- **cf-et-03, choral outsider, and cf-et-04, unheard commentary.** The poem is told by a group in the plural, knowing only what shows outside. Each cancels every primitive that needs one speaker's private self or an interior seen from inside: cf-ap-03, cf-ap-04, cf-as-03, cf-as-04, cf-ca-02, cf-ca-03, cf-cl-04, cf-co-02, cf-co-03, cf-eb-03, cf-fc-02, cf-fc-03, cf-hu-03, cf-hu-04, cf-kh-02, cf-kh-03, cf-lp-02, cf-lp-03, cf-ma-04, cf-me-02, cf-ob-02, cf-og-03, cf-ph-03, cf-pn-03, cf-pn-04, cf-pr-03, cf-pr-04, cf-pr-05, cf-ps-02, cf-pw-02, cf-pw-03, cf-sh-02, cf-sh-03, cf-sm-02, cf-ss-02, cf-ss-03, cf-te-02, cf-ul-03, cf-um-02, cf-um-03, cf-wa-02, cf-wa-04, cf-wi-03, cf-wl-04, cf-ws-02, cf-yh-02, cf-yh-03.
+
+Rules on the speaker's knowledge.
+
+- **cf-sc-05, unknowing register, and cf-jc-04, unknowing verdict.** Each needs a speaker who cannot see their own register or the reach of their own claim. Each cancels every primitive that needs a speaker who sees their own register, limits, or self: cf-as-02, cf-as-04, cf-ca-02, cf-ca-03, cf-et-02, cf-fc-03, cf-kh-02, cf-ma-04, cf-mt-03, cf-ph-03, cf-pw-02, cf-rs-02, cf-rs-03, cf-sb-04, cf-sm-02, cf-ss-02, cf-ss-03, cf-tm-02, cf-tm-03, cf-um-03, cf-vt-02, cf-wl-02. The two cancel each other, and both cancel cf-ol-02, as recorded below.
+- cf-ol-02's blindness belongs to the idioms' users rather than the speaker. It runs with cf-as-02, a recorded live pair, and its rule above covers the rest.
+- ov-01 cancels cf-jc-04 for the reason it cancels cf-sc-05.
 
 **Recorded cancellations.**
 
@@ -6243,6 +6273,89 @@ Combination is at primitive level only. Composites do not combine.
 | cf-tm-02 + cf-he-03 | One closes on a question whose answer is implied, and the other forbids one |
 | cf-co-03 + cf-he-03 | One closes on a question whose answer is implied, and the other forbids one |
 
+**Cancellations added at v0.17.** Pairs the rules above do not name.
+
+| Pair | Cancels because |
+|---|---|
+| cf-al-02 + cf-lp-03 | One accuses the faculty that missed the arrival, and the other sees the arrival and forbids blame |
+| cf-ap-02 + cf-me-03 | One places the answer with an absent party, the other in the poem itself |
+| cf-ap-02 + cf-nh-02 | One forbids answering for the absent party, and the other's speaker decides the answer |
+| cf-ap-02 + cf-no-04 | One holds that someone could answer and is gone, the other that no one comes back with the answer |
+| cf-ap-02 + cf-wh-04 | One holds that the answer exists and is held, the other that nobody holds it |
+| cf-as-02 + cf-sb-04 | One states the worst fact once and flat, and the other never names the harm outside its milder idiom |
+| cf-ca-03 + cf-fc-03 | One speaker cannot vouch for what is inside, and the other closes certain of an inner center |
+| cf-ca-03 + cf-ob-03 | One forbids a test, and the other sets one |
+| cf-ca-03 + cf-pw-02 | One asserts an inner self against others' terms, and the other cannot vouch for its own |
+| cf-ca-03 + cf-um-02 | One speaker cannot tell feeling from pretense, and the other knows the feeling and keeps it back |
+| cf-cl-03 + cf-og-03 | One lists what passes through the gap to the speaker, and the other forbids the speaker even a scrap |
+| cf-cl-04 + cf-co-03 | One forbids defiance toward the verdict, and the other's closing question is heard as defiance |
+| cf-cl-04 + cf-ec-02 | One gives reasons to a judging order, and the other forbids argument |
+| cf-cl-04 + cf-he-03 | One needs a question whose answer the admission implies, and the other forbids any |
+| cf-cl-04 + cf-jc-03 | Both rest on one unremarked detail that counts against the speaker; the unread detail must be the only one |
+| cf-cl-04 + cf-ma-04 | One forbids defiance, and the other ends on a refusal |
+| cf-co-02 + cf-gw-03 | One forbids grief, and the other states it |
+| cf-co-02 + cf-hu-03 | Self-playing instruments bring a second trade, which the instrumental self forbids |
+| cf-co-02 + cf-ps-02 | One forbids the feeling breaking through, and the other has grief sound unbidden |
+| cf-co-03 + cf-fc-02 | One concedes every surface without resistance, and the other refuses the disguise a verdict demands |
+| cf-ea-02 + each of cf-et-03, cf-et-04, cf-wh-03, cf-wh-04 | One speaker's own movement is the poem's matter, and the other speaks as a group |
+| cf-ea-03 + cf-sb-02 | The vantage forbids travel and approach, and the other's figure is met on the way and invited in |
+| cf-eb-02 + cf-oo-03 | One forbids a second formula, and the other breaks one off |
+| cf-eb-02 + cf-vt-02 | One keeps every formula of the form correct, and the other breaks one off |
+| cf-ec-02 + cf-sc-05 | One must actually argue, and the other forbids argument |
+| cf-ec-03 + cf-pd-03 | One forbids any rendering of where the travelers go, and the other renders the dead below as a festivity |
+| cf-et-02 + cf-jc-02 | One teller learns the limit of an outside view, and the other cannot see that theirs misreads |
+| cf-et-02 + cf-pn-02 | One trusts its reading of the other without doubt, and the other's teller discloses it could not have known |
+| cf-fc-02 + cf-rs-03 | One concedes everything without resistance, and the other refuses one act |
+| cf-fc-03 + cf-pw-02 | Both set a claimed inner self against how others see the speaker; the second adds nothing |
+| cf-gw-02 + cf-me-03 | One holds that the poem has the answer, the other that nobody holds it |
+| cf-gw-02 + each of cf-ap-02, cf-ec-02, cf-hi-02, cf-kh-02, cf-kh-03, cf-mt-04, cf-ob-03 | One holds that the answer exists and is held, the other that nobody holds it |
+| cf-gw-03 + cf-sb-04 | One forbids consolation, and the other must close on one |
+| cf-he-02 + cf-ul-03 | One requires confident prediction, and the other forbids certainty about anything but the shared trait |
+| cf-he-03 + cf-no-03 | One holds that nobody has the answer, the other that the one who remembers holds it |
+| cf-hi-02 + each of cf-he-03, cf-wh-04 | One holds that the answer exists and is held, the other that nobody holds it |
+| cf-hl-03 + cf-pd-03 | One renders the arrival in imagination, and the other forbids any vision of the destination |
+| cf-hl-03 + cf-ph-02 | One takes the journey, and the other must never begin it |
+| cf-hu-03 + cf-ps-02 | One forbids the speaker working any tool, and the other's speaker does physical work in close detail |
+| cf-hu-04 + cf-pw-02 | One holds the speaker's standing unknowable from inside, and the other asserts an inner self |
+| cf-jc-02 + cf-sm-03 | One speaker stands outside the community, and the other's speaker is in its company |
+| cf-jc-02 + each of cf-et-03, cf-et-04 | One reads the remains as the whole people, and the other's speakers are that people, living |
+| cf-jc-02 + each of cf-wh-03, cf-wh-04 | One speaker stands outside the community, and the other's speakers are inside it |
+| cf-jc-03 + cf-lp-02 | Both let the reader see what the speaker's evidence shows and the speaker misses; the second adds nothing |
+| cf-jc-03 + cf-nh-02 | One forbids evidence between the refrain's returns, and the other plants a detail that overturns the speaker's conclusion |
+| cf-jc-04 + cf-sb-02 | One forbids any fact the vantage cannot reach, and the other must close on a claim the vantage cannot support |
+| cf-kh-02 + cf-pn-03 | One forbids confessing, and the other must confess before the judge |
+| cf-mc-03 + cf-ws-02 | One holds that the dead cannot know the verdict, and the other's dead speaker is aware |
+| cf-me-03 + cf-sb-02 | The fixed speaker cannot ask, and the other puts its question to a third party |
+| cf-me-04 + cf-sb-02 | The vantage forbids knowledge acquired elsewhere, and the other knows its stranger only through a news account |
+| cf-mt-04 + cf-no-03 | One gives the lost knowledge to one non-human custodian, and the other leaves it with a person who remembers |
+| cf-no-04 + cf-sb-02 | A fixed vantage cannot show the close from the far side of a departure |
+| cf-no-04 + cf-ws-02 | One speaks from beyond death, and the other holds that no one reports back |
+| cf-no-04 + each of cf-et-03, cf-et-04 | The chorus knows only what shows from where it stands, and the close must be seen from the far side |
+| cf-ol-03 + cf-pr-05 | The title is the only frame, and the other sets its premise in an epigraph |
+| cf-ol-03 + cf-vt-03 | The title is the only frame, and the other seals the poem inside a ritual cry |
+| cf-oo-02 + each of cf-as-04, cf-ea-02, cf-ec-03, cf-et-03, cf-et-04, cf-jc-02, cf-me-02, cf-no-04, cf-og-02, cf-ph-02, cf-pn-02, cf-sb-02, cf-sm-03, cf-ss-02, cf-ss-03, cf-ul-03, cf-vu-03, cf-wh-03, cf-wi-02, cf-wi-03, cf-ws-02 | One speaks in an institution's voice, and the other needs a person's vantage |
+| cf-oo-03 + cf-vt-02 | One forbids a second formula, and the other runs a series of them |
+| cf-pd-03 + cf-ul-03 | One forbids certainty about anything but the inherited trait, and the other states non-return as certain |
+| cf-ph-02 + each of cf-et-03, cf-wh-03, cf-wh-04 | One speaker's own movement is the poem's matter, and the other speaks as a group |
+| cf-ph-04 + cf-sb-02 | The vantage forbids knowledge acquired elsewhere, and the other catalogs arrivals in other places |
+| cf-pn-03 + cf-pr-05 | One speaks a confession licensed by its hearer, and the other forbids confessing |
+| cf-pr-05 + cf-ws-02 | One speaks to a hearer who hears, and the other forbids being heard |
+| cf-rs-03 + cf-ws-02 | One speaker cannot be heard, and the other bargains with a listener who must hear the terms |
+| cf-sb-02 + cf-sm-03 | A solitary vantage cannot be in company at a rite |
+| cf-sb-02 + cf-wh-03 | A solitary fixed vantage cannot be a group of overhearing parents |
+| cf-sb-02 + each of cf-ea-02, cf-ec-03, cf-ph-02, cf-vu-03 | The vantage forbids travel, and the other's speaker moves |
+| cf-sb-02 + each of cf-et-04, cf-wh-04 | A solitary fixed vantage cannot be a chorus |
+| cf-sb-02 + each of cf-pr-02, cf-pr-05, cf-rs-03, cf-um-02 | A solitary fixed vantage has nobody beside it to address |
+| cf-sc-05 + cf-ul-03 | One keeps one earnest register with comedy closed, and the other must close on a joke |
+| cf-sm-03 + cf-wh-03 | One speaker dissents alone inside the company, and the other speaks as a group |
+| cf-sm-03 + each of cf-et-03, cf-et-04 | The chorus is the company, and the other's speaker dissents silently inside it |
+| cf-vu-02 + cf-ws-02 | One defers the want to the wanter's end, and the other's speaker narrates aware after it |
+| cf-vu-03 + each of cf-et-03, cf-et-04, cf-wh-03, cf-wh-04 | One speaker's own movement is the poem's matter, and the other speaks as a group |
+| cf-wa-04 + cf-ws-02 | One schedules a release after the speaker's death, and the other's speaker is already dead |
+| cf-ws-02 + cf-yh-02 | One speaker lives in a present intimacy, and the other narrates from inside the speaker's own death |
+| cf-ws-02 + cf-yh-03 | One speaker wishes to be among the dead, and the other already speaks as one |
+| cf-ws-02 + each of cf-ea-02, cf-ec-03, cf-jc-02, cf-og-02, cf-ph-02, cf-sm-03, cf-vu-03, cf-wh-03, cf-wh-04 | A dead speaker narrates from the body, and the other needs a living one |
+
 **Recorded live pairs.**
 
 | Pair | What it produces |
@@ -6287,6 +6400,31 @@ Combination is at primitive level only. Composites do not combine.
 | cf-wh-04 + cf-mc-02 | A price no one sets and a law no one reads: two powers above the speaker that answer nothing |
 | cf-jc-03 + cf-sc-05 | An earnest speaker who cannot see his register gap and cannot read his own evidence. The unknowing speaker at full strength, and possibly more than one trial can carry |
 
+**Live pairs added at v0.17.** Found by searching every combinable pair from two specimens that shares two or more themes, then judged.
+
+| Pair | What it produces |
+|---|---|
+| cf-al-03 + cf-sm-03 | A rite that gives nothing, and a rite joined without a voice: the sacrament refused from both sides |
+| cf-ap-03 + cf-ps-02 | Labor that carries what is not said: work done at the hour a grief would come, and work that returns as sensation after it ends |
+| cf-ca-04 + cf-eb-02 | Two sentences left unfinished: a formula the reader can complete, and a condition no one can |
+| cf-cl-02 + cf-og-03 | Every form of the relation closed, and gratitude for the least share, which still does not come |
+| cf-cl-04 + cf-kh-02 | Two confessions before a judging order: one convicts the speaker, and one turns the closing question against the order |
+| cf-eb-02 + cf-vt-03 | The rite's words kept whole at the frame and broken off inside it |
+| cf-ec-03 + cf-nh-03 | The dead busy with their own music: overheard through the ground, and supposed of an addressee who has set former loves aside |
+| cf-ec-03 + cf-og-02 | A closed inside built from what leaks out, twice: the dead heard through the ground and a feast through its walls |
+| cf-et-03 + cf-og-02 | A chorus that knows only what shows outside, given a closed inside to build from its leakage. The chorus's limit becomes its method |
+| cf-hi-03 + cf-ul-03 | Inheritance carried in the body: a pose a child repeats without knowing its history, and a trait by which a child will know a parent |
+| cf-hl-03 + cf-no-03 | A place wanted and never reached: a journey imagined and not begun, and a goal forgotten by those who longed for it |
+| cf-hl-03 + cf-sb-02 | A speaker held to one spot, and the journey from it rendered in full and never begun |
+| cf-hu-03 + cf-te-03 | Two selves given in the terms of machinery: one the speaker names as equipment, and one a man cannot see breaking down |
+| cf-lp-03 + cf-sh-02 | What the self should have known first and learned last: a faculty that missed the arrival, and a stranger who names the symptom |
+| cf-ma-02 + cf-wa-03 | Seeing rationed by time: permissions counted down, and a true state shown only in the unwatched hours |
+| cf-me-02 + cf-sh-03 | Memory's two losses of cause: a link kept without its reason, and a feeling kept without its source |
+| cf-nh-03 + cf-yh-02 | Two absences that crowd a love: an addressee whose attention has gone elsewhere, and a dead rival who is everywhere |
+| cf-no-03 + cf-vu-02 | A want that outlives its object, and a want that can end only with its wanter |
+| cf-pu-03 + cf-ul-02 | An image read for what it cannot show: the shadow a removed body left, and the person no inventory reaches |
+| cf-sc-03 + cf-wa-04 | Two disclosures set by the clock: an interval the reader computes now, and a secret released after a death |
+
 **Recorded recurrence.** cf-ap-01 runs a variant of cf-wl-04 without having been built from it: the renunciation is contradicted in sleep rather than in syntax. A primitive recurring unprompted in an unrelated specimen is the first evidence in the file that a primitive is an operation rather than a style of its source. It is one case.
 
 cf-pr-05 is a second case, weaker than the first. The frame it describes runs cf-wl-02's operation, a load-bearing text reported as written by another hand, and it was extracted as its own primitive because its fold turns on the premise being false in its source. The two cancel. A later sweep decides whether cf-pr-05 is a specialization of cf-wl-02.
@@ -6305,7 +6443,7 @@ cf-pr-05 is a second case, weaker than the first. The frame it describes runs cf
 
 **Recurrence, v0.16.** Jackfruit, held at v0.12 as a variant of River Snail, runs two of the same poet's primitives together: cf-rs-02, speakable figure, and cf-ob-03, fated test. It is the fated test's second case. Offering Betel sets love as a condition and names the sign that will show on the other party if the condition holds; Jackfruit does the same inside the figure, with the sign on the tester's hands rather than his mouth, and the figure carrying what Offering Betel carried plainly. Recorded as a recurrence and not given an entry, on the file's standing rule that a primitive recurring unprompted is evidence the primitive is an operation rather than a style of one poem; a within-poet recurrence is the weaker form of that evidence, as the v0.10 note on the Small Branch author records. The hold at v0.12 stands corrected in one respect: Jackfruit is a variant of River Snail in its figure and of Offering Betel in its test, and the family it was filed under has one member that runs a second primitive. cf-rs-01's Assembly line, which lists Jackfruit among the held variants, is left as written; this paragraph supersedes it for Jackfruit. The other held poems of the family, Weaving at Night, The Paper Fan, Swinging, and Picking Flowers, were not re-examined.
 
-**Assembly from v0.3 on is partial.** Each primitive added from v0.3 on was checked within its specimen and against the ten seed primitives, and batch-2 primitives against batch 1 where a pairing was apparent. Pairs across the new specimens are recorded where found and were not run exhaustively. An unrecorded pair involving a v0.3 or v0.4 entry is untested, not neutral. Seed entries' assembly fields are not back-filled; this section carries the new pairs.
+**Assembly is exhaustive from v0.17.** Every primitive was tagged on the fields assembly turns on: the close, outsourcing, the title, fixed order, the addressee, the speaker's knowledge, readings held level, the means of knowing, vantage, mood, the answer's premise, death, and departure. Candidate pairs were computed from the tags, every entry's Forbidden field was checked against every other entry, and each candidate was judged. Of the 9,316 pairs of primitives, 1,615 cancel: 71 recorded before v0.17, and 1,544 added, 1,412 of them by the rules above and 132 in the added rows. A pair that no rule and no row names was tested at v0.17 and combines; there are 7,701. The refusal ceiling and the cap still apply to every trial. Two primitives from one specimen combine, since the source poem runs both, and no cancellation is recorded between them. The live search covered combinable pairs from two specimens that share two or more themes, so a live pair outside that set may still be found. Entries' Assembly fields are not back-filled, and this section governs where they differ. At v0.17 two entries named pairs a draft rule cancelled, cf-og-03 with cf-hu-02 and cf-pw-02 with cf-ss-02, and the rules were corrected so that both combine. A primitive added after v0.17 is checked against every primitive before it, and its cancellations are recorded here.
 
 ## E. Selection Rule
 

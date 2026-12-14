@@ -1,9 +1,11 @@
 # CASANOVA EXTRACTION
 
-Version: 0.6
+Version: 0.7
 Source: Pascale Casanova, *The World Republic of Letters*, 1999, English translation by M. B. DeBevoise, 2004.
 
-A directive extension for the Portable Poetics Kernel v0.3. It carries five tools, one directive, one recorded challenge to the apparatus, and a ledger of what was examined and refused. It runs standalone and requires no private core.
+Revision 0.7: corrects the tool count in this header from five to seven, and adds Tool 6, Reception at the Center, and Tool 7, Difficulty and Distance, to the manifest's procedures. Both tools were already in the body. No tool, test, or ruling changes.
+
+A directive extension for the Portable Poetics Kernel v0.3. It carries seven tools, one directive, one recorded challenge to the apparatus, and a ledger of what was examined and refused. It runs standalone and requires no private core.
 
 ## Module Manifest
 
@@ -16,7 +18,7 @@ Source status: in copyright. This module paraphrases and names concepts. It does
 Exports:
 
 - triggers: none by keyword. Tools fire on the crossing test below
-- procedures: position reading; meridian reading; consecration audit; littérarisation trace; cellar inversion
+- procedures: position reading; meridian reading; consecration audit; littérarisation trace; cellar inversion; reception at the center; difficulty and distance
 - output fields: position note, when a positional claim changes the reading
 - constraints: no voice zone; no world-systems apparatus; no universal jurisdiction
 - failure modes: sociologizing, center-confirmation, position-as-verdict
