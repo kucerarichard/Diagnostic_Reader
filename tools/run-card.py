@@ -22,8 +22,12 @@ compiles the same prompt from the specimens on disk. The typed command is the on
 operator ran, which may have read a source file, split it, and written the cards; `dr`
 records it at compile time in command.txt beside the manifest, and this reads it from
 there. A run compiled before that existed leaves the block to be filled by hand, and
-regenerating with --force carries a hand-filled block forward and keeps the whole
-previous card at RUN-CARD.prev.md.
+regenerating with --force carries a hand-filled block forward.
+
+Regenerating also keeps the operator's notes, in whatever form they were written: text in
+place of a TODO line, beside one, between the tables, or under a heading the script does
+not write. Only a block of TODO lines nobody touched is replaced. The whole previous card
+is kept at RUN-CARD.prev.md as well.
 
 Standard library only, Python 3.9 or later, same as the dr package.
 """
@@ -60,6 +64,141 @@ def prompt_sha(m: dict) -> str:
         return m["parts"][0].get("sha256", "")[:16]
     ps = m.get("prompt_sha256") or {}
     return next(iter(ps.values()), "")[:16]
+
+
+INTRO = ["Filled from the build manifests. Each TODO line asks you something. Write over it in your",
+         "own words, in any format; `none` is an answer. Rebuilding the card keeps what you wrote.",
+         "`dr runs` counts the lines that still start with TODO."]
+CHECKS, LIMITS = "Checks run by the operator after the fact", "Limitations"
+
+# What each part of the card asks. The first entry is what a new card gets; the rest are
+# wordings earlier versions wrote, listed so an untouched block on an old card is known
+# for the script's own.
+QUESTIONS = {
+    "compile": [
+        ["TODO Model: which model ran it, and how it got the prompt.",
+         'TODO Told: anything you said to the model besides the prompt, or "nothing".',
+         "TODO Fired: what fired, what stood down, what was switched off. After `--all`, the reply ends with it."],
+        ["TODO which model executed this prompt, and how it was delivered.",
+         "TODO what the model was told beyond the prompt. This is part of the condition",
+         "and is recorded nowhere else.",
+         "TODO what fired, what stood down, and what the output reports as switched off."]],
+    "Specimen": [
+        ["TODO Source: where the text came from, and anything you changed or confirmed in it."],
+        ["TODO anything about the specimen the card cannot carry: how it was",
+         "supplied, what was normalized, and whether the copyright status",
+         "constrains the output."]],
+    CHECKS: [
+        ["TODO Checks: what you checked yourself, such as the `dr verify` figures or a line number."],
+        ["TODO what was verified by hand rather than taken from the executor's report."]],
+    LIMITS: [
+        ["TODO Limits: anything the run couldn't settle."],
+        ["TODO fidelity limits, absent files, anything the run could not establish."]],
+    "Environment": [[]],
+}
+
+# Every other line of prose the script or the `dr --run` stub writes. Anything outside a
+# table, a load set or a code block that is not here was written by the operator.
+OWN_PROSE = set(INTRO) | {
+    "Filled from the build manifests. Lines marked TODO are the operator's; a card",
+    "with TODO left in it is an incomplete record.",
+    "Filled from the build manifests. Lines marked TODO are the operator's; a card with",
+    "TODO left in it is an incomplete record.",
+    "As typed:", "Load set:",
+    "Replay, reconstructed from the manifest. It reads the specimens already in",
+    "the run, so the card flags and --split-on are absent by design:",
+    "Started by `dr --run`. Fill it from the manifests once the compiles are done:",
+    "That reconstructs the conditions, and picks up the command you typed from the",
+    "command.txt each compile leaves beside its manifest. What it cannot reconstruct,",
+    "and what matters most when a prompt is handed to an agent rather than pasted into",
+    "a chat, is which model ran it and what it was told beyond the prompt. Suite",
+    "section 5 asks for both and nothing else records them.",
+}
+
+
+def split_sections(text: str) -> list:
+    """(heading, lines) for each `## ` section; the lines above the first have heading ""."""
+    out, fenced = [("", [])], False
+    for line in text.splitlines():
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+        if line.startswith("## ") and not fenced:
+            out.append((line[3:].strip(), []))
+        else:
+            out[-1][1].append(line)
+    return out
+
+
+def trimmed(lines: list) -> list:
+    lines = list(lines)
+    while lines and not lines[0].strip():
+        lines.pop(0)
+    while lines and not lines[-1].strip():
+        lines.pop()
+    return lines
+
+
+def row_label(line: str) -> str:
+    return line.strip().strip("|").split("|")[0].strip()
+
+
+def answer_start(lines: list) -> int:
+    """Where the operator's part of a section begins: after the load set, or the table."""
+    i = 0
+    if "Load set:" in lines:
+        i = lines.index("Load set:") + 1
+        mark = "- `"
+    elif "|---|---|" in lines:
+        i = lines.index("|---|---|") + 1
+        mark = "|"
+    else:
+        return 0
+    while i < len(lines) and not lines[i].strip():
+        i += 1
+    while i < len(lines) and lines[i].startswith(mark):
+        i += 1
+    return i
+
+
+def strays(lines: list, labels: set) -> list:
+    """Operator text in the part of a section the script writes, in order."""
+    out, fenced = [], False
+    for line in lines:
+        s = line.strip()
+        if s.startswith("```"):
+            fenced = not fenced
+        elif fenced or not s or s in OWN_PROSE or s.startswith(("- `", "Withheld: ", "# Run card:")):
+            continue
+        elif s.startswith("|") and row_label(s) in labels | {"", "---"}:
+            continue
+        else:
+            out.append(line)
+    return out
+
+
+def with_notes(kind: str, written: list, old) -> tuple:
+    """A section's lines with the operator's text kept, and whether there was any.
+
+    `written` is what the script puts in the section and `old` the same section of the
+    previous card, or None. A block of questions is replaced only when it is one the
+    script wrote, whole. One line answered, moved, added to or deleted makes it the
+    operator's, and it goes across as it stands.
+    """
+    questions = QUESTIONS[kind][0]
+    if old is None:
+        return written + questions + [""] * bool(questions), False
+    at = answer_start(old)
+    loose = strays(old[:at], {row_label(x) for x in written if x.startswith("|")})
+    block = trimmed(old[at:])
+    plain = [x.strip() for x in block if x.strip()]
+    untouched = plain in QUESTIONS[kind]
+    out = list(written)
+    if loose:
+        out += loose + [""]
+    keep = questions if untouched else block
+    if keep:
+        out += keep + [""]
+    return out, bool(loose) or not untouched
 
 
 TYPED_PLACEHOLDER = "TODO paste the command you ran, before the shell forgets it"
@@ -115,6 +254,11 @@ def typed_commands(card: Path) -> dict:
     return found
 
 
+def quoted(value: str) -> str:
+    """Double quotes, which PowerShell and a POSIX shell both take around spaces."""
+    return f'"{value}"'
+
+
 def command_for(task: str, m: dict, out: str = "") -> str:
     """Reconstruct the command from the parsed request.
 
@@ -151,7 +295,9 @@ def command_for(task: str, m: dict, out: str = "") -> str:
         if r.get("scan_or"):
             parts.append("--or")
 
-    if r.get("voices"):
+    if r.get("all_voices"):
+        parts += ["--voices", "all"]
+    elif r.get("voices"):
         parts += ["--voices"] + list(r["voices"])
     if r.get("verdict"):
         parts += ["--verdict", r["verdict"]]
@@ -174,11 +320,15 @@ def command_for(task: str, m: dict, out: str = "") -> str:
     elif r.get("rewrites") is False:
         parts.append("--no-rewrites")
     for c in r.get("rewrite_under") or []:
-        parts += ["--rewrite-under", c]
-    if r.get("dial_trial"):
-        parts += ["--dial-trial", r["dial_trial"]]
+        parts += ["--rewrite-under", quoted(c)]
+    if r.get("dial_trial") is not None:         # "" is a dial trial that names no dial
+        parts += ["--dial-trial"] + ([quoted(r["dial_trial"])] if r["dial_trial"] else [])
+    for c in r.get("rewrite_at") or []:
+        parts += ["--rewrite-at", quoted(c)]
+    if r.get("no_dial_trials"):
+        parts.append("--no-dial-trials")
     if r.get("contrast_at"):
-        parts += ["--contrast-at", r["contrast_at"]]
+        parts += ["--contrast-at", quoted(r["contrast_at"])]
 
     for sp in m.get("specimens", []):
         if sp.get("role") == "specimen" or "role" not in sp:
@@ -204,6 +354,8 @@ def command_for(task: str, m: dict, out: str = "") -> str:
             parts += [flag] + list(r[key])
     if r.get("no_boot"):
         parts.append("--no-boot")
+    if r.get("ask"):
+        parts += ["--ask", quoted(r["ask"])]
     if m.get("max_tokens"):
         parts += ["--max-tokens", str(m["max_tokens"])]
 
@@ -225,26 +377,46 @@ def main(argv=None) -> int:
         print(f"ERROR: no such directory: {a.run_dir}", file=sys.stderr); return 2
     card = a.run_dir / "RUN-CARD.md"
     if card.exists() and not a.force:
-        print(f"ERROR: {card} exists; pass --force to overwrite", file=sys.stderr); return 2
+        print(f"ERROR: {card} exists; pass --force to rebuild it and keep what you wrote", file=sys.stderr); return 2
     carried = typed_commands(card) if card.exists() else {}
+    old = {}
+    for heading, lines in split_sections(card.read_text(encoding="utf-8-sig") if card.exists() else ""):
+        old.setdefault(heading, []).extend(lines)
     recorded = recorded_commands(a.run_dir)
     found = manifests(a.run_dir)
     if not found:
         print(f"ERROR: no */build-manifest.json under {a.run_dir}", file=sys.stderr); return 2
 
-    L = [f"# Run card: {a.run_dir.name}", "",
-         "Filled from the build manifests. Lines marked TODO are the operator's; a card",
-         "with TODO left in it is an incomplete record.", "", "## Environment", "",
-         "| | |", "|---|---|",
-         f"| Run ID | `{a.run_dir.name}` |",
-         f"| Date | {date.today().isoformat()} |",
-         f"| Repository | commit `{git('rev-parse', '--short', 'HEAD')}` |",
-         f"| Working tree | {'clean' if not git('status','--porcelain',default='') else 'DIRTY at compile time'} |",
-         f"| Compiler | dr {found[0][1].get('generator_version','?')} |", ""]
+    kept = []
+
+    def add(heading: str, kind: str, written: list) -> None:
+        lines, hand = with_notes(kind, written, old.pop(heading, None))
+        L.extend([f"## {heading}", ""] + lines)
+        if hand:
+            kept.append(heading)
+
+    L = [f"# Run card: {a.run_dir.name}", ""] + INTRO + [""]
+    above = strays(old.pop("", []), set())
+    if above:
+        L += above + [""]
+        kept.append("the top of the card")
+    commit = f"commit `{git('rev-parse', '--short', 'HEAD')}`"
+    rows = [f"| Run ID | `{a.run_dir.name}` |",
+            f"| Date | {date.today().isoformat()} |",
+            f"| Repository | {commit} |",
+            f"| Working tree | {'clean' if not git('status','--porcelain',default='') else 'DIRTY at compile time'} |",
+            f"| Compiler | dr {found[0][1].get('generator_version','?')} |"]
+    if "Environment" in old:
+        # The first card was written nearest the compile, so its date and commit are the
+        # record of the run. Today's are only when the card was rebuilt.
+        first = {row_label(x): x for x in old["Environment"] if x.startswith("|")}
+        rows = [rows[0]] + [first.get(row_label(x), x) for x in rows[1:]]
+        rows.append(f"| Card rebuilt | {date.today().isoformat()}, {commit} |")
+    add("Environment", "Environment", ["| | |", "|---|---|"] + rows + [""])
 
     for task, m in found:
         snap = m.get("snapshot", "?")
-        L += [f"## {task}", "", "As typed:", "",
+        S = ["As typed:", "",
               "```", recorded.get(task) or carried.get(task) or TYPED_PLACEHOLDER, "```", "",
               "Replay, reconstructed from the manifest. It reads the specimens already in",
               "the run, so the card flags and --split-on are absent by design:", "",
@@ -257,42 +429,49 @@ def main(argv=None) -> int:
               f"| Token estimate | {m.get('token_estimate', 0):,} |",
               f"| Prompt sha256 | `{prompt_sha(m)}` |", ""]
         if m.get("withheld"):
-            L += [f"Withheld: {', '.join('`'+w+'`' for w in m['withheld'])}", ""]
-        L += ["Load set:", ""]
+            S += [f"Withheld: {', '.join('`'+w+'`' for w in m['withheld'])}", ""]
+        S += ["Load set:", ""]
         for f in m.get("files", []):
-            L.append(f"- `{f['name']}` {f.get('version','')} `{f.get('sha256','')[:16]}`")
-        L += ["", "TODO which model executed this prompt, and how it was delivered.",
-              "TODO what the model was told beyond the prompt. This is part of the condition",
-              "     and is recorded nowhere else.", "",
-              "TODO what fired, what stood down, and what the output reports as switched off.", ""]
+            S.append(f"- `{f['name']}` {f.get('version','')} `{f.get('sha256','')[:16]}`")
+        add(task, "compile", S + [""])
 
     for task, m in found:
         for sp in m.get("specimens", []):
-            L += ["## Specimen", "", "| | |", "|---|---|",
+            S = ["| | |", "|---|---|",
                   f"| Path | `{sp.get('path','?')}` |",
                   f"| sha256 | `{sp.get('sha256','')[:16]}` |"]
             for k, v in (sp.get("card") or {}).items():
-                L.append(f"| {k} | {v} |")
-            L += ["", "TODO anything about the specimen the card cannot carry: how it was",
-                  "     supplied, what was normalized, and whether the copyright status",
-                  "     constrains the output.", ""]
+                S.append(f"| {k} | {v} |")
+            add("Specimen", "Specimen", S + [""])
             break
         break
 
-    L += ["## Checks run by the operator after the fact", "",
-          "TODO what was verified by hand rather than taken from the executor's report.", "",
-          "## Limitations", "",
-          "TODO fidelity limits, absent files, anything the run could not establish.", ""]
+    add(CHECKS, CHECKS, [])
+    add(LIMITS, LIMITS, [])
+
+    # A heading the script does not write is the operator's, except where it is a compile
+    # whose directory is gone; that one goes too, unless there are notes under it.
+    for heading, lines in old.items():
+        if "Load set:" in lines:
+            rows = {"Request line", "Framework", "Files", "Characters", "Token estimate", "Prompt sha256"}
+            at = answer_start(lines)
+            if not strays(lines[:at], rows) and \
+                    [x.strip() for x in trimmed(lines[at:]) if x.strip()] in QUESTIONS["compile"]:
+                continue
+        L += [f"## {heading}", ""] + trimmed(lines) + [""]
+        kept.append(heading)
 
     # The stub dr writes is machine-made and holds nothing an operator put there, so
     # backing it up would only leave litter in every new run.
     stub = card.exists() and "Started by `dr --run`" in card.read_text(encoding="utf-8")
     if card.exists() and not stub:
         prev = card.with_suffix(".prev.md")
-        prev.write_text(card.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+        prev.write_text(card.read_text(encoding="utf-8-sig"), encoding="utf-8", newline="\n")
         print(f"previous card kept at {prev}")
     card.write_text("\n".join(L), encoding="utf-8", newline="\n")
     todos = sum(1 for line in L if line.lstrip().startswith("TODO"))
+    if kept:
+        print(f"kept what you wrote under: {', '.join(kept)}")
     if recorded:
         print(f"read the typed command from command.txt for: {', '.join(sorted(recorded))}")
     hand = sorted(k for k in carried if k not in recorded)

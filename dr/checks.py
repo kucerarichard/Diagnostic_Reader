@@ -27,6 +27,38 @@ from .rundir import CARD_KEYS, RunDirError, card_header, specimen_body, split_sp
 WORD = re.compile(r"[\w']+")
 IN_COPYRIGHT_CEILING = 0.25
 
+COPYRIGHT_VALUES = ("the user's", "in copyright", "public domain", "unknown")
+_FREE = re.compile(r"(?<!not )(?<!not in )(?<!not in the )\bpublic domain\b"
+                   r"|\b(?:not|no longer|never|out of)\s+(?:in\s+|under\s+)?copyright"
+                   r"|\bcopyright\s+(?:has\s+)?(?:expired|lapsed)\b")
+_NOTICE = re.compile(r"©|\(c\)|\ball rights reserved\b|\bcopyrighted\b"
+                     r"|\b(?:in|under)\s+copyright\b"
+                     r"|\bcopyright\s+(?:by|held)\b"
+                     r"|\bcopyright\b.*\b(?:1[5-9]|20)\d\d\b"
+                     r"|\bnot (?:in )?(?:the )?public domain\b")
+
+
+def copyright_status(value: str) -> str:
+    """What a card's Copyright field says, as one of COPYRIGHT_VALUES, or "" if unreadable.
+
+    The field takes four values, and a book prints none of them. It prints a notice, so a
+    pasted notice counts as in copyright. An empty field is unknown. Anything else returns
+    "", which the callers report, because a value dropped in silence looks like one that
+    was read.
+    """
+    v = " ".join(value.lower().replace("\u2019", "'").split())
+    if not v:
+        return "unknown"
+    if _FREE.search(v):
+        return "public domain"
+    if _NOTICE.search(v):
+        return "in copyright"
+    if v.startswith("the user"):
+        return "the user's"
+    if "unknown" in v:
+        return "unknown"
+    return ""
+
 
 # ---- inspect ---------------------------------------------------------------------
 
@@ -90,7 +122,7 @@ class Reassembly:
         Reporting a figure against a ceiling that does not apply teaches a reader to ignore
         the check, which is worse than not making it.
         """
-        return "in copyright" in self.copyright
+        return copyright_status(self.copyright) == "in copyright"
 
 
 def _runs_found(poem_words: Sequence[str], haystack: str, floor: int = 3) -> Tuple[int, int, str]:

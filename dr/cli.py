@@ -28,7 +28,7 @@ from .registry import Registry, RegistryError, load_registry
 from .rundir import (CARD_KEYS, COMMAND_FILE, RunDirError, card_header, card_stub,
                      compiles_in, record_command,
                      prepare, split_specimens, surveys)
-from .request import Request, normalize, render_request_line
+from .request import ALL, Request, normalize, render_request_line
 from .resolve import DEFAULT_CHARS_PER_TOKEN, LoadPlan, ResolveError, resolve
 from .snapshot import Snapshot, SnapshotError, load_snapshot
 
@@ -68,12 +68,14 @@ def add_shared_compile(p: argparse.ArgumentParser) -> None:
     g.add_argument("--kind", default="poem", help="what the specimen presents itself as (default poem)")
     g.add_argument("--unit", default=None, help="what an address counts (default from kind)")
     g.add_argument("--provenance", help="the user's own draft / posted for critique at X / published in Y / public domain")
-    g.add_argument("--copyright", help="source status: the user's / in copyright / public domain / unknown")
+    g.add_argument("--copyright", help="source status: the user's / in copyright / public domain / "
+                                          "unknown. A pasted notice reads as in copyright")
     g.add_argument("--found-by", help="for found text: the user / named third party / a named procedure")
 
     g = p.add_argument_group("modules")
     g.add_argument("--extensions", nargs="+", default=[], metavar="EXT",
-                   help="features or stems: frye casanova monadology attridge-staten compartmentalization battery 7a 9 14 ...")
+                   help="features or stems: frye casanova monadology attridge-staten compartmentalization battery 7a 9 14 "
+                        "...; or 'all' for every reading extension that fires on warrant")
     g.add_argument("--plugins", nargs="+", default=[], metavar="PLUGIN",
                    help="full monty plugins by handle or stem; private and opt-in (Full Monty State defaults to absent)")
     g.add_argument("--slot-registry", action="store_true", help="load 0b-voice-slot-registry")
@@ -116,13 +118,18 @@ def add_shared_compile(p: argparse.ArgumentParser) -> None:
 
 
 def add_read(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--all", action="store_true",
+                   help="every voice and every reading extension, and the poem decides which fire: "
+                        "--triangulate --voices all --extensions all. --voices or --extensions "
+                        "beside it narrows that part. VISE and the plugins stay off")
     m = p.add_mutually_exclusive_group()
     m.add_argument("--quick", action="store_true", help="minimal runtime: 0a and 0c")
     m.add_argument("--sidecar", action="store_true", help="full diagnostic (default)")
     m.add_argument("--triangulate", action="store_true", help="sidecar with commentary from two or more voices")
     m.add_argument("--datum", action="store_true", help="record-against-account reading: 0a 0c 11 5")
     m.add_argument("--poetics-scan-only", action="store_true", help="the Poetics Scan alone, then stop")
-    p.add_argument("--voices", nargs="+", default=[], metavar="VOICE", help="ASSAY PLUMB TARE RETICLE DATUM")
+    p.add_argument("--voices", nargs="+", default=[], metavar="VOICE",
+                   help="ASSAY PLUMB TARE RETICLE DATUM, or 'all'")
     p.add_argument("--verdict", metavar="VOICE", help="voice that closes")
     p.add_argument("--counter-voice", action="append", default=[], metavar="VOICE",
                    help="add a voice in a zone another voice holds; repeatable")
@@ -136,7 +143,10 @@ def add_read(p: argparse.ArgumentParser) -> None:
 
 
 def add_workshop(p: argparse.ArgumentParser) -> None:
-    p.add_argument("--voices", nargs="+", default=[], metavar="VOICE", help="extra voices beside TARE")
+    p.add_argument("--all", action="store_true",
+                   help="both kinds of trial, with the model choosing: --rewrites --dial-trial")
+    p.add_argument("--voices", nargs="+", default=[], metavar="VOICE",
+                   help="extra voices beside TARE, or 'all'")
     r = p.add_mutually_exclusive_group()
     r.add_argument("--rewrites", action="store_true", help="confinement rewrites (two trials)")
     r.add_argument("--no-rewrites", action="store_true")
@@ -243,6 +253,13 @@ def build_parser() -> argparse.ArgumentParser:
 
 def request_from_args(cmd: str, a: argparse.Namespace) -> Request:
     if cmd == "read":
+        if a.all:
+            if a.quick or a.datum or a.poetics_scan_only:
+                raise RegistryError("--all is a full triangulated reading, so it can't be combined "
+                                    "with --quick, --datum, or --poetics-scan-only")
+            a.triangulate = True
+            a.voices = a.voices or [ALL]
+            a.extensions = a.extensions or [ALL]
         if a.quick:
             task = "quick-read"
         elif a.triangulate:
@@ -258,6 +275,10 @@ def request_from_args(cmd: str, a: argparse.Namespace) -> Request:
                       account=a.account is not None,
                       account_path=str(a.account) if a.account else None)
     elif cmd == "workshop":
+        if a.all:
+            a.rewrites = not a.no_rewrites
+            if a.dial_trial is None and not a.no_dial_trials:
+                a.dial_trial = ""
         req = Request(task="workshop", voices=a.voices,
                       rewrites=True if a.rewrites else (False if a.no_rewrites else None),
                       rewrite_under=a.rewrite_under, ars_poetica=a.ars_poetica,
@@ -661,7 +682,7 @@ def load_specimens(req: Request) -> List[Specimen]:
 
 def do_inspect(a: argparse.Namespace) -> int:
     """What the compiler will see in a specimen file. Writes nothing."""
-    from .checks import inspect
+    from .checks import COPYRIGHT_VALUES, copyright_status, inspect
     if not a.specimen.is_file():
         print(f"ERROR: no such file: {a.specimen}", file=sys.stderr)
         return 2
@@ -695,6 +716,10 @@ def do_inspect(a: argparse.Namespace) -> int:
                 label = "Found by" if k == "found by" else k.title()
                 v = p.card[k]
                 print(f"    {label:<11} {v if len(v) <= 86 else v[:83] + '...'}")
+                if k == "copyright" and v.lower() not in COPYRIGHT_VALUES:
+                    status = copyright_status(v)
+                    print(f"    {'':<11} " + (f"read as: {status}" if status else
+                          f"NOT RECOGNIZED; use one of: {' / '.join(COPYRIGHT_VALUES)}"))
         if not p.titled:
             print(f"    NO TITLE    the card will read \"{Path(p.name).stem}\"")
         print()
@@ -766,7 +791,8 @@ def do_runs(a: argparse.Namespace) -> int:
 
 def do_verify(a: argparse.Namespace, reg: Registry) -> int:
     """What a finished reading did with the specimen it was given."""
-    from .checks import IN_COPYRIGHT_CEILING, reassembly, source_names
+    from .checks import (COPYRIGHT_VALUES, IN_COPYRIGHT_CEILING, copyright_status, reassembly,
+                         source_names)
     if not a.output.is_file():
         print(f"ERROR: no such file: {a.output}", file=sys.stderr)
         return 2
@@ -786,12 +812,15 @@ def do_verify(a: argparse.Namespace, reg: Registry) -> int:
 
     print("  reassembly")
     worst, total_w, total_r = 0.0, 0, 0
+    unread = []
     for sp in specimens:
         r = reassembly(sp, out)
         total_w += r.words
         total_r += r.reproduced
         worst = max(worst, r.fraction)
         binds = r.ceiling_binds
+        if not copyright_status(r.copyright):
+            unread.append(r)
         # Level 2 of the exposure ladder is one line, so a whole line is a permitted quote.
         # What the ceiling restricts is the total and two consecutive lines.
         flag = "  <<<" if binds and (r.consecutive or r.fraction > IN_COPYRIGHT_CEILING) else ""
@@ -814,6 +843,9 @@ def do_verify(a: argparse.Namespace, reg: Registry) -> int:
     else:
         print(f"    no specimen here is carded as in copyright, so the "
               f"{IN_COPYRIGHT_CEILING:.0%} ceiling does not bind; the figures stand on their own")
+    for r in unread:
+        print(f"    {r.name}: Copyright {r.copyright!r} is NOT RECOGNIZED, so no ceiling was "
+              f"applied to it; use one of: {' / '.join(COPYRIGHT_VALUES)}")
 
     print("\n  calibration sources named")
     hits = source_names(out, sorted(reg.raw.get("calibration_authors", {})))

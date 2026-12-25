@@ -77,6 +77,7 @@ class Registry:
     non_runtime_dirs: List[str]
     calibration_authors: Dict[str, dict]
     path: Path
+    all_extensions: List[str] = field(default_factory=list)   # what --extensions all loads
 
     # ---- lookups -------------------------------------------------------
 
@@ -174,6 +175,7 @@ def load_registry(path: Optional[Path] = None) -> Registry:
         non_runtime_dirs=list(raw.get("non_runtime_dirs", [])),
         calibration_authors=dict(raw.get("calibration_authors", {})),
         path=path,
+        all_extensions=list(raw.get("all_extensions", [])),
     )
     _check_internal_consistency(reg)
     return reg
@@ -201,6 +203,9 @@ def _check_internal_consistency(reg: Registry) -> None:
         for stem in f["modules"]:
             if stem not in reg.modules:
                 problems.append(f"feature {name} names unknown module {stem}")
+    for name in reg.all_extensions:
+        if name not in reg.features:
+            problems.append(f"all_extensions names unknown feature {name}")
     for t in reg.tasks.values():
         for stem in t.modules:
             if stem not in reg.modules:

@@ -211,6 +211,7 @@
     "extract":       {"label": "Catalog extraction",          "modules": ["0a-portable-poetics-kernel", "0c-voice-designations", "11-provenance-grading-extension", "12-confinement-inventory", "3a-workshop"], "default_voices": []}
   },
 
+  "all_extensions": ["battery", "frye", "casanova", "attridge-staten", "martino", "compartmentalization"],
   "kinds": ["poem", "lyric", "play excerpt", "screenplay", "fiction prose", "news report", "cut-up", "label", "correspondence", "other"],
   "units": ["line", "bar", "sentence", "speech", "paragraph", "fragment"],
   "kind_default_unit": {"poem": "line", "lyric": "bar", "play excerpt": "speech", "screenplay": "speech", "fiction prose": "paragraph", "news report": "paragraph", "cut-up": "fragment", "label": "line", "correspondence": "paragraph", "other": "line"},

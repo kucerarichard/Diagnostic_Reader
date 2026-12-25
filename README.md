@@ -40,10 +40,52 @@ Limits. The apparatus has no retrieval: it reads the specimen you supply, as `--
 Run everything from the repository root with `python -m dr`. Python 3.9 or later; on Windows, `py -3` stands in for `python` when it isn't on the path. The three commands that prove an install:
 
 ```
-python -m unittest discover -s tests          158 tests, OK (the compiler's own tests; the regression cases are regression/tests/)
+python -m unittest discover -s tests          177 tests, OK (the compiler's own tests; the regression cases are regression/tests/)
 python -m dr lint                             0 errors; the six warnings are the Registry Gaps below
 python -m dr list tests                       fourteen regression cases
 ```
+
+### Starter commands
+
+Copy one, change the file and run names, and leave the other options for later. Each command writes a `prompt.md` to upload to a model. `poem.txt` is the poem with a card at the top, as shown under Specimens.
+
+```
+python -m dr read --run swan --specimen poem.txt --quick           44K tokens: seven fields, ending on what to listen for and a short verdict
+python -m dr read --run swan --specimen poem.txt                   222K: the full reading, with ASSAY on the verdict
+python -m dr read --run swan --specimen poem.txt --all             669K: every voice and reading extension; the poem decides which fire
+python -m dr read --run swan --specimen poem.txt --all --vise      755K: the same, with a VISE verdict
+python -m dr workshop --run mine --specimen draft.txt --all        401K: your own draft, with both kinds of trial
+```
+
+For another reading of the same poem, keep the run name, drop `--specimen`, and add a label. These go beside the first one:
+
+```
+python -m dr read --run swan --label all --all
+python -m dr read --run swan --label pair --triangulate --voices ASSAY PLUMB
+python -m dr read --run swan --label ask --quick --ask "Where do the parts answer each other?"
+```
+
+`all` works in four places:
+
+| Option | Loads |
+|---|---|
+| `--voices all` | ASSAY, PLUMB, TARE, RETICLE, DATUM |
+| `--extensions all` | `battery`, `frye`, `casanova`, `attridge-staten`, `martino`, `compartmentalization` |
+| `read --all` | both of the above, as a triangulated reading |
+| `workshop --all` | `--rewrites --dial-trial`; the model picks the confinements and the dial |
+
+Naming voices calls on them: `--triangulate --voices ASSAY PLUMB` renders `Triangulate ASSAY and PLUMB.`, and both speak. `--triangulate --voices all` renders `Triangulate this.`, which asks for commentary only from a voice with something distinct to say, so a voice can stand down. A full reading with `--voices all` also asks the model to finish with a list of what fired, what stood down, and what was switched off. The run card has a line for that list.
+
+VISE, the private plugins, and `monadology`, which fires nothing, stay off until you name them. To narrow `--all`, name the part you want narrowed, as in `--all --voices ASSAY PLUMB`.
+
+`--all` is too large for many models. Two ways to shrink it:
+
+```
+python -m dr read --run swan --label all-no-datum --all --exclude 5-hersh-voice-module     555K: drops DATUM, which needs a poet's account to work on
+python -m dr read --run swan --label all-small --all --framework tier1-snapshot            163K: drops the voices' source corpora, at some cost in fidelity
+```
+
+The second needs the snapshot built first, with `python regression/tools/make-tier1-snapshot.py`.
 
 ### The loop
 
@@ -57,13 +99,63 @@ python -m dr verify runs/.../read/output.md --run runs/...   what the reading di
 python tools/run-card.py runs/2026-11-29-swan --force        gather it all onto one card
 ```
 
-Nothing in that sequence asks you to copy a command down. The compile writes what you typed to `command.txt` beside its manifest, quoting rebuilt so it pastes back, and the run card picks it up from there. Re-run the last command with `--force` after any compile and the card stays current; it covers every compile in the run, so three variants come back as three commands, each with its own hashes.
+Nothing in that sequence asks you to copy a command down. The compile writes what you typed to `command.txt` beside its manifest, quoting rebuilt so it pastes back, and the run card picks it up from there. Re-run the last command with `--force` after any compile and the card stays current, with your notes kept; it covers every compile in the run, so three variants come back as three commands, each with its own hashes.
 
 The two that are yours are the paste and the reading of what comes back. Neither is automated here and neither will be: the first needs a model you choose, and the second is the thing the apparatus exists to let you do.
 
 Everything else can be skipped, with the cost named. `inspect` only matters when a file might not be shaped the way you think. `verify` only matters when the specimen is in copyright or you want the numbers. Skipping the run card costs the gathering and nothing else: the command is in `command.txt` and the condition is in the manifest either way, but no one page holds the whole run. A reading compiled, pasted and read is a complete use of this apparatus, and the other two commands are there when you want them.
 
 Run a second reading of the same poem under different voices with `--label`, or never. Run one of the fourteen regression cases, or none. Nothing is waiting.
+
+### The run card
+
+`python tools/run-card.py runs/2026-11-29-swan --force` fills in the hashes, files, and commands. It leaves six questions, each on a line starting with TODO. There is no required format. Type over the line, and write `none` where there's nothing to say. Made-up answers, to show the size of thing that's wanted:
+
+```text
+Model: Muse. I uploaded prompt.md in a chat.
+Told: that this is a self-contained reading.
+Fired: PLUMB and TARE. Stood down: ASSAY, RETICLE, DATUM. Switched off: the workshop files.
+Source: typed from the book. I checked the line breaks.
+Checks: dr verify, 10.0%, under the ceiling. Line 9 is quoted correctly.
+Limits: none.
+```
+
+The model's own closing list answers the third one after `--all`; otherwise look in the reply's loading report. `dr runs` counts the lines still starting with TODO, so leave the word on any you haven't finished.
+
+Run the script again whenever you add a compile. It keeps what you wrote, wherever on the card you wrote it, and keeps the original date and commit. The new compile gets its own section with its own questions.
+
+### Repeat readings
+
+One poem can hold several readings in one run. Where a reply goes depends on whether the prompt changed.
+
+For another reply to the same prompt, save it beside the first as `output2.md`, then `output3.md`. For a different prompt, compile with a new `--label`, which makes a new subdirectory:
+
+```
+runs/2026-11-29-swan/
+  specimen.txt
+  RUN-CARD.md           one card for the whole run
+  read/                 prompt.md, output.md, output2.md      one prompt, two replies
+  read-all/             prompt.md, output.md                  from --label all --all
+  read-pair/            prompt.md, output.md                  from --label pair --triangulate --voices ASSAY PLUMB
+```
+
+A compile into a subdirectory that already holds a prompt is refused:
+
+| Command | Result |
+|---|---|
+| `read --run swan --label all --all` | new `read-all/` |
+| the same command again | refused; `read-all/` holds a prompt |
+| the same command with `--force` | replaces `prompt.md`, `build-manifest.json`, and `command.txt` in `read-all/` |
+
+`--force` leaves the old `output.md` where it is, beside a prompt that didn't produce it. Use a new label unless you mean to throw the old compile away.
+
+`verify` takes whichever reply you name. `python -m dr runs` looks only for `output.md`, so keep one reply in each subdirectory under that name.
+
+```
+python -m dr verify runs/2026-11-29-swan/read/output2.md --run runs/2026-11-29-swan
+```
+
+After a new compile, `python tools/run-card.py runs/2026-11-29-swan --force` rebuilds the card to include it and keeps your notes.
 
 ### Coming back
 
@@ -135,6 +227,17 @@ My long two-pointed ladder's sticking through a tree
 ```
 
 Keys are title, author, date, edition, kind, unit, provenance, copyright, and found by. A file with no header block is all text, and the flags `--title`, `--author`, `--date`, `--edition`, `--provenance`, `--copyright`, `--found-by` supply the card instead or override it. With more than one `--specimen`, each file carries its own block. `--specimen -` reads stdin.
+
+`Copyright` takes one of four values, and only `in copyright` turns on the quarter ceiling in `verify`:
+
+| Value | For | Ceiling |
+|---|---|---|
+| `in copyright` | someone else's work, still protected | 25% of the words, and no two consecutive lines |
+| `public domain` | work out of copyright | none |
+| `the user's` | your own draft | none |
+| `unknown` | status not established; also what an empty field means | none |
+
+A notice pasted from a book, such as `Copyright © 2010 by A. Poet`, reads as `in copyright`. For wording they can't place, `inspect` and `verify` print `NOT RECOGNIZED` and list the four values.
 
 ```
 python -m dr read --run apple-picking --specimen poems/apple-picking.txt      makes the run directory and saves the specimen in it
@@ -376,6 +479,7 @@ Reading requests are plain language. The kernel and the voice modules define the
 | `--quick` | `Quick read.` |
 | (default) | `Full sidecar.` |
 | `--triangulate --voices ASSAY PLUMB` | `Triangulate ASSAY and PLUMB.` |
+| `--triangulate --voices all` | `Triangulate this. After the verdict, list what fired, what stood down, and what was switched off.` |
 | `--verdict PLUMB` | `PLUMB closes.` |
 | `--voices ASSAY` | `ASSAY verdict.` |
 | `--counter-voice TARE` | `Add TARE as counter-voice.` |
@@ -709,7 +813,7 @@ A chamber that is sealed but produces nothing new is the failure the lens exists
 
 ### Reading Extensions
 
-These attach to an ordinary reading without adding a mode. Each announces itself only when it changes the output. The compiler loads them with `--extensions`, by feature name or identifier: `frye` or `8`, `casanova` or `9`, `monadology` or `10`, `attridge-staten` or `14`, `compartmentalization`, and `battery` or `7a`, which brings `7` with it. `8` needs no flag on a found text; any `--kind` but `poem` loads it.
+These attach to an ordinary reading without adding a mode. Each announces itself only when it changes the output. The compiler loads them with `--extensions`, all at once with `--extensions all` or by feature name or identifier: `frye` or `8`, `casanova` or `9`, `monadology` or `10`, `attridge-staten` or `14`, `compartmentalization`, and `battery` or `7a`, which brings `7` with it. `8` needs no flag on a found text; any `--kind` but `poem` loads it.
 
 `8-frye-extraction` adds a radical-of-presentation field: acted, recited, sung or overheard, or written. It adds a changed-radical note when reception delivered the poem through a different channel:
 

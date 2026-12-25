@@ -25,7 +25,7 @@ from pathlib import Path
 
 from dr import catalog, cli
 from dr.compile import CompileError, Specimen, build, load_specimen, split_meta, write
-from dr.checks import inspect, reassembly, source_names
+from dr.checks import copyright_status, inspect, reassembly, source_names
 from dr.lint import _lint_doc_commands, _strip_annotation, lint
 from dr.regress import RegressionError, compile_cases, load_case, reader_manifest
 from dr.regress import write as write_regression
@@ -138,6 +138,24 @@ class ResolveTests(unittest.TestCase):
         p = plan_for(task="triangulate", voices=["ASSAY", "PLUMB"])
         self.assertTrue(p.ok)
 
+    def test_all_voices_loads_the_five(self):
+        p = plan_for(task="triangulate", voices=["all"])
+        self.assertTrue(p.ok, p.errors)
+        for v in REG.voices:
+            self.assertIn(REG.voice_module(v), p.stems())
+
+    def test_all_extensions_loads_what_fires_on_warrant(self):
+        p = plan_for(task="sidecar", extensions=["all"])
+        self.assertTrue(p.ok, p.errors)
+        for name in REG.all_extensions:
+            for stem in REG.features[name]["modules"]:
+                self.assertIn(stem, p.stems())
+        # Its own role line says it fires nothing, so loading it would only add size.
+        self.assertNotIn("10-monadology-foundations", p.stems())
+        self.assertEqual(p.full_monty_state, "absent")
+        both = plan_for(task="sidecar", extensions=["all", "monadology"])
+        self.assertIn("10-monadology-foundations", both.stems())
+
     def test_datum_pulls_11_through_closure(self):
         p = plan_for(task="sidecar", voices=["DATUM"])
         self.assertIn("11-provenance-grading-extension", p.stems())
@@ -224,6 +242,15 @@ class ResolveTests(unittest.TestCase):
 class RequestLineTests(unittest.TestCase):
     def line(self, **kw):
         return render_request_line(normalize(Request(**kw), REG), REG)
+
+    def test_all_voices_are_not_ordered_to_speak(self):
+        """Naming five voices calls on all five. `Triangulate this.` leaves it to the poem."""
+        line = self.line(task="triangulate", voices=["all"])
+        self.assertTrue(line.startswith("Triangulate this. "), line)
+        self.assertIn("what stood down", line)
+        for v in REG.voices:
+            self.assertNotIn(v, line)
+        self.assertNotIn("stood down", self.line(task="triangulate", voices=["ASSAY", "PLUMB"]))
 
     def test_reading_forms(self):
         self.assertEqual(self.line(task="quick-read"), "Quick read.")
@@ -911,6 +938,30 @@ class RunDirTests(unittest.TestCase):
             run = self._prep(td, task="workshop", text="a poem\n")
             self.assertEqual(run.out.name, "workshop")
 
+    def test_a_windows_specimen_is_saved_with_bare_newlines(self):
+        """Through the command, because the carriage returns came in where the file is read."""
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "poem.txt"
+            src.write_bytes("Title: T\r\n\r\na line\r\n\r\nanother\r\n".encode("utf-8"))
+            argv = ["--framework", str(ROOT), "read", "--run", "x", "--runs-dir", td,
+                    "--specimen", str(src)]
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(cli.main(argv), 0)
+                run = next(Path(td).glob("*-x"))
+                saved = (run / "specimen.txt").read_bytes()
+                # The same file again is the same text, so a second compile is not refused.
+                self.assertEqual(cli.main(argv + ["--label", "again"]), 0)
+            self.assertEqual(saved, b"Title: T\nKind: poem\n\na line\n\nanother\n")
+            self.assertNotIn(b"\r", (run / "read" / "prompt.md").read_bytes())
+
+    def test_line_endings_do_not_change_the_hash(self):
+        with tempfile.TemporaryDirectory() as td:
+            a, b = Path(td) / "a.txt", Path(td) / "b.txt"
+            a.write_bytes(b"one\ntwo\n")
+            b.write_bytes(b"one\r\ntwo\r\n")
+            self.assertEqual(load_specimen(a, "specimen", {}).sha256,
+                             load_specimen(b, "specimen", {}).sha256)
+
     def test_refuses_to_overwrite_a_compile(self):
         with tempfile.TemporaryDirectory() as td:
             run = self._prep(td)
@@ -1190,6 +1241,41 @@ class VerifyTests(unittest.TestCase):
             unk = self.POEM.replace("Copyright: in copyright", "Copyright: unknown")
             self.assertFalse(reassembly(self._spec(td, unk), "x").ceiling_binds)
 
+    def test_copyright_field_wordings(self):
+        for value, status in (
+                ("in copyright", "in copyright"), ("Copyrighted", "in copyright"),
+                ("Copyright \u00a9 2010 by A. Poet", "in copyright"),
+                ("\u00a9 A. Poet", "in copyright"), ("(c) 2010 A. Poet", "in copyright"),
+                ("Copyright 2010 A. Poet", "in copyright"),
+                ("All rights reserved", "in copyright"),
+                ("not in the public domain", "in copyright"),
+                ("public domain", "public domain"), ("not in copyright", "public domain"),
+                ("no longer under copyright", "public domain"),
+                ("the user's", "the user's"), ("the user\u2019s", "the user's"),
+                ("unknown", "unknown"), ("copyright unknown", "unknown"), ("", "unknown"),
+                ("yes", ""), ("A. Poet", "")):
+            with self.subTest(value=value):
+                self.assertEqual(copyright_status(value), status)
+
+    def test_a_pasted_notice_turns_the_ceiling_on(self):
+        with tempfile.TemporaryDirectory() as td:
+            body = self.POEM.replace("in copyright", "Copyright \u00a9 2010 by A. Poet")
+            code, out = self._verify_code(
+                td, "the cat sat on the mat\nand then it rained all day", body=body)
+            self.assertEqual(code, 1, out)
+            self.assertIn("OVER", out)
+
+    def test_an_unreadable_copyright_value_is_reported(self):
+        with tempfile.TemporaryDirectory() as td:
+            body = self.POEM.replace("in copyright", "yes")
+            code, out = self._verify_code(td, "nothing quoted", body=body)
+            self.assertEqual(code, 0, out)
+            self.assertIn("NOT RECOGNIZED", out)
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                cli.main(["--framework", str(ROOT), "inspect", str(self._spec(td, body))])
+            self.assertIn("NOT RECOGNIZED", buf.getvalue())
+
     def _verify_code(self, td, output, body=None):
         op = Path(td) / "output.md"
         op.write_text(output, encoding="utf-8")
@@ -1316,7 +1402,7 @@ class RunsSurveyTests(unittest.TestCase):
                 code = cli.main(["--framework", str(ROOT), "runs", "--runs-dir", str(td)])
             out = buf.getvalue()
             self.assertEqual(code, 0)
-            self.assertIn("2026-11-29-alpha", out)
+            self.assertRegex(out, r"\d{4}-\d{2}-\d{2}-alpha")
             self.assertIn("so not runs:", out)
             self.assertIn("loose", out.split("so not runs:")[1])
             self.assertIn("1 of 1 run with something left to do", out)
@@ -1439,6 +1525,93 @@ class RunCardTypedCommandTests(unittest.TestCase):
             self.assertTrue(prev.is_file())
             self.assertIn("a note written by hand", prev.read_text(encoding="utf-8"))
 
+    def _rebuilt(self, change, times=2):
+        """Write a card, let `change` edit it as the operator would, and rebuild it."""
+        rc = self._script()
+        with tempfile.TemporaryDirectory() as td:
+            run = self._run_dir(td)
+            self._card(rc, run)
+            card = run / "RUN-CARD.md"
+            card.write_text(change(card.read_text(encoding="utf-8")), encoding="utf-8")
+            for _ in range(times):
+                text, said = self._card(rc, run, "--force")
+            return rc, text, said
+
+    def test_notes_in_any_format_survive_every_rebuild(self):
+        """The backup holds one card back, so a second rebuild used to lose the notes."""
+        def change(text):
+            lines = text.split("\n")
+            at = next(i for i, x in enumerate(lines) if x.startswith("TODO Model"))
+            lines[at:at + 2] = ["Model:  Muse.  ", "Told here is a self-contained reading."]
+            return "\n".join(lines)
+        rc, text, said = self._rebuilt(change)
+        self.assertIn("Model:  Muse.  \nTold here is a self-contained reading.\nTODO Fired", text)
+        self.assertNotIn("TODO Model", text)
+        self.assertIn("kept what you wrote under: read", said)
+
+    def test_an_answer_beside_the_todo_survives(self):
+        rc, text, _ = self._rebuilt(lambda t: t.replace(
+            "how it got the prompt.", "how it got the prompt. Muse, uploaded."))
+        self.assertIn("Muse, uploaded.", text)
+
+    def test_notes_anywhere_else_survive(self):
+        def change(text):
+            text = text.replace("## Environment\n", "above the first heading\n\n## Environment\n")
+            text = text.replace("Load set:\n", "between the tables\n\nLoad set:\n")
+            text = text.replace("| Compiler |", "| Room | the kitchen |\n| Compiler |")
+            return text + "\n## My ear\n\nThe pitchfork again.\n"
+        rc, text, _ = self._rebuilt(change, times=3)
+        for note in ("above the first heading", "between the tables", "the kitchen",
+                     "## My ear", "The pitchfork again."):
+            self.assertEqual(text.count(note), 1, note)
+
+    def test_a_deleted_question_stays_deleted(self):
+        rc, text, _ = self._rebuilt(lambda t: "\n".join(
+            x for x in t.split("\n") if not x.startswith("TODO Limits")))
+        self.assertNotIn("TODO Limits", text)
+        self.assertIn("TODO Checks", text)
+
+    def test_an_untouched_card_is_not_reported_as_notes(self):
+        rc, text, said = self._rebuilt(lambda t: t)
+        self.assertNotIn("kept what you wrote", said)
+        for block in rc.QUESTIONS.values():
+            for line in block[0]:
+                self.assertEqual(text.count(line), 1, line)
+
+    def test_an_old_untouched_block_takes_the_new_wording(self):
+        def change(text):
+            for new, old in ((x[0], x[1]) for x in rc0.QUESTIONS.values() if len(x) > 1):
+                text = text.replace("\n".join(new), "\n".join(old))
+            return text
+        rc0 = self._script()
+        rc, text, said = self._rebuilt(change)
+        self.assertIn("TODO Model", text)
+        self.assertNotIn("TODO which model", text)
+        self.assertNotIn("kept what you wrote", said)
+
+    def test_the_first_date_and_commit_are_kept(self):
+        rc, text, _ = self._rebuilt(lambda t: "\n".join(
+            "| Date | 2020-01-01 |" if x.startswith("| Date") else x for x in t.split("\n")))
+        self.assertIn("| Date | 2020-01-01 |", text)
+        self.assertEqual(text.count("| Card rebuilt |"), 1)
+
+    def test_notes_on_the_stub_survive(self):
+        """The stub is not backed up, so text typed onto it was gone at the first fill."""
+        rc = self._script()
+        with tempfile.TemporaryDirectory() as td:
+            spec = Path(td) / "p.txt"
+            spec.write_text("Title: T\n\na line of verse\n", encoding="utf-8")
+            with redirect_stdout(io.StringIO()):
+                cli.main(["--framework", str(ROOT), "read", "--run", "x", "--runs-dir", td,
+                          "--specimen", str(spec)])
+            run = next(Path(td).glob("*-x"))
+            stub = (run / "RUN-CARD.md").read_text(encoding="utf-8")
+            text, said = self._card(rc, run, "--force")
+            self.assertNotIn("kept what you wrote", said, "the stub's own text was taken for notes")
+            (run / "RUN-CARD.md").write_text(stub + "\nran it on Muse\n", encoding="utf-8")
+            text, said = self._card(rc, run, "--force")
+            self.assertIn("ran it on Muse", text)
+
     def test_with_nothing_recorded_the_placeholder_stays(self):
         rc = self._script()
         with tempfile.TemporaryDirectory() as td:
@@ -1495,6 +1668,38 @@ class RunCardCommandTests(unittest.TestCase):
     def test_triangulation_and_verdict_survive(self):
         self._round_trip("read", "--triangulate", "--voices", "ASSAY", "PLUMB",
                          "--verdict", "PLUMB", "--specimen", "SPEC")
+
+    def test_all_survives(self):
+        self._round_trip("read", "--all", "--specimen", "SPEC")
+        self._round_trip("read", "--all", "--vise", "--verdict", "PLUMB", "--specimen", "SPEC")
+        self._round_trip("workshop", "--all", "--specimen", "SPEC")
+
+    def test_values_with_spaces_survive(self):
+        self._round_trip("read", "--quick", "--ask", "What should I listen for?",
+                         "--specimen", "SPEC")
+        self._round_trip("workshop", "--rewrite-under", "axis: upward",
+                         "--rewrite-at", "diction altitude:high", "--specimen", "SPEC")
+        self._round_trip("workshop", "--no-dial-trials", "--specimen", "SPEC")
+
+    def test_all_is_shorthand_and_can_be_narrowed(self):
+        def explained(*argv):
+            buf, err = io.StringIO(), io.StringIO()
+            with redirect_stdout(buf), redirect_stderr(err):
+                code = cli.main(["--framework", str(ROOT), "explain", *argv, "--json"])
+            return code, json.loads(buf.getvalue()) if code == 0 else err.getvalue()
+        short = explained("read", "--all")[1]
+        self.assertEqual(short, explained("read", "--triangulate", "--voices", "all",
+                                          "--extensions", "all")[1])
+        self.assertFalse(short["request"]["vise"])
+        two = explained("read", "--all", "--voices", "ASSAY", "PLUMB")[1]
+        self.assertEqual(two["request"]["voices"], ["ASSAY", "PLUMB"])
+        self.assertTrue(two["request"]["extensions"])
+        code, message = explained("read", "--all", "--quick")
+        self.assertEqual(code, 2)
+        self.assertIn("--quick", message)
+        shop = explained("workshop", "--all", "--no-dial-trials")[1]
+        self.assertTrue(shop["request"]["rewrites"])
+        self.assertIsNone(shop["request"]["dial_trial"])
 
     def test_quick_survives(self):
         self._round_trip("read", "--quick", "--specimen", "SPEC")

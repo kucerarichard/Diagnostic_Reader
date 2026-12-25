@@ -1,0 +1,1 @@
+python -m dr read --run plan-b --triangulate --voices ASSAY PLUMB --vise --specimen ".\muldoon_plan-b.txt"

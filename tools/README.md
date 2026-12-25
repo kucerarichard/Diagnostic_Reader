@@ -72,8 +72,10 @@ rebuild the run from the source.
 The typed one is what you will search for in six months, and the shell history is not
 where it will be. A run compiled before `command.txt` existed has an empty block to fill
 by hand; `--force` carries a hand-filled block forward to the new card, so re-running the
-script after each compile costs nothing either way. The whole previous card is kept at
-`RUN-CARD.prev.md` in case something else was lost with it. That file is gitignored;
+script after each compile costs nothing either way. Notes are carried the
+same way, in any format and anywhere on the card, and so are the original date and commit.
+Only a block of TODO lines nobody touched is rewritten. The previous card is also kept at
+`RUN-CARD.prev.md`. That file is gitignored;
 `command.txt` is not, because it is part of the record.
 
 The field most worth filling by hand is what the executor was told beyond the prompt. When a

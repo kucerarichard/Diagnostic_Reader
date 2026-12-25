@@ -13,10 +13,18 @@ from typing import List, Optional
 from .registry import Registry, RegistryError
 
 
+ALL = "all"
+# With every voice loaded, which ones held silent is a finding about the poem, and the
+# kernel lets a silent voice leave no trace. This asks for the list, without asking why a
+# voice stood down: the designation policy records some stand-downs with no stated cause.
+STAND_DOWN_REPORT = "After the verdict, list what fired, what stood down, and what was switched off."
+
+
 @dataclass
 class Request:
     task: str                                   # key in registry.tasks
     voices: List[str] = field(default_factory=list)
+    all_voices: bool = False                    # --voices all: the poem decides who speaks
     verdict: Optional[str] = None               # voice that closes
     counter_voices: List[str] = field(default_factory=list)
     vise: bool = False
@@ -76,6 +84,11 @@ def normalize(req: Request, reg: Registry) -> Request:
     """Fill defaults and validate names. Raises RegistryError on a bad name."""
     if req.task not in reg.tasks:
         raise RegistryError(f"unknown task {req.task!r}; tasks are {', '.join(reg.tasks)}")
+    if any(v.strip().lower() == ALL for v in req.voices):
+        req.voices, req.all_voices = list(reg.voices), True
+    if any(e.strip().lower() == ALL for e in req.extensions):
+        named = [e for e in req.extensions if e.strip().lower() != ALL]
+        req.extensions = reg.all_extensions + [e for e in named if e not in reg.all_extensions]
     req.voices = [v.upper() for v in req.voices]
     req.counter_voices = [v.upper() for v in req.counter_voices]
     for v in req.voices + req.counter_voices + [x for x in (req.verdict, req.spine) if x]:
@@ -96,8 +109,8 @@ def normalize(req: Request, reg: Registry) -> Request:
         req.voices = list(task.default_voices)
     if req.task == "triangulate" and len(req.voices) < task.min_voices:
         raise RegistryError(
-            "triangulate needs at least two voices; pass --voices, e.g. --voices ASSAY PLUMB "
-            f"(voices are {', '.join(reg.voices)})")
+            "triangulate needs at least two voices; pass --voices, e.g. --voices ASSAY PLUMB, "
+            f"or --voices all (voices are {', '.join(reg.voices)})")
     if req.task == "datum" and "DATUM" not in req.voices:
         req.voices.insert(0, "DATUM")
     if req.vise and not req.spine:
@@ -147,7 +160,7 @@ def render_request_line(req: Request, reg: Registry) -> str:
         if len(req.voices) == 1:
             parts.append(f"{req.voices[0]} verdict.")
     elif t == "triangulate":
-        if req.voices:
+        if req.voices and not req.all_voices:
             parts.append(f"Triangulate {_and_list(req.voices)}.")
         else:
             parts.append("Triangulate this.")
@@ -177,6 +190,8 @@ def render_request_line(req: Request, reg: Registry) -> str:
         parts.append("Run the Hermetic chamber reading.")
     if req.battery:
         parts.append("Full battery report.")
+    if req.all_voices and t in ("sidecar", "triangulate"):
+        parts.append(STAND_DOWN_REPORT)
 
     if t == "workshop":
         if req.rewrites is False:

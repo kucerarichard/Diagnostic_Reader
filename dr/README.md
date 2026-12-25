@@ -193,7 +193,8 @@ comes back shorter than it went in: `--split-on` and the card flags are absent b
 their work is already on disk. The **as typed** block is yours to paste into, and it is
 the one you will go looking for, because it is the one that rebuilds the run from the
 source. `--force` carries a filled block forward, and keeps the whole previous card at
-`RUN-CARD.prev.md`.
+`RUN-CARD.prev.md`. Notes are carried too, in any format and anywhere on the card, along with
+the original date and commit; only a block of TODO lines nobody touched is rewritten.
 
 It reads every compile in the run, so a directory holding a read, a workshop and a labelled
 variant comes back with three commands, each under its own heading with its own token
@@ -301,6 +302,19 @@ The kettle clicks before the light does.
 
 Keys are `title`, `author`, `date`, `edition`, `kind`, `unit`, `provenance`, `copyright`, `found by`. A blank line ends the block; a file without one is all text. The flags `--title`, `--author`, `--date`, `--edition`, `--provenance`, `--copyright`, `--found-by` override the block for a single specimen; with several specimens, use the blocks.
 
+`Copyright` takes one of four values, and only `in copyright` turns on the quarter ceiling in `verify`:
+
+| Value | For | Ceiling |
+|---|---|---|
+| `in copyright` | someone else's work, still protected | 25% of the words, and no two consecutive lines |
+| `public domain` | work out of copyright | none |
+| `the user's` | your own draft | none |
+| `unknown` | status not established; also what an empty field means | none |
+
+A notice pasted from a book, such as `Copyright © 2010 by A. Poet`, reads as `in copyright`. For wording they can't place, `inspect` and `verify` print `NOT RECOGNIZED` and list the four values.
+
+Windows line endings are converted on the way in, so a specimen saved from Notepad and the same text saved with bare newlines give the same `specimen.txt` and the same sha256.
+
 The card follows the workshop's Supplied Specimen Card for `workshop` and the sidecar's Provenance field otherwise. Defaults: a poem with no author is the user's own draft under the user's copyright; found text with no author is a third party's, status unknown. `Length` is counted in the declared unit (lines, bars, sentences, speeches, paragraphs, fragments).
 
 `--account FILE` on a DATUM read embeds the poet's account as a separate section held at P2. `--corpus FILE` on `scan supplied` embeds each corpus file.
@@ -340,23 +354,23 @@ The `step` column is the boot's load order. `why` is the chain that put the file
 
 ```
 python -m dr explain read [--quick | --sidecar | --triangulate | --datum | --poetics-scan-only]
-    [--voices ASSAY PLUMB ...] [--verdict VOICE] [--counter-voice VOICE]
+    [--all] [--voices ASSAY PLUMB ... | all] [--verdict VOICE] [--counter-voice VOICE]
     [--vise] [--spine VOICE] [--hermetic] [--battery] [--account [FILE]]
     [--kind KIND] [--unit UNIT] ...
 ```
 
-`--sidecar` is the default and loads ASSAY when no voice is named. `--triangulate` needs two or more voices and refuses to guess them, since the choice decides the load size. `--datum` loads `0a 0c 11 5` and takes `--account FILE`. A `--kind` other than `poem` loads `8-frye-extraction` by default, per the kernel's Found Text Compatibility, and sets the unit from the kind unless `--unit` says otherwise.
+`--sidecar` is the default and loads ASSAY when no voice is named. `--triangulate` needs two or more voices and refuses to guess them, since the choice decides the load size; `--voices all` loads the five and renders `Triangulate this.`, so a voice with nothing to say can stand down. `--all` is `--triangulate --voices all --extensions all`, and naming voices or extensions beside it narrows that part. It is refused with `--quick`, `--datum`, and `--poetics-scan-only`. `--datum` loads `0a 0c 11 5` and takes `--account FILE`. A `--kind` other than `poem` loads `8-frye-extraction` by default, per the kernel's Found Text Compatibility, and sets the unit from the kind unless `--unit` says otherwise.
 
 ### workshop
 
 ```
-python -m dr explain workshop [--kind KIND] [--provenance TEXT] [--copyright TEXT]
+python -m dr explain workshop [--all] [--kind KIND] [--provenance TEXT] [--copyright TEXT]
     [--rewrites | --no-rewrites] [--rewrite-under CONFINEMENT] [--ars-poetica]
     [--dial-trial [DIAL] | --no-dial-trials] [--rewrite-at DIAL:SETTING]
     [--contrast-at DEVICE] [--feedback-bridge] ...
 ```
 
-Loads `0a 0c 3-kowit 3a 12 7`. `--dial-trial` or `--rewrite-at` adds `13`. Each workshop command renders on its own line in the request, the way the README lists them:
+Loads `0a 0c 3-kowit 3a 12 7`. `--dial-trial` or `--rewrite-at` adds `13`. `--all` is `--rewrites --dial-trial`. Each workshop command renders on its own line in the request, the way the README lists them:
 
 ```
 Request line:  workshop this specimen
@@ -379,7 +393,7 @@ The source flag is positional and required. The apparatus never substitutes one 
 |---|---|
 | `--specimen FILE` | specimen text file; repeatable; `-` for stdin |
 | `--title`, `--author`, `--date`, `--edition`, `--provenance`, `--copyright`, `--found-by` | card fields; override a header block |
-| `--extensions EXT ...` | features or stems: `frye`, `casanova`, `monadology`, `attridge-staten`, `compartmentalization`, `battery`, or `9`, `14`, `7a` |
+| `--extensions EXT ...` | features or stems: `frye`, `casanova`, `monadology`, `attridge-staten`, `compartmentalization`, `battery`, or `9`, `14`, `7a`. `all` is the registry's `all_extensions` list: the ones that fire on warrant during a reading |
 | `--plugins PLUGIN ...` | full monty plugins by handle (`"Snow Crust"`) or stem. Private and opt-in; Full Monty State is `absent` until one is named |
 | `--slot-registry` | load `0b` |
 | `--include`, `--exclude STEM ...` | force a module in or out; exclusions are recorded |
@@ -571,7 +585,7 @@ G         Pragmatic and Ethical Devices         22
 python -m unittest discover -s tests
 ```
 
-158 tests, standard library only, under five seconds. They read the framework files in the repository root, so counts and load sets pinned in them move when the bundle does; that is the point.
+177 tests, standard library only, under five seconds. They read the framework files in the repository root, so counts and load sets pinned in them move when the bundle does; that is the point.
 
 | Group | Pins |
 |---|---|

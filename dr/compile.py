@@ -85,6 +85,12 @@ class Specimen:
 
 
 def read_text_file(path: Path, label: str) -> str:
+    """Decode one input file, with its line endings normalized to a bare newline.
+
+    A file saved by a Windows editor ends its lines in CRLF. Carried through, the carriage
+    returns reach the saved specimen and the prompt, the same poem hashes differently
+    depending on which editor saved it, and a run refuses its own specimen as different text.
+    """
     if str(path) == "-":
         data = sys.stdin.buffer.read()
     else:
@@ -92,9 +98,10 @@ def read_text_file(path: Path, label: str) -> str:
             raise CompileError(f"{label} not found: {path}")
         data = path.read_bytes()
     try:
-        return data.decode("utf-8-sig")
+        text = data.decode("utf-8-sig")
     except UnicodeDecodeError as exc:
         raise CompileError(f"{label} {path} is not UTF-8 text. The compiler takes text specimens only.") from exc
+    return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
 def split_meta(text: str) -> Tuple[Dict[str, str], str]:
