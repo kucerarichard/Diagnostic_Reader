@@ -77,7 +77,25 @@ class Request:
     def wants_dials(self) -> bool:
         if self.no_dial_trials:
             return False
-        return self.dial_trial is not None or bool(self.rewrite_at)
+        return (self.dial_trial is not None or bool(self.rewrite_at)
+                or any(names_dial_setting(r) for r in self.rewrite_under))
+
+
+# `rewrite under` takes confinement names, or a category selection on one of these fields.
+CONFINEMENT_FIELDS = ("axis", "handle", "imposed by")
+
+
+def names_dial_setting(rewrite: str) -> bool:
+    """Whether a `rewrite under` command lays a dial setting over its confinement.
+
+    The parts are joined with `+`. A `name: setting` part is a dial, as in `fixed vantage +
+    diction altitude: low`, unless the name is a catalog field, as in `axis: upward`.
+    """
+    for part in rewrite.split("+"):
+        name, colon, _ = part.partition(":")
+        if colon and name.strip().lower() not in CONFINEMENT_FIELDS:
+            return True
+    return False
 
 
 def normalize(req: Request, reg: Registry) -> Request:

@@ -173,6 +173,22 @@ class ResolveTests(unittest.TestCase):
         p = plan_for(task="workshop", dial_trial="idiom density", no_dial_trials=True)
         self.assertNotIn("13-speaker-dials", p.stems())
 
+    def test_dial_overlay_loads_the_dial_file(self):
+        # The overlay is spelled as a confinement rewrite, and the workshop file runs no
+        # overlay when 13 is absent.
+        overlay = "fixed vantage + diction altitude: low"
+        for named in (overlay, "fixed vantage+tempo:slow"):
+            self.assertIn("13-speaker-dials", plan_for(task="workshop", rewrite_under=[named]).stems(), named)
+        for named in ("found inscription", "withheld case + flat predicate", "axis: upward",
+                      "Imposed by: institution", "handle: Snow Crust"):
+            self.assertNotIn("13-speaker-dials", plan_for(task="workshop", rewrite_under=[named]).stems(), named)
+        self.assertNotIn("13-speaker-dials", plan_for(
+            task="workshop", rewrite_under=[overlay], no_dial_trials=True).stems())
+
+    def test_a_colon_in_a_rewrite_can_only_be_a_field_or_a_dial(self):
+        for row in catalog.confinements(SNAP):
+            self.assertNotRegex(row["name"], r"[+:]")
+
     def test_found_text_loads_8(self):
         p = plan_for(task="sidecar", kind="news report")
         self.assertIn("8-frye-extraction", p.stems())

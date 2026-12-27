@@ -374,7 +374,7 @@ python -m dr explain workshop [--all] [--kind KIND] [--provenance TEXT] [--copyr
     [--contrast-at DEVICE] [--feedback-bridge] ...
 ```
 
-Loads `0a 0c 3-kowit 3a 12 7`. `--dial-trial` or `--rewrite-at` adds `13`. `--all` is `--rewrites --dial-trial`. Each workshop command renders on its own line in the request, the way the README lists them:
+Loads `0a 0c 3-kowit 3a 12 7`. `--dial-trial`, `--rewrite-at`, or a dial setting inside `--rewrite-under` (`"fixed vantage + diction altitude: low"`) adds `13`. `--all` is `--rewrites --dial-trial`. Each workshop command renders on its own line in the request, the way the README lists them:
 
 ```
 Request line:  workshop this specimen
@@ -589,7 +589,7 @@ G         Pragmatic and Ethical Devices         22
 python -m unittest discover -s tests
 ```
 
-186 tests, standard library only, under five seconds. They read the framework files in the repository root, so counts and load sets pinned in them move when the bundle does; that is the point.
+188 tests, standard library only, under five seconds. They read the framework files in the repository root, so counts and load sets pinned in them move when the bundle does; that is the point.
 
 | Group | Pins |
 |---|---|

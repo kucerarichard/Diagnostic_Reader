@@ -40,7 +40,7 @@ Limits. The apparatus has no retrieval: it reads the specimen you supply, as `--
 Run everything from the repository root with `python -m dr`. Python 3.9 or later; on Windows, `py -3` stands in for `python` when it isn't on the path. The three commands that prove an install:
 
 ```
-python -m unittest discover -s tests          186 tests, OK (the compiler's own tests; the regression cases are regression/tests/)
+python -m unittest discover -s tests          188 tests, OK (the compiler's own tests; the regression cases are regression/tests/)
 python -m dr lint                             0 errors; the six warnings are the Registry Gaps below
 python -m dr list tests                       fourteen regression cases
 ```
@@ -237,13 +237,32 @@ Title: After Apple-Picking
 Author: Robert Frost
 Date: 1914
 Edition: North of Boston
+Provenance: published in North of Boston, 1914
 Copyright: public domain
 
 My long two-pointed ladder's sticking through a tree
 ...
 ```
 
-Keys are title, author, date, edition, kind, unit, provenance, copyright, and found by. A file with no header block is all text, and the flags `--title`, `--author`, `--date`, `--edition`, `--provenance`, `--copyright`, `--found-by` supply the card instead or override it. With more than one `--specimen`, each file carries its own block. `--specimen -` reads stdin.
+Every field is optional. The last column says which prompts show the field to the model; `read` there also covers `extract` and `scan`.
+
+| Field | Value | When it's missing | Shown in |
+|---|---|---|---|
+| `Title` | free text | the file name | both |
+| `Author` | a name, or `the user` for your own work | a workshop takes a poem as yours and a found text's author as unknown; `read` leaves the line off | both |
+| `Date` | free text, such as `1914` | left off | `read` |
+| `Edition` | the book or source, such as `North of Boston` | left off | `read` |
+| `Provenance` | free text; the usual forms are `the user's own draft`, `posted for critique at X`, `published in Y`, `public domain`, and `found` | `the user's own draft` for a poem of yours, `unknown` for someone else's, `found` for any other kind | `workshop` |
+| `Copyright` | one of the four values in the next table, or a pasted notice | `the user's` when the provenance is your own draft, otherwise `unknown`; `read` leaves the line off | both |
+| `Kind` | `poem`, `lyric`, `play excerpt`, `screenplay`, `fiction prose`, `news report`, `cut-up`, `label`, `correspondence`, `other` | `poem`, or the `--kind` flag | both |
+| `Unit` | `line`, `bar`, `sentence`, `speech`, `paragraph`, `fragment` | `line`, or the usual unit for `--kind` | both |
+| `Found by` | who found or cut the text, or the procedure that did; for any kind but poem | `the user` | `workshop` |
+
+`Provenance` says where the text came from, and `Copyright` limits how much of it the model may quote. A workshop asks once about someone else's poem when the provenance is unknown, so fill it in for a published one.
+
+`Kind` in the file only labels the card. For a text that isn't a poem, also pass `--kind`, which loads `8` and asks for a found-text reading.
+
+A file with no header block is all text, and the flags `--title`, `--author`, `--date`, `--edition`, `--provenance`, `--copyright`, `--found-by` supply the card instead or override it. Once a run has its specimen, those flags are ignored, so change the card in the run's `specimen.txt`. With more than one `--specimen`, each file carries its own block. `--specimen -` reads stdin.
 
 `Copyright` takes one of four values, and only `in copyright` turns on the quarter ceiling in `verify`:
 
@@ -1004,6 +1023,31 @@ Function Bay's contrast trial can be named on `contrast at: [device]`, which tur
 
 The Workshop Verdict names which parts of the draft played together and which were overdubbed, from the kernel's Live Room, and reads the draft to the end before it says so. Revision Routes can offer the retake: the poet closes the draft and writes the poem again from the top in one sitting, in their own voice, with the live parts in mind. The apparatus names the parts and never writes the take, and no trial stands in for one.
 
+### Trial Commands
+
+A trial is a contrast rewrite of part of the poem, and there are two kinds. Both are flags on `workshop`; neither has a verb of its own, and `read` takes neither.
+
+| Trial | Changes | Flags | Reports in |
+|---|---|---|---|
+| Confinement | what the poem is able to know | `--rewrites`, `--rewrite-under`, `--ars-poetica` | Confinement Bay |
+| Dial | how the poem's speaker talks | `--dial-trial`, `--rewrite-at` | Function Bay |
+
+One command can ask for neither kind, either kind, or both:
+
+```
+# no trials: the treatment, with extraction and the breach scan
+python -m dr workshop --run swan
+
+# both kinds, with the model picking the confinements and the dial
+python -m dr workshop --run swan --label both --all
+```
+
+`--run swan` finds the run that `read` made and uses the `specimen.txt` already in it. The first command writes to `workshop/`, beside `read/`, and the second to `workshop-both/`. If the poem has no run yet, add `--specimen draft.txt` to the first command.
+
+Each flag works without the others. `--rewrite-under` doesn't need `--rewrites`, `--rewrite-at` doesn't need `--dial-trial`, and asking for one kind of trial doesn't ask for the other.
+
+`--rewrite-under` is in the flag tables of both sections because its value can include a dial setting, as in `"fixed vantage + diction altitude: low"`. That is still a confinement trial. It runs once without the dial setting and once with it. A trial takes one overlay, so `--ars-poetica` and a dial setting can't share one.
+
 ### Confinement Bay
 
 Confinement Bay runs extraction and a breach scan on every workshop. Extraction reports the draft's own confinement in the catalog's fields:
@@ -1032,7 +1076,40 @@ An empty knowledge test means the draft is running a form, which routes to Form 
 | `--no-rewrites` | `no rewrites` |
 | `dr extract` | `extract confinement`, with the catalog-extraction set loaded |
 
-`--rewrite-under` repeats. The catalog's list commands run in the compiler: `dr list confinements --axis inward`, `--handle "Snow Crust"`, `--class primitive`, `--imposed-by institution`.
+Look up a confinement first. The `name` column is what `--rewrite-under` takes, and these print without a model:
+
+```
+python -m dr list confinements
+python -m dr list confinements --class primitive
+python -m dr list confinements --axis upward
+python -m dr list confinements --handle "Snow Crust"
+python -m dr list confinements --imposed-by institution
+```
+
+Then ask for the trials. Each command here is complete, and each has its own label, so all of them can sit in one run:
+
+```
+# the model picks the confinements
+python -m dr workshop --run swan --label rewrites --rewrites
+
+# one trial, under the confinement you name
+python -m dr workshop --run swan --label inscription --rewrite-under "found inscription"
+
+# one trial, under two confinements at once
+python -m dr workshop --run swan --label case-predicate --rewrite-under "withheld case + flat predicate"
+
+# two trials, one confinement each
+python -m dr workshop --run swan --label two --rewrite-under "found inscription" --rewrite-under "withheld case"
+
+# the model picks from the confinements on one axis, or from one poem's
+python -m dr workshop --run swan --label upward --rewrite-under "axis: upward"
+python -m dr workshop --run swan --label snow-crust --rewrite-under "handle: Snow Crust"
+
+# a named confinement with the ars poetica overlay
+python -m dr workshop --run swan --label ars --rewrite-under "found inscription" --ars-poetica
+```
+
+A confinement trial with a dial setting laid over it is under Dial Commands.
 
 Each trial ships in this form:
 
@@ -1103,7 +1180,26 @@ A setting is named by the located words that fix it and is never scored. The pro
 | `--no-dial-trials` | `no dial trials` | suppress dial trials and overlays for the session |
 | `dr list dials` | | index from the dial file, without a model |
 
-Any dial flag loads `13`; `--no-dial-trials` leaves it out.
+Any dial flag loads `13`, and so does a dial setting inside `--rewrite-under`. `--no-dial-trials` leaves it out.
+
+These are also flags on `workshop`. The Dial Set table has the names and settings, and `python -m dr list dials` prints the names. A dial belongs to the poem's speaker and has nothing to do with `--voices`, which picks among ASSAY, PLUMB, and the other commentators.
+
+```
+# the model picks the dial and the setting
+python -m dr workshop --run swan --label dial --dial-trial
+
+# you name the dial, and the model picks the setting
+python -m dr workshop --run swan --label idiom --dial-trial "idiom density"
+
+# you name the dial and the setting
+python -m dr workshop --run swan --label diction-high --rewrite-at "diction altitude:high"
+
+# one confinement, tried without the dial setting and then with it
+python -m dr workshop --run swan --label vantage-low --rewrite-under "fixed vantage + diction altitude: low"
+
+# a confinement trial and a separate dial trial
+python -m dr workshop --run swan --label inscription-slow --rewrite-under "found inscription" --rewrite-at "tempo:slow"
+```
 
 Dial trials run only on command. In Function Bay a dial trial is the contrast trial: the wrong-way trial turns the dial one way and the cleaner trial the other. In Confinement Bay a dial overlay runs as a pair, the same confinement trial without the setting and then with it. In Engine Bay, Tuning Before Swap may ask which dial setting works against the current engine; a dial tunes an engine and never proposes one. Function Bay's closing experiment may come from the dial file unasked.
 
