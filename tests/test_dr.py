@@ -29,7 +29,7 @@ from dr.checks import copyright_status, inspect, reassembly, source_names
 from dr.lint import _lint_doc_commands, _strip_annotation, lint
 from dr.regress import RegressionError, compile_cases, load_case, reader_manifest
 from dr.regress import write as write_regression
-from dr.rundir import (RunDirError, compiles_in, prepare, slugify, specimen_names,
+from dr.rundir import (RunDirError, compiles_in, existing_run, prepare, slugify, specimen_names,
                        split_specimens)
 from dr.registry import RegistryError, load_registry, version_ge
 from dr.request import Request, normalize, render_request_line
@@ -911,6 +911,55 @@ class RunDirTests(unittest.TestCase):
             self.assertEqual(run.dir, old)
             self.assertFalse(run.created)
 
+    def test_a_run_is_named_three_ways(self):
+        with tempfile.TemporaryDirectory() as td:
+            first = self._prep(td)
+            folder = first.dir.name
+            for name in ("couriers", "Couriers", folder, str(first.dir), str(first.dir) + os.sep,
+                         first.dir.as_posix() + "/"):
+                with self.subTest(name=name):
+                    run = prepare(name, "workshop", None, Path(td), None, "", False)
+                    self.assertEqual(run.dir, first.dir)
+                    self.assertFalse(run.created)
+            self.assertEqual([p.name for p in Path(td).iterdir()], [folder])
+
+    def test_a_dated_name_reaches_the_older_of_two(self):
+        with tempfile.TemporaryDirectory() as td:
+            for day in ("2020-01-01", "2021-01-01"):
+                (Path(td) / f"{day}-swan").mkdir()
+                (Path(td) / f"{day}-swan" / "specimen.txt").write_text("a\n", encoding="utf-8")
+            def found(name):
+                return prepare(name, "read", None, Path(td), None, "", True).dir.name
+            self.assertEqual(found("swan"), "2021-01-01-swan")
+            self.assertEqual(found("2020-01-01-swan"), "2020-01-01-swan")
+
+    def test_a_dated_name_that_is_not_there_makes_no_second_date(self):
+        with tempfile.TemporaryDirectory() as td:
+            with self.assertRaises(RunDirError):
+                self._prep(td, name="2020-01-01-swan", text=None)
+            self.assertEqual(list(Path(td).iterdir()), [])
+            self.assertEqual(self._prep(td, name="2020-01-01-swan").dir.name, "2020-01-01-swan")
+
+    def test_a_path_to_a_run_kept_elsewhere_is_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            other = Path(td) / "archive" / "2020-01-01-swan"
+            other.mkdir(parents=True)
+            with self.assertRaises(RunDirError) as caught:
+                prepare(str(other), "read", None, Path(td) / "runs", ["a\n"], "", False)
+            self.assertIn("--runs-dir", str(caught.exception))
+            self.assertFalse((Path(td) / "runs").exists())
+
+    def test_verify_takes_the_same_names(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = self._prep(td)
+            reply = run.out / "output.md"
+            reply.write_text("a reading\n", encoding="utf-8")
+            for name, code in (("couriers", 0), (run.dir.name, 0), (str(run.dir), 0), ("nope", 2)):
+                with self.subTest(name=name), redirect_stdout(io.StringIO()), \
+                        redirect_stderr(io.StringIO()):
+                    self.assertEqual(cli.main(["--framework", str(ROOT), "verify", str(reply),
+                                               "--run", name, "--runs-dir", td]), code)
+
     def test_second_compile_reuses_the_specimen(self):
         with tempfile.TemporaryDirectory() as td:
             first = self._prep(td)
@@ -1496,7 +1545,7 @@ class RunCardTypedCommandTests(unittest.TestCase):
                              + line.count('"A N Other"'), 1,
                              f"the author value is not quoted as one argument: {line}")
 
-    def test_a_hand_written_command_survives_force(self):
+    def test_a_hand_written_command_survives_an_update(self):
         """A run compiled before command.txt existed keeps whatever was pasted in."""
         rc = self._script()
         with tempfile.TemporaryDirectory() as td:
@@ -1507,7 +1556,7 @@ class RunCardTypedCommandTests(unittest.TestCase):
             typed = 'python -m dr read --run x --split-on=--- --author "A N Other"'
             card.write_text(card.read_text(encoding="utf-8").replace(
                 rc.TYPED_PLACEHOLDER, typed), encoding="utf-8")
-            after, said = self._card(rc, run, "--force")
+            after, said = self._card(rc, run)
             self.assertIn(typed, after, "the regenerate ate the typed command")
             self.assertNotIn(rc.TYPED_PLACEHOLDER, after)
             self.assertIn("carried forward a hand-written command", said)
@@ -1520,7 +1569,7 @@ class RunCardTypedCommandTests(unittest.TestCase):
             card = run / "RUN-CARD.md"
             card.write_text(card.read_text(encoding="utf-8") +
                             "\na note written by hand\n", encoding="utf-8")
-            self._card(rc, run, "--force")
+            self._card(rc, run)
             prev = run / "RUN-CARD.prev.md"
             self.assertTrue(prev.is_file())
             self.assertIn("a note written by hand", prev.read_text(encoding="utf-8"))
@@ -1534,7 +1583,7 @@ class RunCardTypedCommandTests(unittest.TestCase):
             card = run / "RUN-CARD.md"
             card.write_text(change(card.read_text(encoding="utf-8")), encoding="utf-8")
             for _ in range(times):
-                text, said = self._card(rc, run, "--force")
+                text, said = self._card(rc, run)
             return rc, text, said
 
     def test_notes_in_any_format_survive_every_rebuild(self):
@@ -1589,6 +1638,59 @@ class RunCardTypedCommandTests(unittest.TestCase):
         self.assertNotIn("TODO which model", text)
         self.assertNotIn("kept what you wrote", said)
 
+    def test_a_new_compile_is_added_beside_the_notes(self):
+        rc = self._script()
+        with tempfile.TemporaryDirectory() as td:
+            run = self._run_dir(td)
+            self._card(rc, run)
+            card = run / "RUN-CARD.md"
+            card.write_text(card.read_text(encoding="utf-8").replace(
+                rc.QUESTIONS["compile"][0][0], "Model: Muse."), encoding="utf-8")
+            with redirect_stdout(io.StringIO()):
+                cli.main(["--framework", str(ROOT), "read", "--quick", "--specimen",
+                          str(run / "specimen.txt"), "--out", str(run / "read-quick")])
+            text, said = self._card(rc, run)
+            self.assertIn("added a section for: read-quick", said)
+            first, second = text.split("## read-quick")
+            self.assertIn("Model: Muse.", first)
+            self.assertNotIn("TODO Model", first)
+            self.assertIn("TODO Model", second)
+            self.assertEqual(text.count("## Specimen"), 1)
+            again, said = self._card(rc, run)
+            self.assertEqual(again, text)
+            self.assertNotIn("added a section", said)
+
+    def test_force_is_accepted_and_changes_nothing(self):
+        """Updating keeps everything, so the flag guards nothing. Old commands carry it."""
+        rc = self._script()
+        with tempfile.TemporaryDirectory() as td:
+            run = self._run_dir(td)
+            self._card(rc, run)
+            plain, _ = self._card(rc, run)
+            forced, _ = self._card(rc, run, "--force")
+            self.assertEqual(plain, forced)
+            self.assertIn("| Card rebuilt |", plain)
+
+    def test_the_card_script_takes_the_names_dr_takes(self):
+        rc = self._script()
+        with tempfile.TemporaryDirectory() as td:
+            made = self._run_dir(td)
+            run = Path(td) / "2020-01-01-swan"
+            made.rename(run)
+            for name in ("swan", run.name, str(run)):
+                with self.subTest(name=name), redirect_stdout(io.StringIO()):
+                    self.assertEqual(rc.main([name, "--runs-dir", td]), 0)
+            with redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(rc.main(["nope", "--runs-dir", td]), 2)
+            self.assertIn("no run named nope", err.getvalue())
+
+    def test_a_run_wins_over_a_directory_of_the_same_name(self):
+        with tempfile.TemporaryDirectory() as td:
+            run = Path(td) / "2020-01-01-tests"
+            run.mkdir()
+            self.assertTrue((ROOT / "tests").is_dir())
+            self.assertEqual(existing_run("tests", Path(td)), run)
+
     def test_the_first_date_and_commit_are_kept(self):
         rc, text, _ = self._rebuilt(lambda t: "\n".join(
             "| Date | 2020-01-01 |" if x.startswith("| Date") else x for x in t.split("\n")))
@@ -1606,10 +1708,10 @@ class RunCardTypedCommandTests(unittest.TestCase):
                           "--specimen", str(spec)])
             run = next(Path(td).glob("*-x"))
             stub = (run / "RUN-CARD.md").read_text(encoding="utf-8")
-            text, said = self._card(rc, run, "--force")
+            text, said = self._card(rc, run)
             self.assertNotIn("kept what you wrote", said, "the stub's own text was taken for notes")
             (run / "RUN-CARD.md").write_text(stub + "\nran it on Muse\n", encoding="utf-8")
-            text, said = self._card(rc, run, "--force")
+            text, said = self._card(rc, run)
             self.assertIn("ran it on Muse", text)
 
     def test_with_nothing_recorded_the_placeholder_stays(self):

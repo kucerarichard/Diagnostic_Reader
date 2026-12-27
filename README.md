@@ -40,7 +40,7 @@ Limits. The apparatus has no retrieval: it reads the specimen you supply, as `--
 Run everything from the repository root with `python -m dr`. Python 3.9 or later; on Windows, `py -3` stands in for `python` when it isn't on the path. The three commands that prove an install:
 
 ```
-python -m unittest discover -s tests          177 tests, OK (the compiler's own tests; the regression cases are regression/tests/)
+python -m unittest discover -s tests          186 tests, OK (the compiler's own tests; the regression cases are regression/tests/)
 python -m dr lint                             0 errors; the six warnings are the Registry Gaps below
 python -m dr list tests                       fourteen regression cases
 ```
@@ -96,10 +96,10 @@ python -m dr inspect poem.txt                                what the compiler w
 python -m dr read --run swan --specimen poem.txt             compile a prompt
                                                              upload it; save the reply as output.md
 python -m dr verify runs/.../read/output.md --run runs/...   what the reading did with the poem
-python tools/run-card.py runs/2026-11-29-swan --force        gather it all onto one card
+python tools/run-card.py swan                                gather it all onto one card
 ```
 
-Nothing in that sequence asks you to copy a command down. The compile writes what you typed to `command.txt` beside its manifest, quoting rebuilt so it pastes back, and the run card picks it up from there. Re-run the last command with `--force` after any compile and the card stays current, with your notes kept; it covers every compile in the run, so three variants come back as three commands, each with its own hashes.
+Nothing in that sequence asks you to copy a command down. The compile writes what you typed to `command.txt` beside its manifest, quoting rebuilt so it pastes back, and the run card picks it up from there. Re-run the last command after any compile and the card stays current, with your notes kept; it covers every compile in the run, so three variants come back as three commands, each with its own hashes.
 
 The two that are yours are the paste and the reading of what comes back. Neither is automated here and neither will be: the first needs a model you choose, and the second is the thing the apparatus exists to let you do.
 
@@ -109,7 +109,7 @@ Run a second reading of the same poem under different voices with `--label`, or 
 
 ### The run card
 
-`python tools/run-card.py runs/2026-11-29-swan --force` fills in the hashes, files, and commands. It leaves six questions, each on a line starting with TODO. There is no required format. Type over the line, and write `none` where there's nothing to say. Made-up answers, to show the size of thing that's wanted:
+`python tools/run-card.py swan` fills in the hashes, files, and commands. It leaves six questions, each on a line starting with TODO. There is no required format. Type over the line, and write `none` where there's nothing to say. Made-up answers, to show the size of thing that's wanted:
 
 ```text
 Model: Muse. I uploaded prompt.md in a chat.
@@ -139,6 +139,16 @@ runs/2026-11-29-swan/
   read-pair/            prompt.md, output.md                  from --label pair --triangulate --voices ASSAY PLUMB
 ```
 
+`--run` takes the short name, the folder name, or the path, in `verify` as well as in a compile. `tools/run-card.py` takes the same three:
+
+```
+python -m dr read --run swan --label all --all
+python -m dr read --run 2026-11-29-swan --label all --all
+python -m dr read --run runs/2026-11-29-swan --label all --all
+```
+
+If two runs share a short name, it finds the newest; use the folder name to reach the older one.
+
 A compile into a subdirectory that already holds a prompt is refused:
 
 | Command | Result |
@@ -155,7 +165,14 @@ A compile into a subdirectory that already holds a prompt is refused:
 python -m dr verify runs/2026-11-29-swan/read/output2.md --run runs/2026-11-29-swan
 ```
 
-After a new compile, `python tools/run-card.py runs/2026-11-29-swan --force` rebuilds the card to include it and keeps your notes.
+After a new compile, update the card. The new compile gets a section and your notes stay.
+
+```
+$ python tools/run-card.py swan
+previous card kept at runs/2026-11-29-swan/RUN-CARD.prev.md
+added a section for: read-all
+kept what you wrote under: read
+```
 
 ### Coming back
 
@@ -275,7 +292,7 @@ runs/2026-11-29-apple-picking/
   read-vise/
 ```
 
-The specimen is written once and reused, so only the first command needs `--specimen`. A run is found by its name rather than its date, so a command issued next week lands in the same directory. `--label` puts a second compile of the same task beside the first instead of over it.
+The specimen is written once and reused, so only the first command needs `--specimen`. A run is found by its name rather than its date, so a command issued next week lands in the same directory. The dated folder name and the path work too. `--label` puts a second compile of the same task beside the first instead of over it.
 
 Paste a small specimen straight in rather than making a file for it:
 

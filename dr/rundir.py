@@ -73,6 +73,45 @@ def locate(slug: str, root: Path, today: Optional[str] = None) -> tuple:
     return root / f"{today or date.today().isoformat()}-{slug}", True
 
 
+def find_run(name: str, root: Path, today: Optional[str] = None) -> tuple:
+    """The run a `--run` value names: `swan`, `2026-11-29-swan`, or `runs/2026-11-29-swan`.
+
+    A short name finds the newest run with that slug. A dated name means that folder and no
+    other, which is how to reach the older of two runs that share a slug. A path is the
+    folder it points to, and has to sit under `root`, where the command would write.
+    """
+    if "/" in name or os.sep in name:
+        path = Path(name)
+        if path.parent.resolve() == root.resolve():
+            name = path.name
+        elif path.is_dir():
+            raise RunDirError(f"{path} is not directly under {root}. Pass --runs-dir "
+                              f"{path.parent.as_posix()} to work there.")
+    slug = slugify(name)
+    if DATED_RE.match(slug):
+        path = root / name if (root / name).is_dir() else root / slug
+        return path, not path.is_dir()
+    return locate(slug, root, today)
+
+
+def existing_run(name: str, root: Path) -> Path:
+    """An existing run by any of the names find_run takes, or any directory by its path.
+
+    For the commands that only read a run. The run is looked for first, so a run called
+    `tests` is not taken for the directory of that name in the repository root.
+    """
+    problem = f"no run named {name} under {root}"
+    try:
+        path, missing = find_run(name, root)
+        if not missing:
+            return path
+    except RunDirError as exc:
+        problem = str(exc)
+    if Path(name).is_dir():
+        return Path(name)
+    raise RunDirError(problem)
+
+
 def subdir_for(task: str, label: Optional[str]) -> str:
     return f"{task}-{slugify(label)}" if label else task
 
@@ -205,8 +244,7 @@ def prepare(name: str, task: str, label: Optional[str], root: Path,
     because replacing one invalidates every compile in the run that is pinned to it, and
     that is the worse of the two things this guards against.
     """
-    slug = slugify(name)
-    run_dir, creating = locate(slug, root)
+    run_dir, creating = find_run(name, root)
     out = run_dir / subdir_for(task, label)
 
     bodies, paths = None, existing_specimens(run_dir)
@@ -376,7 +414,7 @@ def card_stub(run: Run) -> Optional[Path]:
         f"# Run card: {run.dir.name}\n\n"
         "Started by `dr --run`. Fill it from the manifests once the compiles are done:\n\n"
         "```\n"
-        f"python tools/run-card.py {run.dir.as_posix()} --force\n"
+        f"python tools/run-card.py {run.dir.as_posix()}\n"
         "```\n\n"
         "That reconstructs the conditions, and picks up the command you typed from the\n"
         "command.txt each compile leaves beside its manifest. What it cannot reconstruct,\n"

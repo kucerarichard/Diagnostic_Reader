@@ -10,8 +10,11 @@ the repository state, which model executed the prompt, and what that model was t
 the prompt. Suite section 5 asks for those. This writes them into a RUN-CARD.md beside the
 manifests, filling what it can read and leaving the rest as marked blanks for the operator.
 
-    python tools/run-card.py runs/2026-11-28-my-run
-    python tools/run-card.py runs/2026-11-28-my-run --force
+    python tools/run-card.py my-run
+
+The run is named the way `dr --run` names it: by short name, dated folder name, or path.
+Run it again after each compile: it adds a section for each one the card doesn't have and
+keeps the operator's notes.
 
 A run directory holds one subdirectory per task, each with a build-manifest.json. Blanks are
 written as TODO lines; a card with TODO left in it is an incomplete record, not a finished
@@ -22,7 +25,7 @@ compiles the same prompt from the specimens on disk. The typed command is the on
 operator ran, which may have read a source file, split it, and written the cards; `dr`
 records it at compile time in command.txt beside the manifest, and this reads it from
 there. A run compiled before that existed leaves the block to be filled by hand, and
-regenerating with --force carries a hand-filled block forward.
+regenerating carries a hand-filled block forward.
 
 Regenerating also keeps the operator's notes, in whatever form they were written: text in
 place of a TODO line, beside one, between the tables, or under a heading the script does
@@ -39,6 +42,9 @@ import subprocess
 import sys
 from datetime import date
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from dr.rundir import RunDirError, existing_run  # noqa: E402
 
 
 def git(*args, default="unknown"):
@@ -369,15 +375,18 @@ def command_for(task: str, m: dict, out: str = "") -> str:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("run_dir", type=Path)
-    ap.add_argument("--force", action="store_true", help="overwrite an existing card")
+    ap.add_argument("run_dir", metavar="RUN", help="a run, by short name, dated folder name, or path")
+    ap.add_argument("--runs-dir", type=Path, default=Path("runs"), help="where runs live (default runs)")
+    ap.add_argument("--force", action="store_true",
+                    help="no longer needed; an existing card is updated without it. Accepted so old "
+                         "commands still run")
     a = ap.parse_args(argv)
 
-    if not a.run_dir.is_dir():
-        print(f"ERROR: no such directory: {a.run_dir}", file=sys.stderr); return 2
+    try:
+        a.run_dir = existing_run(a.run_dir, a.runs_dir)
+    except RunDirError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr); return 2
     card = a.run_dir / "RUN-CARD.md"
-    if card.exists() and not a.force:
-        print(f"ERROR: {card} exists; pass --force to rebuild it and keep what you wrote", file=sys.stderr); return 2
     carried = typed_commands(card) if card.exists() else {}
     old = {}
     for heading, lines in split_sections(card.read_text(encoding="utf-8-sig") if card.exists() else ""):
@@ -387,9 +396,12 @@ def main(argv=None) -> int:
     if not found:
         print(f"ERROR: no */build-manifest.json under {a.run_dir}", file=sys.stderr); return 2
 
-    kept = []
+    kept, added = [], []
+    updating = "Environment" in old             # False for a new card and for the stub
 
     def add(heading: str, kind: str, written: list) -> None:
+        if kind == "compile" and updating and heading not in old:
+            added.append(heading)
         lines, hand = with_notes(kind, written, old.pop(heading, None))
         L.extend([f"## {heading}", ""] + lines)
         if hand:
@@ -406,7 +418,7 @@ def main(argv=None) -> int:
             f"| Repository | {commit} |",
             f"| Working tree | {'clean' if not git('status','--porcelain',default='') else 'DIRTY at compile time'} |",
             f"| Compiler | dr {found[0][1].get('generator_version','?')} |"]
-    if "Environment" in old:
+    if updating:
         # The first card was written nearest the compile, so its date and commit are the
         # record of the run. Today's are only when the card was rebuilt.
         first = {row_label(x): x for x in old["Environment"] if x.startswith("|")}
@@ -470,6 +482,8 @@ def main(argv=None) -> int:
         print(f"previous card kept at {prev}")
     card.write_text("\n".join(L), encoding="utf-8", newline="\n")
     todos = sum(1 for line in L if line.lstrip().startswith("TODO"))
+    if added:
+        print(f"added a section for: {', '.join(added)}")
     if kept:
         print(f"kept what you wrote under: {', '.join(kept)}")
     if recorded:

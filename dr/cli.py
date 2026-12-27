@@ -26,7 +26,7 @@ from .regress import RegressionError, compile_cases
 from .regress import write as write_regression
 from .registry import Registry, RegistryError, load_registry
 from .rundir import (CARD_KEYS, COMMAND_FILE, RunDirError, card_header, card_stub,
-                     compiles_in, record_command,
+                     compiles_in, existing_run, record_command,
                      prepare, split_specimens, surveys)
 from .request import ALL, Request, normalize, render_request_line
 from .resolve import DEFAULT_CHARS_PER_TOKEN, LoadPlan, ResolveError, resolve
@@ -92,7 +92,8 @@ def add_shared_compile(p: argparse.ArgumentParser) -> None:
                    help="split the prompt into parts under this many characters, at file boundaries")
     g.add_argument("--out", type=Path, default=None, help="output directory (default compiled-run, or the run's subdirectory with --run)")
     g.add_argument("--run", metavar="NAME",
-                   help="use the run-directory convention: runs/<date>-<name>/ holding the "
+                   help="a short name, a dated folder name, or its path. Uses the "
+                        "run-directory convention: runs/<date>-<name>/ holding the "
                         "canonical specimen and one subdirectory per compile. Found by name, not "
                         "date, so later commands land in the same run and reuse its specimen")
     g.add_argument("--label", metavar="NAME",
@@ -222,7 +223,9 @@ def build_parser() -> argparse.ArgumentParser:
     ver = sub.add_parser("verify", help="what a finished reading did with its specimen")
     add_global(ver, top=False)
     ver.add_argument("output", type=Path, help="the model's reply, saved to a file")
-    ver.add_argument("--run", type=Path, help="a run directory; its specimens are used")
+    ver.add_argument("--run", metavar="NAME",
+                     help="a run, by short name, dated folder name, or path; its specimens are used")
+    ver.add_argument("--runs-dir", type=Path, default=Path("runs"), help="where runs live (default runs)")
     ver.add_argument("--specimen", type=Path, action="append", default=[], metavar="FILE")
 
     rn = sub.add_parser("runs", help="every run on disk and where each one was left off")
@@ -798,11 +801,13 @@ def do_verify(a: argparse.Namespace, reg: Registry) -> int:
         return 2
     specimens = list(a.specimen)
     if a.run:
-        if not a.run.is_dir():
-            print(f"ERROR: no such directory: {a.run}", file=sys.stderr)
+        try:
+            run = existing_run(a.run, a.runs_dir)
+        except RunDirError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
             return 2
-        one = a.run / "specimen.txt"
-        specimens += [one] if one.is_file() else sorted(a.run.glob("specimen-*.txt"))
+        one = run / "specimen.txt"
+        specimens += [one] if one.is_file() else sorted(run.glob("specimen-*.txt"))
     if not specimens:
         print("ERROR: give --run DIR or one or more --specimen FILE", file=sys.stderr)
         return 2

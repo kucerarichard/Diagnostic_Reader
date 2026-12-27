@@ -104,6 +104,10 @@ That gives `workshop/` and `read-vise/` beside `read/`, one run directory holdin
 compile of the one specimen. `--label` is what puts a second compile of the same task beside
 the first rather than on top of it.
 
+`--run` takes a slug (`couriers`), a dated folder name (`2026-11-29-couriers`), or the path
+to the folder. A dated name means that folder only, which is how to reach the older of two
+runs with one slug. A path outside `--runs-dir` is refused.
+
 A run is found by its slug, not its date, so a command issued days later lands in the same
 directory. `--runs-dir` moves the root from `runs`. `python -m dr runs` lists what is under
 that root and where each one stopped, which is the command for a return after a long gap.
@@ -167,7 +171,7 @@ the extra step only when one piece will not go.
 ### After a compile
 
 ```
-python tools/run-card.py runs/2026-11-29-beauty --force
+python tools/run-card.py beauty
 ```
 
 `--run` leaves a stub `RUN-CARD.md` when it makes the directory. This fills it from the
@@ -192,7 +196,7 @@ specimens already in the run, so a command that split a source file and wrote th
 comes back shorter than it went in: `--split-on` and the card flags are absent because
 their work is already on disk. The **as typed** block is yours to paste into, and it is
 the one you will go looking for, because it is the one that rebuilds the run from the
-source. `--force` carries a filled block forward, and keeps the whole previous card at
+source. An update carries a filled block forward, and keeps the whole previous card at
 `RUN-CARD.prev.md`. Notes are carried too, in any format and anywhere on the card, along with
 the original date and commit; only a block of TODO lines nobody touched is rewritten.
 
@@ -206,7 +210,7 @@ python -m dr read --sidecar --voices ASSAY --vise --spine ASSAY --specimen .../s
 python -m dr workshop --voices TARE --specimen .../specimen.txt --out .../workshop
 ```
 
-Re-run it with `--force` after each compile and one card stays current for the whole run. It
+Re-run it after each compile and one card stays current for the whole run. It
 reads manifests only, so saving a reading beside the prompt does not change what it reports.
 What it cannot know is which model you pasted into and what you told it, which are the TODO
 lines it leaves.
@@ -585,7 +589,7 @@ G         Pragmatic and Ethical Devices         22
 python -m unittest discover -s tests
 ```
 
-177 tests, standard library only, under five seconds. They read the framework files in the repository root, so counts and load sets pinned in them move when the bundle does; that is the point.
+186 tests, standard library only, under five seconds. They read the framework files in the repository root, so counts and load sets pinned in them move when the bundle does; that is the point.
 
 | Group | Pins |
 |---|---|

@@ -11,9 +11,12 @@ None of them calls a model. The regression harness has its own in `regression/to
 ## run-card.py
 
 ```
-python tools/run-card.py runs/2026-11-28-my-run
-python tools/run-card.py runs/2026-11-28-my-run --force
+python tools/run-card.py my-run
 ```
+
+The run goes by short name, dated folder name, or path, as with `dr --run`. On a
+card that exists, it adds a section for each new compile and keeps your notes. `--force`
+used to be required for that; it is still accepted and does nothing.
 
 `build-manifest.json` records the condition and nothing about the run. That is deliberate:
 it carries no timestamp so that identical inputs produce an identical manifest. What it
@@ -71,7 +74,7 @@ rebuild the run from the source.
 
 The typed one is what you will search for in six months, and the shell history is not
 where it will be. A run compiled before `command.txt` existed has an empty block to fill
-by hand; `--force` carries a hand-filled block forward to the new card, so re-running the
+by hand; an update carries a hand-filled block forward to the new card, so re-running the
 script after each compile costs nothing either way. Notes are carried the
 same way, in any format and anywhere on the card, and so are the original date and commit.
 Only a block of TODO lines nobody touched is rewritten. The previous card is also kept at
