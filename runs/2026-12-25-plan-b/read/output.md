@@ -1,3 +1,5 @@
+```text
+
 Loading report
 
 Load set as supplied: hollow boot 0.24, kernel 0.3.20, voice-designation layer 0.7, extended device inventory 0.5, ASSAY module 0.3.1, PLUMB module 0.3.1, VISE style mode 0.3.1. Full Monty State: absent.
@@ -137,3 +139,5 @@ VISE verdict, ASSAY spine:
 The poem, which begins by putting the speaker’s own head at risk and then files a Baltic displacement, a Vilna cell, a prodded elephant, a surveillance tape, a copper torc turned wire, a zapped rider and a misheard port of arrival under one immaculate system of slant rhyme and handed-on nouns, is not the tour de force its reception can safely admire but a mishearing that has learned deportment, live in the way pitchfork answers pedestal and Cork answers New York and the closing book answers the opening head, overdubbed only where the opening goods in section two could be swapped without forcing another line to change, and still guilty of the balance it confesses because the bodies that paid for the chain remain under the floor while the speaker, having named his elevation, keeps it; that is the reassignment, from playful erudition to an ethics of technique that knows exactly where it stands and stands there anyway.
 
 Balanced.
+
+```

@@ -1,3 +1,5 @@
+```text
+
 Loading report
 
 Load set as supplied: hollow boot 0.24, kernel 0.3.20, voice-designation layer 0.7, extended device inventory 0.5, confinement inventory 0.17, speaker dials 0.3, TARE module 0.3.1, JIG workshop mode 0.7.4. Full Monty State: absent.
@@ -230,3 +232,5 @@ What is the poem honest enough to say, and where is it still pretending to be a 
 13. Feedback Bridge
 
 Absent. The specimen was not posted where a peer will answer, and it is not your draft.
+
+```
