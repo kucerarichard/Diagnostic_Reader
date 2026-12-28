@@ -1,0 +1,1 @@
+python -m dr workshop --run plan-b --voices TARE --label rewrites --dial-trial --rewrites
