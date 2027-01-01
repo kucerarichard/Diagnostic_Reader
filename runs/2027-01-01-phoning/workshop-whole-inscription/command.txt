@@ -1,0 +1,3 @@
+python -m dr workshop --run phoning --label whole-inscription --rewrite-whole --rewrite-under "found inscription" --no-dial-trials --force
+
+Followup Prompt: redo section 1, and put the inscription on something that belongs to the phone, such as a do-not-call notice, instead of the picture house

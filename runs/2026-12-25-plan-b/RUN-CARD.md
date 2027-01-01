@@ -13,7 +13,7 @@ own words, in any format; `none` is an answer. Rebuilding the card keeps what yo
 | Repository | commit `c7a460a` |
 | Working tree | DIRTY at compile time |
 | Compiler | dr 0.2.0 |
-| Card rebuilt | 2026-12-28, commit `35ea94a` |
+| Card rebuilt | 2027-01-01, commit `d16ead1` |
 
 ## read
 
@@ -71,9 +71,7 @@ python -m dr workshop --voices TARE --rewrites --dial-trial --specimen runs/2026
 
 | | |
 |---|---|
-| Request line | `workshop this specimen
-confinement rewrites
-dial trial` |
+| Request line | `workshop this specimen`<br>`confinement rewrites`<br>`dial trial` |
 | Framework | `.` |
 | Files | 8 |
 | Characters | 1,606,340 |

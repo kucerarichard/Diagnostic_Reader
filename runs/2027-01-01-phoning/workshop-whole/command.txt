@@ -1,0 +1,1 @@
+python -m dr workshop --run phoning --voices TARE --rewrite-whole --label whole --specimen specimen.txt --no-dial-trials

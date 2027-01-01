@@ -1,0 +1,170 @@
+{
+  "chars_per_token": 4.0,
+  "excluded": [],
+  "files": [
+    {
+      "name": "0-poetics-boot-hollow-v0_25.md",
+      "reasons": [
+        "entry point"
+      ],
+      "sha256": "279a8cebceb43ae2258fd1a0707fcafb4725ab112c1e07ebbdbf6e523b1cc063",
+      "size": 25142,
+      "stem": "0-poetics-boot-hollow",
+      "step": 0,
+      "version": "0.25"
+    },
+    {
+      "name": "0a-portable-poetics-kernel-v0_3_21.md",
+      "reasons": [
+        "task Workshop"
+      ],
+      "sha256": "862c57416af82d5fe0c829a1f032cc0fdde0f1b8335897ba82351fad5610243b",
+      "size": 131713,
+      "stem": "0a-portable-poetics-kernel",
+      "step": 1,
+      "version": "0.3.21"
+    },
+    {
+      "name": "0c-voice-designations-v0_8.md",
+      "reasons": [
+        "task Workshop"
+      ],
+      "sha256": "a1532be2efb3803eeea2c6210a0d44843a48d0b625765c08104a6e1c6107e2eb",
+      "size": 21980,
+      "stem": "0c-voice-designations",
+      "step": 2,
+      "version": "0.8"
+    },
+    {
+      "name": "7-device-inventory-extended-v0_5.md",
+      "reasons": [
+        "task Workshop"
+      ],
+      "sha256": "ccb0c2ba2c824cbbc8d09f6e322da607114d838f3727b1311a4aae2e73e785fb",
+      "size": 84005,
+      "stem": "7-device-inventory-extended",
+      "step": 4,
+      "version": "0.5"
+    },
+    {
+      "name": "12-confinement-inventory-v0_17.md",
+      "reasons": [
+        "task Workshop"
+      ],
+      "sha256": "e73f4e830a312dffea40405b1328103e9ce455bdbcee771980f4190bc3a2820b",
+      "size": 452466,
+      "stem": "12-confinement-inventory",
+      "step": 4,
+      "version": "0.17"
+    },
+    {
+      "name": "3-kowit-voice-module-v0_3_1.md",
+      "reasons": [
+        "task Workshop",
+        "voice TARE"
+      ],
+      "sha256": "4aaed5c08b8ef5f0fd5ea58fc6648660460d79973e71766765e6b7c51a4b30c4",
+      "size": 188645,
+      "stem": "3-kowit-voice-module",
+      "step": 5,
+      "version": "0.3.1"
+    },
+    {
+      "name": "3a-workshop-v0_7_5.md",
+      "reasons": [
+        "task Workshop",
+        "JIG workshop"
+      ],
+      "sha256": "b71e5f963da9985358a954c9a2e234463412ae410469e9412f935dc1fbc8c72a",
+      "size": 662168,
+      "stem": "3a-workshop",
+      "step": 6,
+      "version": "0.7.5"
+    }
+  ],
+  "framework_bytes": 1566119,
+  "full_monty_state": "absent",
+  "generator": "dr",
+  "generator_version": "0.2.0",
+  "max_tokens": null,
+  "parts": [
+    {
+      "chars": 1560866,
+      "name": "prompt.md",
+      "sha256": "fcc924c6d80ff715877ee61b1520b515010a041dcb9fd6ceef514b1adfd83a69"
+    }
+  ],
+  "plugins": [],
+  "prompt_chars": 1560866,
+  "request": {
+    "account": false,
+    "account_path": null,
+    "all_voices": false,
+    "ars_poetica": false,
+    "ask": null,
+    "author": null,
+    "battery": false,
+    "blind": null,
+    "contrast_at": null,
+    "copyright": null,
+    "corpus": [],
+    "counter_voices": [],
+    "date": null,
+    "dial_trial": null,
+    "edition": null,
+    "exclude": [],
+    "extensions": [],
+    "feedback_bridge": false,
+    "found_by": null,
+    "hermetic": false,
+    "include": [],
+    "kind": "poem",
+    "no_boot": false,
+    "no_dial_trials": true,
+    "plugins": [],
+    "provenance": null,
+    "rewrite_at": [],
+    "rewrite_under": [],
+    "rewrite_whole": true,
+    "rewrites": null,
+    "scan_category": null,
+    "scan_devices": [],
+    "scan_or": false,
+    "scan_source": null,
+    "specimens": [
+      "runs\\2027-01-01-phoning\\specimen.txt"
+    ],
+    "spine": null,
+    "task": "workshop",
+    "title": null,
+    "unit": "line",
+    "verdict": null,
+    "vise": false,
+    "voices": [
+      "TARE"
+    ],
+    "withhold": []
+  },
+  "request_line": "workshop this specimen\nno dial trials\nrewrite the whole poem, one section at a time",
+  "snapshot": ".",
+  "snapshot_sha256": null,
+  "specimens": [
+    {
+      "meta": {
+        "author": "Charles Bukowski",
+        "copyright": "in copyright",
+        "kind": "poem",
+        "provenance": "published in unknown",
+        "title": "the women of the past keep phoning.",
+        "unit": "line"
+      },
+      "path": "runs\\2027-01-01-phoning\\specimen.txt",
+      "role": "specimen",
+      "sha256": "ed69051405ebd1cc5a7dbb5a6759a507b7372247865f06d294e5f9080ead51f2"
+    }
+  ],
+  "task": "Workshop",
+  "token_estimate": 390216,
+  "warnings": [],
+  "withheld": []
+}
