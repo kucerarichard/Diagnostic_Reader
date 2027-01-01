@@ -1,6 +1,8 @@
 # VOICE DESIGNATION LAYER
 
-Version: 0.7
+Version: 0.8
+
+Revision 0.8: admits the kernel's Blind Reading, at 0.3.21, as the one case where a reading does not name its specimen, because the operator has withheld the name. The masking is the operator's and is marked on the card, so the rule against an apparatus that masks its specimens stands. No change to the designation set, the leak tiers, or the collision rule.
 
 Revision 0.7: points to the confinement catalog's Section F for the case of a specimen reprinted inside a calibration corpus, which this layer does not cover and the catalog does, from its v0.15 including entries that predate the corpus's adoption. Occasioned by `14-attridge-staten-extraction`, whose source reads a specimen already in the catalog. The pointer closes the boot's Outstanding item on the gap. No change to the designation set, the leak tiers, the collision rule, or the take-versus-specimen distinction.
 
@@ -89,7 +91,7 @@ The distinction the policy turns on, and the one most easily lost.
 
 A **calibration source** supplies a register. A **specimen source** wrote the thing being read.
 
-Specimen attribution is untouched and must stay. A reading that cannot say which poem it is reading, by whom, in what year, is not a reading. Every provenance field, every located quote, every reception fact keeps its names.
+Specimen attribution is untouched and must stay. A reading that cannot say which poem it is reading, by whom, in what year, is not a reading. Every provenance field, every located quote, every reception fact keeps its names. An operator can withhold them for one reading, under the kernel's Blind Reading, and the card then says so.
 
 Only calibration identity is masked. The apparatus says what the poem is and who wrote it, and renders the verdict as ASSAY.
 
@@ -175,7 +177,7 @@ Correction: the designation is bound to the slot in the registry. Check the slot
 
 Output hygiene spreads from calibration identity to specimen identity, and the apparatus starts declining to name the poet whose poem it is reading.
 
-Correction: specimen attribution is not governed by this file. A reading that will not name its specimen has failed a different and more serious rule.
+Correction: specimen attribution is not governed by this file. A reading that will not name its specimen has failed a different and more serious rule. A card marked `withheld by the operator` is not this failure; the kernel's Blind Reading governs it.
 
 ### Collision Disclosure
 

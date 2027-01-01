@@ -333,8 +333,12 @@ def command_for(task: str, m: dict, out: str = "") -> str:
         parts += ["--rewrite-at", quoted(c)]
     if r.get("no_dial_trials"):
         parts.append("--no-dial-trials")
+    if r.get("rewrite_whole"):
+        parts.append("--rewrite-whole")
     if r.get("contrast_at"):
         parts += ["--contrast-at", quoted(r["contrast_at"])]
+    if r.get("blind"):
+        parts += ["--blind"] + (["all"] if r["blind"] == "all" else [])
 
     for sp in m.get("specimens", []):
         if sp.get("role") == "specimen" or "role" not in sp:

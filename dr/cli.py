@@ -20,7 +20,7 @@ from typing import List, Optional
 from . import __version__
 from .catalog import (categories, confinements, devices, dials, directives, filter_confinements,
                       find_device, regression_tests)
-from .compile import CompileError, Specimen, build, load_specimen, write, read_text_file
+from .compile import CompileError, Specimen, blind_leaks, blind_leaks_in_files, build, load_specimen, write, read_text_file
 from .lint import lint
 from .regress import RegressionError, compile_cases
 from .regress import write as write_regression
@@ -28,7 +28,7 @@ from .registry import Registry, RegistryError, load_registry
 from .rundir import (CARD_KEYS, COMMAND_FILE, RunDirError, card_header, card_stub,
                      compiles_in, existing_run, record_command,
                      prepare, split_specimens, surveys)
-from .request import ALL, Request, normalize, render_request_line
+from .request import ALL, Request, collision_warnings, normalize, render_request_line
 from .resolve import DEFAULT_CHARS_PER_TOKEN, LoadPlan, ResolveError, resolve
 from .snapshot import Snapshot, SnapshotError, load_snapshot
 
@@ -71,6 +71,9 @@ def add_shared_compile(p: argparse.ArgumentParser) -> None:
     g.add_argument("--copyright", help="source status: the user's / in copyright / public domain / "
                                           "unknown. A pasted notice reads as in copyright")
     g.add_argument("--found-by", help="for found text: the user / named third party / a named procedure")
+    g.add_argument("--blind", nargs="?", const="card", default=None, choices=["all"], metavar="all",
+                   help="withhold the author, provenance, date and edition from the prompt; "
+                        "'--blind all' withholds the title too. The saved specimen keeps its real card")
 
     g = p.add_argument_group("modules")
     g.add_argument("--extensions", nargs="+", default=[], metavar="EXT",
@@ -160,6 +163,9 @@ def add_workshop(p: argparse.ArgumentParser) -> None:
     d.add_argument("--no-dial-trials", action="store_true")
     p.add_argument("--rewrite-at", action="append", default=[], metavar="DIAL:SETTING",
                    help="e.g. 'diction altitude:high' (loads 13)")
+    p.add_argument("--rewrite-whole", action="store_true",
+                   help="hold one trial through the whole poem, one section at a time; takes one "
+                        "--rewrite-under, --rewrite-at or --dial-trial, or the model picks a confinement")
     p.add_argument("--contrast-at", metavar="DEVICE", help="Function Bay named contrast trial")
     p.add_argument("--feedback-bridge", action="store_true", help="section 13, what one peer can say in the thread")
     add_shared_compile(p)
@@ -286,7 +292,8 @@ def request_from_args(cmd: str, a: argparse.Namespace) -> Request:
                       rewrites=True if a.rewrites else (False if a.no_rewrites else None),
                       rewrite_under=a.rewrite_under, ars_poetica=a.ars_poetica,
                       dial_trial=a.dial_trial, rewrite_at=a.rewrite_at, no_dial_trials=a.no_dial_trials,
-                      contrast_at=a.contrast_at, feedback_bridge=a.feedback_bridge)
+                      contrast_at=a.contrast_at, feedback_bridge=a.feedback_bridge,
+                      rewrite_whole=a.rewrite_whole)
     elif cmd == "scan":
         req = Request(task="scan", scan_source=a.source, scan_category=a.category,
                       scan_devices=a.devices, scan_or=a.scan_or, corpus=[str(c) for c in a.corpus])
@@ -297,6 +304,7 @@ def request_from_args(cmd: str, a: argparse.Namespace) -> Request:
     req.specimens = [str(x) for x in a.specimen]
     req.title, req.author, req.date, req.edition = a.title, a.author, a.date, a.edition
     req.provenance, req.copyright, req.found_by = a.provenance, a.copyright, a.found_by
+    req.blind = a.blind
     req.extensions = list(a.extensions)
     if a.slot_registry:
         req.extensions.append("slot-registry")
@@ -567,6 +575,12 @@ def _main(argv: Optional[List[str]]) -> int:
                 setattr(req, field, None)
             out_dir = a.out or run.out
         specimens = load_specimens(req)
+        # What the specimens' own cards and text say, which the plan was made without.
+        for sp in (s for s in specimens if s.role == "specimen"):
+            for w in (collision_warnings(req, reg, sp.meta.get("author")) + blind_leaks(sp, req)
+                      + blind_leaks_in_files(sp, req, plan, snap)):
+                if w not in plan.warnings:
+                    plan.warnings.append(w)
         b = build(plan, reg, snap, specimens, part_size=a.part_size)
         written = write(b, out_dir)
     except (CompileError, OSError, RunDirError) as exc:
@@ -608,6 +622,9 @@ def _main(argv: Optional[List[str]]) -> int:
             print(f"  compiles: {', '.join(done)}" if done else "")
             if stub:
                 print(f"  started {stub.name}; fill it with tools/run-card.py")
+        if req.blind:
+            print("Blind: prompt.md withholds the card's author" + (" and title" if req.blind == "all" else "")
+                  + "; the saved specimen and the manifest don't, so give the model prompt.md alone")
         print(f"Request line: {plan.request_line.splitlines()[0]}" + (" ..." if "\n" in plan.request_line else ""))
         print(f"~{m['token_estimate']:,} tokens at {m['chars_per_token']:g} chars/token; "
               f"{len(m['files'])} framework files; Full Monty State {m['full_monty_state']}")

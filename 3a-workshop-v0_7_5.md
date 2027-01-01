@@ -1,8 +1,8 @@
 # JIG WORKSHOP MODE
 
-Version: 0.7.4
+Version: 0.7.5
 Module type: source-bearing workshop mode
-Kernel requirement: Portable Poetics Kernel v0.3.20 for the take in the Workshop Verdict and the retake route; v0.3.19 for the lyric kind and the bar unit on the card; v0.3.17 for Found Text Compatibility, the Poetics Scan, and the unit address forms; v0.3.16 for Speaker Dial Compatibility and the trial-text exemption; v0.3.14 for every section except dial trials and found text
+Kernel requirement: Portable Poetics Kernel v0.3.21 for a card the operator has withheld; v0.3.20 for the take in the Workshop Verdict and the retake route; v0.3.19 for the lyric kind and the bar unit on the card; v0.3.17 for Found Text Compatibility, the Poetics Scan, and the unit address forms; v0.3.16 for Speaker Dial Compatibility and the trial-text exemption; v0.3.14 for every section except dial trials and found text
 Voice module requirement: the TARE voice module, v0.3.1 or later, preferred
 Private-core requirement: none
 Optional full-monty enhancement: yes
@@ -11,6 +11,8 @@ Required catalog extension for one section: `12-confinement-inventory`. Confinem
 Optional catalog extension: `13-speaker-dials`, for dial trials, dial overlays, the Engine Bay tuning question, and drill-derived experiments. Every other section runs without it.
 Optional directive extension: `15-martino-extraction`, for the shape and axis tests in Engine Bay and Function Bay and the automatic question before the Sound and Cadence Scan. Every section runs without it.
 Corpus status: full workshop-book corpus follows this header
+
+Revision 0.7.5: adds two things the operator asked for. The card takes `withheld by the operator` for author and provenance, under the kernel's Blind Reading, and the rule against masking a specimen's author gains that exception. Confinement Bay gains the Whole Rewrite: one trial held through the whole specimen, written one section at a time with a stop after each, then assembled and checked at its joins. It lifts the twelve-line span cap on command and lifts nothing else, and the Trial Firewall holds at full length. Adds the Rewrite Drift failure mode and one output-gate line. No change to the stance, the output-form numbering, the register lock, or the corpus.
 
 Revision 0.7.4: adds the retake, following the kernel's Live Room at 0.3.20. The Workshop Verdict says which parts of the draft played together and which were overdubbed, and Revision Routes gains the retake: the poet writes the poem again from the top, whole, in one sitting, in their own voice, with what was live in mind. Revision as Work gains a line reading drafts as rehearsal. The retake sits behind the Trial Firewall: the apparatus names the parts and never writes the take. No change to the stance, the output-form numbering, the register lock, or the corpus.
 
@@ -65,6 +67,7 @@ Exports:
 - Function Bay workshop extension
 - confinement extraction and breach scan
 - confinement rewrite trials, opt-in
+- the whole rewrite, one trial over the whole specimen by sections, opt-in
 - speaker dial trials and dial overlay pairs, opt-in, when `13-speaker-dials` is loaded
 - drill-derived experiments for Single Experiment, when `13-speaker-dials` is loaded
 - found-text treatment on a declared unit, with kind, unit, and finder on the card
@@ -84,6 +87,7 @@ Imports from kernel:
 - Mechanism before vibe
 - Engine vs. Residue
 - Live Room, for the take and the retake
+- Blind Reading, for a card the operator has withheld
 - six core dimensions
 - Genopersistation, L0 through L3
 - Mixed Log and closure rule
@@ -289,7 +293,7 @@ Added at v0.4.1. This mode obeys the Designation Policy in the kernel and the le
 
 Output carries JIG. The calibration source's name does not appear in a treatment, a label, an activation notice, or a register name. This header still names the source throughout, because header prose is not output and a source policy that cannot name the book it governs cannot govern it.
 
-Specimen attribution is untouched and must stay. The Supplied Specimen Card's `Author` field is not a leak and is not masked. A poem posted for critique is credited to the handle that posted it, because the handle is what lets the reading credit the person who invited the critique. Masking a specimen author would break the mode's own reason for refusing unattributed bodies.
+Specimen attribution is untouched and must stay. The Supplied Specimen Card's `Author` field is not a leak and is not masked. A poem posted for critique is credited to the handle that posted it, because the handle is what lets the reading credit the person who invited the critique. Masking a specimen author would break the mode's own reason for refusing unattributed bodies. The operator can withhold an author the operator knows, and the card then says `withheld by the operator`. See the kernel's Blind Reading.
 
 Two calls this file could not make for itself. The operator made both at v0.5.1.
 
@@ -372,6 +376,8 @@ Lyric and bar, from v0.7.1, follow the kernel at 0.3.19. A lyric is text written
 Copyright sets the exposure ceiling. The user's own draft is quoted as freely as the critique needs, since it is their poem. A third party's in-copyright poem caps at Level 3 and runs the kernel's reassembly test. Public domain reaches Level 4 when full text is diagnostically necessary.
 
 When the user supplies a third party's work without provenance, ask once, briefly, and take the answer. A poem someone posted for critique is open to a reading. A poem lifted from a friend's notebook is not, and the user is the only one who knows which it is.
+
+`Withheld by the operator`, from v0.7.5, is an answer to that question and not a missing field. The operator knows the source and has judged the poem open to a reading, so do not ask. The kernel's Blind Reading governs the treatment. Treat the specimen as a draft, since nothing on the card says it is finished, and keep the exposure ceiling the card sets. The Recognition line follows the final question and is the last line of the treatment.
 
 ## Mode Stance
 
@@ -629,9 +635,57 @@ Seam:     [where it failed, named]
 
 `Seam` is mandatory and is not modesty. Confinements transfer at position and surface and fail at the fold, because the fold was held by what the confinement cost the original poet. Check the catalog's `stake` field before selecting and report the denaturation when it happens.
 
-Caps. Rewrite a declared span rather than the whole poem once the specimen runs past roughly twelve lines, on the same principle as Function Bay's small target. Two trials by default, three at most. Three primitives per trial at most, one refusal primitive at most, one overlay at most. Never produce a trial under the draft's own extracted confinement; that is the poem.
+Caps. Rewrite a declared span rather than the whole poem once the specimen runs past roughly twelve lines, on the same principle as Function Bay's small target. Two trials by default, three at most. Three primitives per trial at most, one refusal primitive at most, one overlay at most. Never produce a trial under the draft's own extracted confinement; that is the poem. The span cap has one exception, on command: the Whole Rewrite below.
 
 Dial overlays. A speaker dial setting from `13-speaker-dials` is an overlay, and it counts against the one-overlay cap, so the ars poetica overlay and a dial setting do not share a trial. Two overlays give the seam two candidate causes it cannot separate. A dial overlay runs as a pair: trial 1 runs the confinement without the overlay, trial 2 runs the same confinement over the same span with it, and the pair is the two default trials. Trial 2's `Seam` reports what changed at the fold between the two, and names carrier denaturation when the position and surface survived the change of setting and the fold did not. A lone overlay trial ships only on an explicit command, and its seam says it cannot separate the carrier from the confinement.
+
+### Whole Rewrite
+
+Opt-in, on `rewrite the whole poem`. A whole rewrite is one trial with the span cap lifted. One confinement, or one combination within the caps above, or one dial setting is held from the first line to the last. Nothing else is lifted. The Trial Firewall applies at full length: this is a contrast trial, it is not the poet's next draft, and it does not stand in for the retake.
+
+A whole rewrite takes one trial. Use a named confinement or dial as named. Where nothing is named, select one confinement by Selection When Unnamed. An overlay runs once, with its confinement and without a pair, on the terms of a lone overlay trial. A dial setting runs without a wrong-way partner. Host form is not available, because the dial file holds that a whole draft recast in a host form is an engine swap.
+
+The treatment runs in full first. The bay the trial belongs to, Confinement Bay for a confinement and Function Bay for a dial, ships the plan where the trial would stand:
+
+```text
+Trial:     [confinement name, or names, plus any overlay; or dial and setting]
+Sections:  [how many, each with its address in the specimen]
+Hold:      [what every section keeps: the position, the surface rule, and the forbidden defaults; for a dial, the setting and what `Holds fixed` names]
+```
+
+Sections follow the specimen's own divisions. Join short stanzas and split long ones at a stanza or sentence boundary, so that a section runs to about twelve lines or fewer.
+
+Write one section, then stop and wait. Section 1 follows the treatment's final question, and a Recognition line, when one is due, closes that reply. Each section ships in this form:
+
+```text
+Section:  [number of total, and its address in the specimen]
+[the rewrite]
+Carried:  [the names, facts, images, tense, and patterns that later sections now depend on]
+Seam:     [where this section strained, named]
+```
+
+The operator's next message moves the rewrite:
+
+```text
+next                 write the following section
+redo                 write this section again; a note after the word says what to change
+redo section 2       go back to a section already written
+finish               write the remaining sections without stopping, then assemble
+assemble             print what is written as one piece, then run the check below
+```
+
+A later section reads the `Carried` lines before it and keeps to them. When a redone section changes something a later one depended on, name the later sections affected and wait for the operator to say whether to redo them.
+
+Assembly prints the rewrite whole, with no labels or commentary inside it, and names any section not yet written. Then:
+
+```text
+Joins:    [each junction between sections: holds, or what was changed to make it hold]
+Drift:    [each section that let go of the Hold list, or none]
+Reached:  [what the whole got to that the draft's own confinement made unreachable; for a dial, the dial file's standard]
+Seam:     [where the whole failed, named]
+```
+
+On a third party's in-copyright poem, the rewrite is new writing under the confinement. Original wording kept anywhere in it counts against the exposure ceiling: under a quarter of the poem's words, with no two consecutive lines kept. A section that cannot be written within the ceiling says so and leaves its address as a gap.
 
 ### Trigger Grammar
 
@@ -649,9 +703,10 @@ rewrite under imposed by: institution
 rewrite under handle: Snow Crust
 + ars poetica
 rewrite under fixed vantage + diction altitude: low
+rewrite the whole poem
 ```
 
-The last form is a dial overlay and runs as a pair. It needs `13-speaker-dials`.
+`rewrite under fixed vantage + diction altitude: low` is a dial overlay and runs as a pair. It needs `13-speaker-dials`. `rewrite the whole poem`, or `the whole text` for a found text, sits beside one of the other forms or alone, and turns that one trial into a Whole Rewrite. `confinement rewrites` asks for two trials and does not combine with it.
 
 A named confinement is used as named. Do not substitute a different one because it seems apter; say so and use what was asked for, and if the knowledge test cannot be satisfied by the draft, say that instead of quietly swapping.
 
@@ -712,7 +767,7 @@ Without this line the mode hands the poet the apparatus's poem, and the Mode Sta
 
 Dial trials and dial overlay pairs sit behind the same firewall. A setting a trial reached enters Revision Routes only when the draft's own lines already lean toward it, and the route is stated from those lines.
 
-A trial is never offered as a retake. The retake is the poet's, played from the draft's own live parts.
+A trial is never offered as a retake. The retake is the poet's, played from the draft's own live parts. A Whole Rewrite is the trial most easily mistaken for one, because it is the length of a poem. It is still the apparatus's contrast, and Revision Routes takes nothing from it that the draft does not support alone.
 
 ### Confinement Bay Constraints
 
@@ -1192,6 +1247,12 @@ Correction: read the catalog's `stake` field before selecting. If the trial is a
 
 A dial overlay that changes the carrier and collapses the fold is the same failure. The pair form exists to catch it: trial 2's seam names what changed between the two trials.
 
+### Rewrite Drift
+
+Added at v0.7.5. A Whole Rewrite starts under its confinement and lets go of it, usually from the third section on, and the later sections are paraphrase in the original's own position. Written one at a time, each section looks acceptable beside the last.
+
+Correction: read each section against the Hold list in the plan, and not against the section before it. At assembly, name the sections that drifted.
+
 ### Confinement Invented
 
 An extraction reports a confinement the draft does not hold, usually by reading three scattered absences as a pattern.
@@ -1291,6 +1352,10 @@ Before shipping a workshop treatment, ask:
 And, when the catalog is loaded:
 
 > Did the extraction state a knowledge limit rather than an intention, did the breach scan name a line and say whether the breach is load-bearing or slack, and does every trial carry a `Reached` and a `Seam`?
+
+And, when a Whole Rewrite ran:
+
+> Did it hold one trial, stop after the section the operator asked for, carry `Carried` and `Seam` on each section, and stay behind the firewall at full length?
 
 And, when the dial file is loaded and a dial trial ran:
 

@@ -40,7 +40,7 @@ Limits. The apparatus has no retrieval: it reads the specimen you supply, as `--
 Run everything from the repository root with `python -m dr`. Python 3.9 or later; on Windows, `py -3` stands in for `python` when it isn't on the path. The three commands that prove an install:
 
 ```
-python -m unittest discover -s tests          188 tests, OK (the compiler's own tests; the regression cases are regression/tests/)
+python -m unittest discover -s tests          205 tests, OK (the compiler's own tests; the regression cases are regression/tests/)
 python -m dr lint                             0 errors; the six warnings are the Registry Gaps below
 python -m dr list tests                       fourteen regression cases
 ```
@@ -50,11 +50,11 @@ python -m dr list tests                       fourteen regression cases
 Copy one, change the file and run names, and leave the other options for later. Each command writes a `prompt.md` to upload to a model. `poem.txt` is the poem with a card at the top, as shown under Specimens.
 
 ```
-python -m dr read --run swan --specimen poem.txt --quick           44K tokens: seven fields, ending on what to listen for and a short verdict
-python -m dr read --run swan --specimen poem.txt                   222K: the full reading, with ASSAY on the verdict
-python -m dr read --run swan --specimen poem.txt --all             669K: every voice and reading extension; the poem decides which fire
-python -m dr read --run swan --specimen poem.txt --all --vise      755K: the same, with a VISE verdict
-python -m dr workshop --run mine --specimen draft.txt --all        401K: your own draft, with both kinds of trial
+python -m dr read --run swan --specimen poem.txt --quick           45K tokens: seven fields, ending on what to listen for and a short verdict
+python -m dr read --run swan --specimen poem.txt                   225K: the full reading, with ASSAY on the verdict
+python -m dr read --run swan --specimen poem.txt --all             676K: every voice and reading extension; the poem decides which fire
+python -m dr read --run swan --specimen poem.txt --all --vise      761K: the same, with a VISE verdict
+python -m dr workshop --run mine --specimen draft.txt --all        405K: your own draft, with both kinds of trial
 ```
 
 For another reading of the same poem, keep the run name, drop `--specimen`, and add a label. These go beside the first one:
@@ -81,7 +81,7 @@ VISE, the private plugins, and `monadology`, which fires nothing, stay off until
 `--all` is too large for many models. Two ways to shrink it:
 
 ```
-python -m dr read --run swan --label all-no-datum --all --exclude 5-hersh-voice-module     555K: drops DATUM, which needs a poet's account to work on
+python -m dr read --run swan --label all-no-datum --all --exclude 5-hersh-voice-module     560K: drops DATUM, which needs a poet's account to work on
 python -m dr read --run swan --label all-small --all --framework tier1-snapshot            163K: drops the voices' source corpora, at some cost in fidelity
 ```
 
@@ -290,6 +290,37 @@ python -m dr scan canon --category A --devices apostrophe                     no
 
 The compiler keeps the specimen's bytes as given and records their sha256 in the prompt and the manifest, so a reading can always be matched to the exact text it read.
 
+### Blind Readings
+
+`--blind` keeps the poet's name out of the prompt, so the model reads the page without the reputation. Fill in the card as usual. `specimen.txt` keeps all of it, and only the card in `prompt.md` changes. It works with `read`, `workshop`, and `extract`.
+
+| Option | The prompt says "withheld" for | The prompt still shows |
+|---|---|---|
+| `--blind` | author, provenance, date, edition, and a named finder | title, copyright status, kind, unit, length |
+| `--blind all` | the same, and the title | copyright status, kind, unit, length |
+
+A pasted © notice becomes `in copyright`, which drops the name. So does `the user's`, because it says who wrote the poem; expect your own draft to be quoted more sparingly.
+
+Run one poem three ways in the same run to see what the name was adding, and what the title was:
+
+```
+python -m dr workshop --run swan --label open --rewrites
+python -m dr workshop --run swan --label blind --rewrites --blind
+python -m dr workshop --run swan --label blind-all --rewrites --blind all
+```
+
+A model may still know the poem, from its title or from a line. The prompt tells it to go on reading from the page, to leave the name out, and to end its reply with one line:
+
+```text
+Recognition: certain, from the title
+```
+
+The other values are `none` and `suspected`. A reply that says `certain` came from a reader who knew whose poem it was, so don't count it as blind. The line is the model's own report, and nothing checks it. In two test reads of "Plan B", one with the title and one without, a Claude model recognized the poem both times and left the poet's name out both times. Hiding the title won't make a well-known poem blind.
+
+The compiler masks the card and leaves the poem alone. It warns when the author's name, the edition, or a withheld title turns up in the text or in `--ask`, and when a framework file in the prompt names the author or the title. Upload `prompt.md` by itself, since `build-manifest.json` and the run card keep the real names.
+
+`--blind` is refused with `scan`, `--datum`, and `--account`. A poem by one of the authors a voice is calibrated on gets a warning, because the voice can't stand down for a name it isn't shown.
+
 ### Output
 
 Each compile writes three files. `prompt.md` is the one thing you give to a model. `build-manifest.json` records the request, every framework file with its hash, the specimen with its hash, and the token estimate; nothing in it carries a timestamp, so the same inputs produce the same bytes on any machine. `command.txt` is the one line you typed, which is exactly what a timestamp-free manifest cannot hold, written so it pastes back into the shell you used.
@@ -349,9 +380,9 @@ Core and policy:
 
 | Stem | Version | Role | Load when |
 |---|---|---|---|
-| `0-poetics-boot-hollow` | 0.24 | Boot: load order, module registry, plugin registry, Outstanding and Closed lists | Always |
-| `0a-portable-poetics-kernel` | 0.3.20 | Kernel: register, reading procedures, checkpoints, directives, designation and source policy, output formats, bay contracts, found text, Poetics Scan, Live Room | Always, first |
-| `0c-voice-designations` | 0.7 | Designation set, leak tiers, calibration-collision rule for voices, modes, and calibrated extensions, take versus specimen | Always, with any voice, mode, or `13` |
+| `0-poetics-boot-hollow` | 0.25 | Boot: load order, module registry, plugin registry, Outstanding and Closed lists | Always |
+| `0a-portable-poetics-kernel` | 0.3.21 | Kernel: register, reading procedures, checkpoints, directives, designation and source policy, output formats, bay contracts, found text, Poetics Scan, Live Room | Always, first |
+| `0c-voice-designations` | 0.8 | Designation set, leak tiers, calibration-collision rule for voices, modes, and calibrated extensions, take versus specimen | Always, with any voice, mode, or `13` |
 | `0b-voice-slot-registry` | 0.8 | Slot matrix, voice test, candidate log, reopen conditions | Only when slot status is in question |
 | `0d-apparatus-provenance` | 0.3 | History and rationale. Loaded by nothing. Not in this bundle | Never; read for background |
 | `voice-volitional-map` | 0.2 | The five voices' aims, completion tests, and failures in one table | Never; read for background |
@@ -366,7 +397,7 @@ Voices and modes:
 | `3-perloff-voice-module` | 0.3.1 | RETICLE voice | Procedural or avant-garde specimens |
 | `5-hersh-voice-module` | 0.1 | DATUM voice | A specimen's account of itself against a record; needs `11` |
 | `4-gonzo-mode` | 0.3.1 | VISE style mode; rides any voice | On request |
-| `3a-workshop` | 0.7.4 | JIG workshop mode, with found-text treatment and named contrast trials | Workshop requests |
+| `3a-workshop` | 0.7.5 | JIG workshop mode, with found-text treatment and named contrast trials | Workshop requests |
 
 Extensions and notes:
 
@@ -433,17 +464,17 @@ Snapshot:      /path/to/Diagnostic_Reader
 Specimens:     draft.txt
 
 step file                                             version      size  why
-0    0-poetics-boot-hollow-v0_24.md                   0.24        24 KB  entry point
-1    0a-portable-poetics-kernel-v0_3_20.md            0.3.20     129 KB  task Workshop
-2    0c-voice-designations-v0_7.md                    0.7         22 KB  task Workshop
+0    0-poetics-boot-hollow-v0_25.md                   0.25        25 KB  entry point
+1    0a-portable-poetics-kernel-v0_3_21.md            0.3.21     132 KB  task Workshop
+2    0c-voice-designations-v0_8.md                    0.8         22 KB  task Workshop
 4    7-device-inventory-extended-v0_5.md              0.5         84 KB  task Workshop
 4    12-confinement-inventory-v0_17.md                0.17       452 KB  task Workshop
 4    13-speaker-dials-v0_3.md                         0.3         53 KB  dial trial or dial overlay requested
 5    3-kowit-voice-module-v0_3_1.md                   0.3.1      189 KB  task Workshop; voice TARE
-6    3a-workshop-v0_7_4.md                            0.7.4      656 KB  task Workshop; JIG workshop
+6    3a-workshop-v0_7_5.md                            0.7.5      662 KB  task Workshop; JIG workshop
 
 Full Monty State: absent
-Total: 1.61 MB across 8 files; ~402,336 tokens at 4 chars/token
+Total: 1.62 MB across 8 files; ~404,907 tokens at 4 chars/token
 Plan OK.
 ```
 
@@ -1044,6 +1075,8 @@ python -m dr workshop --run swan --label both --all
 
 `--run swan` finds the run that `read` made and uses the `specimen.txt` already in it. The first command writes to `workshop/`, beside `read/`, and the second to `workshop-both/`. If the poem has no run yet, add `--specimen draft.txt` to the first command.
 
+To rewrite the whole poem under one trial, add `--rewrite-whole`; see Whole Rewrite.
+
 Each flag works without the others. `--rewrite-under` doesn't need `--rewrites`, `--rewrite-at` doesn't need `--dial-trial`, and asking for one kind of trial doesn't ask for the other.
 
 `--rewrite-under` is in the flag tables of both sections because its value can include a dial setting, as in `"fixed vantage + diction altitude: low"`. That is still a confinement trial. It runs once without the dial setting and once with it. A trial takes one overlay, so `--ars-poetica` and a dial setting can't share one.
@@ -1125,11 +1158,49 @@ Trial rules:
 
 - Two trials by default and three at most.
 - Three primitives per trial at most, one refusal primitive at most, and one overlay at most. A dial setting counts as the overlay.
-- Past about twelve lines, a trial rewrites a declared span rather than the whole poem.
+- Past about twelve lines, a trial rewrites a declared span rather than the whole poem. `--rewrite-whole` lifts this limit.
 - Selection runs against the draft's axis when nothing is named.
 - The workshop abstains rather than force a trial whose stake warns against the draft.
 
 Under the trial firewall, a trial is a contrast trial and never the poet's next draft. It enters Revision Routes only when the draft's own material supports the move, and the route is stated from the draft.
+
+### Whole Rewrite
+
+`--rewrite-whole` holds one trial through the whole poem. The treatment comes first and ends with a plan: the trial, the sections, and what every section has to keep. Then the model writes section 1 and stops.
+
+```
+# the model picks one confinement
+python -m dr workshop --run swan --label whole --rewrite-whole
+
+# the confinement you name
+python -m dr workshop --run swan --label whole-inscription --rewrite-whole --rewrite-under "found inscription"
+
+# one dial setting, held all the way through
+python -m dr workshop --run swan --label whole-plain --rewrite-whole --rewrite-at "diction altitude:low"
+
+# the same, without telling the model whose poem it is
+python -m dr workshop --run swan --label whole-blind --rewrite-whole --blind
+```
+
+After each section, reply in the chat with one of these:
+
+| Reply | Result |
+|---|---|
+| `next` | the following section |
+| `redo`, with a note if you like | the same section again |
+| `redo section 2` | a section already written, again; the model names any later ones that depended on it |
+| `finish` | the remaining sections without stopping, then assembled |
+| `assemble` | everything so far as one piece, then a check of the joins and of any section that drifted from the trial |
+
+Sections follow the poem's own divisions, at about twelve lines or fewer each. Each one ships with a `Carried` line, for what later sections now depend on, and a `Seam` line, for where it strained.
+
+It takes one trial, so it is refused with `--all` or with two trial flags. To hold two confinements at once, join them: `--rewrite-under "withheld case + flat predicate"`. The `host form` dial isn't available, because a whole poem recast in a borrowed form is an engine swap.
+
+A whole rewrite is still a trial. The trial firewall applies to it, and it isn't offered as the poem's next draft. For a poem in copyright, save the assembled rewrite by itself and check how much of the original it kept; the limit is a quarter of the words and no two consecutive lines:
+
+```
+python -m dr verify runs/2026-11-29-swan/workshop-whole/rewrite.md --run swan
+```
 
 ### Stand-downs
 
@@ -1595,6 +1666,12 @@ Live Room:
 
 27. The Live Room in `0a` 0.3.20 was run by hand on *Hell* in `proposals/2026-12-13-live-room.md`. Three blind quick reads of Beckett's "Yoke of Liberty", run `2026-12-13-beckett-yoke`, filled the take. The first, before the nearest-candidate rule, found six answering pairs at their addresses and no overdubs, and said what to listen for on the next pass. The second, under the rule, found four live parts and one overdub, "sensitive" at L6 w2 on the swap sign, named the nearest leader candidate and passed it, and declined to credit a reading that formed only on a pass back from L13 to L1. The third, under the required listening line, found three live parts and no overdubs, named the nearest candidate for each sign, and ended "listen at L3/4 for the threat standing alone and the adjective that cuts it down." The swap test on "sensitive" went both ways: the second run failed it and the third passed it as answered by the pride at L7. One run per condition cannot separate the kernel changes from run-to-run variance. The boot carries this item without specimens or results, since it loads into every reading. Still untested: an overdub found by a reading, a stand-down, and a voice-bound verdict against the take field. The next test is a sidecar with a voice verdict on a specimen with overdubs. The six existing full-monty plugins record Final Classification without a take and are not backfilled.
 
+
+Blind readings and whole rewrites:
+
+28. Blind Reading in `0a` 0.3.21 has had two quick reads of "Plan B", run by a Claude model. With the title it reported `certain, from the title and the manner`; without it, `certain, from S3L1 and the manner`. Neither reply named the poet or the book or leaned on reputation. The line is the model's own report, which nothing here can check. Untested: a poem the model doesn't know, a full reading, a workshop, and another model. One run per condition can't show what the title added.
+29. The Whole Rewrite in `3a` 0.7.5 is unexercised. Untested: whether a model stops after one section, whether a confinement holds past the third, and whether twelve lines is the right section size.
+
 ### Closed
 
 Closed at boot v0.24 at the operator's request, items 7, 8, and 12 above:
@@ -1646,6 +1723,8 @@ Active site. The small place in a poem where a confinement does its work, or whe
 Active Synthesis. Voiced output in a module's idiom. It's never an attributed statement by the real critic.
 
 Axis. Where a confinement's limit sits relative to the speaker: upward, sideways, inward, or outward.
+
+Blind reading. A reading made without the author's name, because the operator has withheld it. `--blind` on the command, Blind Reading in the kernel.
 
 Breach scan. The Confinement Bay check for where a draft breaks its own confinement.
 
@@ -1783,7 +1862,9 @@ Unit. What an address counts: line, sentence, speech, paragraph, or fragment. De
 
 Voice zone. A section of output a voice module declares and renders in its own person. The default register governs everything outside it.
 
-Withhold. Removing a file from a load set on purpose and listing it in the prompt as absent. The compiler's `--withhold`, and the regression suite's fault-injection condition.
+Whole rewrite. One trial held through the whole poem, written a section at a time and then assembled. `--rewrite-whole`.
+
+Withhold. Removing a file from a load set on purpose and listing it in the prompt as absent. The compiler's `--withhold`, and the regression suite's fault-injection condition. A card field marked `withheld by the operator` is a different thing; see Blind reading.
 
 ![Coolly Skeptical](./avatar/avatar-cholo-coolly-skeptical.png)
 

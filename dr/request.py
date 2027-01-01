@@ -45,6 +45,7 @@ class Request:
     no_dial_trials: bool = False
     contrast_at: Optional[str] = None
     feedback_bridge: bool = False
+    rewrite_whole: bool = False                 # one trial over the whole poem, by sections
     # scan
     scan_source: Optional[str] = None           # canon | supplied
     scan_category: Optional[str] = None
@@ -59,6 +60,7 @@ class Request:
     provenance: Optional[str] = None
     copyright: Optional[str] = None
     found_by: Optional[str] = None
+    blind: Optional[str] = None                 # None | card | all: what the prompt's card withholds
     account_path: Optional[str] = None          # DATUM: file holding the poet's account
     corpus: List[str] = field(default_factory=list)       # scan supplied
     # overrides
@@ -148,21 +150,70 @@ def normalize(req: Request, reg: Registry) -> Request:
         raise RegistryError("scan needs at least one device (--devices)")
     if req.account_path:
         req.account = True
+    _check_blind(req)
+    _check_rewrite_whole(req)
     return req
 
 
-def collision_warnings(req: Request, reg: Registry) -> List[str]:
-    """A specimen by a calibration author makes its voice or mode stand down."""
-    if not req.author:
+# Releases that carry the rules these two options lean on. An older snapshot would compile a
+# prompt whose request the framework doesn't know how to answer.
+BLIND_FLOOR = ("0a-portable-poetics-kernel", "0.3.21")
+REWRITE_WHOLE_FLOOR = ("3a-workshop", "0.7.5")
+
+
+def _check_blind(req: Request) -> None:
+    if not req.blind:
+        return
+    if req.blind not in ("card", "all"):
+        raise RegistryError("blind is card or all")
+    if req.task == "scan":
+        raise RegistryError("--blind covers a specimen's card, and scan has none: a canon scan names "
+                            "the poem it finds, and a supplied corpus is sent as it stands")
+    if req.task == "datum" or req.account:
+        raise RegistryError("--blind can't be combined with --datum or --account. DATUM measures a poet's "
+                            "account against the record, so it has to know whose poem it is")
+
+
+def _check_rewrite_whole(req: Request) -> None:
+    """A whole rewrite holds one trial from first line to last, so it takes one at most."""
+    if not req.rewrite_whole:
+        return
+    if req.task != "workshop":
+        raise RegistryError("--rewrite-whole is a workshop option")
+    dials = len(req.rewrite_at) + (req.dial_trial is not None)
+    model_picks = 1 if req.rewrites and not req.rewrite_under else 0
+    if len(req.rewrite_under) + dials + model_picks > 1:
+        raise RegistryError("--rewrite-whole holds one trial through the whole poem, so give it one "
+                            "--rewrite-under, --rewrite-at, or --dial-trial, or none and the model picks a "
+                            "confinement. To hold two confinements at once, join them: "
+                            "--rewrite-under \"withheld case + flat predicate\"")
+    if req.rewrites is False and not dials:
+        raise RegistryError("--rewrite-whole and --no-rewrites contradict each other")
+    if req.rewrites:
+        # `confinement rewrites` asks for two trials on spans. Beside a whole rewrite the flag
+        # can only mean that the model picks, which is what naming nothing means already.
+        req.rewrites = None
+
+
+def collision_warnings(req: Request, reg: Registry, author: Optional[str] = None) -> List[str]:
+    """A specimen by a calibration author makes its voice or mode stand down.
+
+    `author` is a name read from a specimen's own card, which the request doesn't carry.
+    """
+    author = author or req.author
+    if not author:
         return []
     out = []
     for name, spec in reg.calibration_authors.items():
-        if name.lower() in req.author.lower():
+        if name.lower() in author.lower():
             hits = [d for d in spec["stands_down"]
                     if d in req.voices or (d == "JIG" and req.task == "workshop")
                     or (d == "dial-trials" and req.task == "workshop" and req.wants_dials())]
-            if hits:
-                out.append(f"specimen author {req.author!r} calibrates {', '.join(hits)}; "
+            if hits and req.blind:
+                out.append(f"specimen author {author!r} calibrates {', '.join(hits)}, and --blind hides "
+                           "that from the model, so nothing will stand down. Compile without --blind")
+            elif hits:
+                out.append(f"specimen author {author!r} calibrates {', '.join(hits)}; "
                            "expect a jurisdiction stand-down (recorded without stated cause)")
     return out
 
@@ -196,6 +247,9 @@ def render_request_line(req: Request, reg: Registry) -> str:
     elif t == "extract":
         parts.append("extract confinement")
 
+    if req.blind:
+        words = "read blind" + (", title withheld" if req.blind == "all" else "")
+        parts.append(words if t in ("workshop", "extract") else words.capitalize() + ".")
     if req.found and t not in ("workshop", "scan", "extract"):
         parts.append(f"Read as found. Kind: {req.kind}. Unit: {req.unit}.")
     if req.task in ("sidecar", "triangulate") and req.verdict and len(req.voices) > 1:
@@ -227,6 +281,8 @@ def render_request_line(req: Request, reg: Registry) -> str:
         for ra in req.rewrite_at:
             dial, _, setting = ra.partition(":")
             parts.append(f"rewrite at {dial.strip()}: {setting.strip()}" if setting else f"rewrite at {dial.strip()}")
+        if req.rewrite_whole:
+            parts.append(f"rewrite the whole {'text' if req.found else 'poem'}, one section at a time")
         if req.contrast_at:
             parts.append(f"contrast at: {req.contrast_at}")
         if req.feedback_bridge:

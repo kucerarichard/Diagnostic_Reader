@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Set
 
 from .registry import Registry, RegistryError, version_ge
-from .request import Request, collision_warnings
+from .request import BLIND_FLOOR, REWRITE_WHOLE_FLOOR, Request, collision_warnings
 from .snapshot import Snapshot
 
 DEFAULT_CHARS_PER_TOKEN = 4.0
@@ -217,6 +217,12 @@ def resolve(req: Request, reg: Registry, snap: Snapshot, request_line: str,
                 continue  # missing dependency already reported, or not loaded
             if not version_ge(have, floor):
                 errors.append(f"{f.stem} needs {dep} {floor} or later; snapshot has {have}")
+
+    for asked, flag, (stem, floor) in ((req.blind, "--blind", BLIND_FLOOR),
+                                       (req.rewrite_whole, "--rewrite-whole", REWRITE_WHOLE_FLOOR)):
+        have = present.get(stem)
+        if asked and have is not None and not version_ge(have, floor):
+            errors.append(f"{flag} needs {stem} {floor} or later; snapshot has {have}")
 
     # duplicate releases
     for f in files:

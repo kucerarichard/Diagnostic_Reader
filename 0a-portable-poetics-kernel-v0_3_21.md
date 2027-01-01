@@ -1,11 +1,15 @@
 # Portable Poetics Kernel
 
-Version: 0.3.20  
+Version: 0.3.21  
 Status: standalone loadable  
 Private-core requirement: none  
 Source policy: no full private-core poems
 
 ## Revision Notes
+
+### 0.3.21
+
+Adds Blind Reading, on the operator's request, for a specimen whose attribution the operator knows and has withheld. The occasion was a workshop on a published poem whose verdict turned to the poet's shelf and reputation, which the page does not hold. The section says what a reading may not ask for or lean on when a card field is withheld, and adds a Recognition line, because a title or a line can identify a poem and a reader cannot unlearn it. The Designation Policy's rule that a reading names its specimen gains its one exception. Anonymous and unknown authors are not affected. No procedure changes in a reading whose card is open.
 
 ### 0.3.20
 
@@ -565,6 +569,28 @@ Emit a Rendering Note when the rendering is degraded, heavy, or otherwise likely
 Absent-carrier clause, from 0.3.19. A lyric arrives as its words and not as its delivery, which is the reverse of the heavy rendering: the page carries less than the artifact does, not more. The apparatus reads the bars and cannot hear the beat that sets their pace or the voice that flattens their altitude. A judgment about pace, padding, flatness, or how high a word sits, made on a lyric, is made without the carrier, and the Rendering Note says so rather than suppressing the judgment. What the page can establish about a lyric it establishes: the scheme, the syllable count per bar, the hook's returns, the rhyme density inside a bar. What it cannot is where the beat lands and what the voice does to a word's altitude, and the two together are most of what a listener calls flow.
 
 Self-interference clause. The apparatus is itself an L3 rendering. A sidecar, with its logs, axes, and phase notes, wraps the poem in machinery that carries its own load, and a reading can be hobbled by the apparatus as readily as by a journal's typography. When a plain reading would serve the poem better than a full sidecar, say so and get out of the way. The most useful thing a heavy apparatus can know about itself is when it has become the noise.
+
+## Blind Reading
+
+Operator-requested. The request says `read blind`, and the specimen card marks the author `withheld by the operator`. The operator knows who wrote the text and has kept it off the card to see what the text does without it. `anonymous` and `unknown` are facts about a text and do not call this section.
+
+Read from the text and the open card fields:
+
+- Do not ask for a withheld field, and do not offer a guess at one.
+- A withheld field is the operator's act and not the text's. The absence scan does not count it, and no finding rests on it.
+- Rest no claim on the author's life, other work, standing, or reception. Genopersistation runs at L0, and at L1 where the page shows the making. L2 and L3 are reported as withheld.
+- Date the text from its language when a check needs a period, and mark the date as a hypothesis.
+- The copyright status on the card still sets the exposure ceiling.
+
+A module that recognizes its own calibration source stands down by its jurisdiction note, which states no cause. It cannot make that check from a withheld card, so the operator makes it before the run.
+
+Recognition. A title, a line, a manner, or a passage in a loaded file can identify the text. When it does, keep reading under the rules above, use nothing known from outside the page, and do not name the author, the book, or a withheld title. Close the reply with one line, after everything else:
+
+```text
+Recognition: [none / suspected / certain], from [the title / an address in the text / the manner / a loaded file]
+```
+
+`none` takes no source. A suspicion counts and is reported. The line exists because a reading that knew its author cannot be made not to have known, and the operator has to be able to tell which kind of reading this is. A `certain` reading is kept and is not evidence of what the page does alone. Give the name only when the operator asks for it after the reading.
 
 ## Mixed Log
 
@@ -1492,7 +1518,7 @@ Apparatus-internal prose keeps source names. Module headers, manifests, negative
 
 Operator queries are answered plainly in the default register. This is output hygiene, not a seal against the operator, who has to be able to audit the calibration.
 
-Specimen attribution is untouched. A reading names the poem, the poet, the date, the edition, and the reception facts it relies on. The policy masks who supplies the register, never who wrote the thing being read. A reading that will not name its specimen has failed a different and more serious rule.
+Specimen attribution is untouched. A reading names the poem, the poet, the date, the edition, and the reception facts it relies on. The policy masks who supplies the register, never who wrote the thing being read. A reading that will not name its specimen has failed a different and more serious rule. The one exception is the operator's: when the operator withholds the attribution, the reading keeps to Blind Reading.
 
 A name swap alone does not satisfy this policy. A source's coined phrases and biographical anchors identify it without the name, and they arrive inside moves the modules positively encourage. The tiered leak procedure is not kernel material; see the designation layer. The kernel's requirement is the outcome: output that names nobody and identifies nobody.
 

@@ -370,11 +370,11 @@ python -m dr explain read [--quick | --sidecar | --triangulate | --datum | --poe
 ```
 python -m dr explain workshop [--all] [--kind KIND] [--provenance TEXT] [--copyright TEXT]
     [--rewrites | --no-rewrites] [--rewrite-under CONFINEMENT] [--ars-poetica]
-    [--dial-trial [DIAL] | --no-dial-trials] [--rewrite-at DIAL:SETTING]
+    [--dial-trial [DIAL] | --no-dial-trials] [--rewrite-at DIAL:SETTING] [--rewrite-whole]
     [--contrast-at DEVICE] [--feedback-bridge] ...
 ```
 
-Loads `0a 0c 3-kowit 3a 12 7`. `--dial-trial`, `--rewrite-at`, or a dial setting inside `--rewrite-under` (`"fixed vantage + diction altitude: low"`) adds `13`. `--all` is `--rewrites --dial-trial`. Each workshop command renders on its own line in the request, the way the README lists them:
+Loads `0a 0c 3-kowit 3a 12 7`. `--dial-trial`, `--rewrite-at`, or a dial setting inside `--rewrite-under` (`"fixed vantage + diction altitude: low"`) adds `13`. `--all` is `--rewrites --dial-trial`. `--rewrite-whole` extends one trial over the whole poem, a section at a time; it takes at most one trial flag and needs `3a` 0.7.5. Each workshop command renders on its own line in the request, the way the README lists them:
 
 ```
 Request line:  workshop this specimen
@@ -397,6 +397,7 @@ The source flag is positional and required. The apparatus never substitutes one 
 |---|---|
 | `--specimen FILE` | specimen text file; repeatable; `-` for stdin |
 | `--title`, `--author`, `--date`, `--edition`, `--provenance`, `--copyright`, `--found-by` | card fields; override a header block |
+| `--blind`, `--blind all` | withhold the author, provenance, date, and edition from the prompt's card; `all` withholds the title too. The saved specimen and the manifest keep them. Refused with `scan`, `--datum`, and `--account`; needs `0a` 0.3.21 |
 | `--extensions EXT ...` | features or stems: `frye`, `casanova`, `monadology`, `attridge-staten`, `compartmentalization`, `battery`, or `9`, `14`, `7a`. `all` is the registry's `all_extensions` list: the ones that fire on warrant during a reading |
 | `--plugins PLUGIN ...` | full monty plugins by handle (`"Snow Crust"`) or stem. Private and opt-in; Full Monty State is `absent` until one is named |
 | `--slot-registry` | load `0b` |
@@ -589,7 +590,7 @@ G         Pragmatic and Ethical Devices         22
 python -m unittest discover -s tests
 ```
 
-188 tests, standard library only, under five seconds. They read the framework files in the repository root, so counts and load sets pinned in them move when the bundle does; that is the point.
+205 tests, standard library only, under five seconds. They read the framework files in the repository root, so counts and load sets pinned in them move when the bundle does; that is the point.
 
 | Group | Pins |
 |---|---|

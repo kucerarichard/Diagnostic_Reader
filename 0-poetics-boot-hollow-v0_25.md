@@ -1,9 +1,11 @@
 # Diagnostic Reader Hollow Boot
 
-Version: 0.24
-Kernel: `0a-portable-poetics-kernel`, v0.3.20 or later
+Version: 0.25
+Kernel: `0a-portable-poetics-kernel`, v0.3.21 or later
 Source policy: no embedded raw source
 Status: shareable loader wrapper
+
+v0.25 changes: registers `0a-portable-poetics-kernel` at 0.3.21, which adds Blind Reading for a specimen whose attribution the operator has withheld, with a Recognition line that closes the reply; `0c-voice-designations` at 0.8, which admits that exception to its rule that a reading names its specimen; and `3a-workshop` at 0.7.5, which takes a withheld card and adds the Whole Rewrite, one trial held through the whole specimen by sections. Raises this file's kernel floor to 0.3.21, which the workshop's withheld card needs. Both additions were made at the operator's request, and Outstanding gains an entry on each. The plugin registry is unchanged.
 
 v0.24 changes: registers `7-device-inventory-extended` at 0.5 and `12-confinement-inventory` at 0.17, which close two Outstanding items, now under Closed. The device inventory rewrites Section K for a supplied corpus and removes the retrieval procedure that stood behind a guard. The catalog runs assembly exhaustively across its 137 primitives: of 9,316 pairs, 1,615 cancel and 7,701 combine, and Section D now states the rules that name most cancellations. `9-casanova-extraction` moves to 0.7 on disk, which corrects its header's tool count from five to seven; it stays among the files referenced and not held here. All three closures were made at the operator's request.
 
@@ -64,15 +66,15 @@ Versions current as of the v0.18 sweep. References use unversioned stems per the
 
 | Stem | Version | Type | Designation |
 |---|---|---|---|
-| `0a-portable-poetics-kernel` | 0.3.20 | kernel | none |
+| `0a-portable-poetics-kernel` | 0.3.21 | kernel | none |
 | `0b-voice-slot-registry` | 0.8 | apparatus registry | none |
-| `0c-voice-designations` | 0.7 | apparatus policy | none |
+| `0c-voice-designations` | 0.8 | apparatus policy | none |
 | `1-rother-voice-module` | 0.3.1 | voice module | ASSAY |
 | `2-harris-voice-module` | 0.3.1 | voice module | PLUMB |
 | `3-kowit-voice-module` | 0.3.1 | voice module | TARE |
 | `3-perloff-voice-module` | 0.3.1 | voice module | RETICLE |
 | `5-hersh-voice-module` | 0.1 | voice module | DATUM |
-| `3a-workshop` | 0.7.4 | workshop mode | JIG |
+| `3a-workshop` | 0.7.5 | workshop mode | JIG |
 | `4-gonzo-mode` | 0.3.1 | style mode | VISE |
 | `7-device-inventory-extended` | 0.5 | device extension | none |
 | `8-frye-extraction` | 0.6 | directive extension | none |
@@ -119,6 +121,10 @@ The Feedback Bridge in `3a-workshop` is exercised on one specimen. Its gate asks
 A lyric's Poetics Scan is undecided. The scan runs by default on any kind but poem and grades what stands up, and a lyric declares a poetics in its kind, so the overt grade is likely automatic. Whether the scan adds anything on a lyric, or should stand down for the kind, has not been set.
 
 The Live Room in `0a-portable-poetics-kernel` was run by hand on one specimen in the proposal that occasioned it, and has had blind quick reads. The README's Outstanding list names the specimens and results; they stay out of this file because it loads into every reading, and a result recorded here would reach the next reading of the same specimen. Still untested: an overdub found by a reading, a stand-down, and a voice-bound verdict against the take field. The next test is a sidecar with a voice verdict on a specimen with overdubs. The six existing full-monty plugins record Final Classification without a take and are not backfilled.
+
+Blind Reading in `0a-portable-poetics-kernel` has had two quick reads. It rests on a model reporting its own recognition of a text, and nothing in the apparatus can check that report. The README's Outstanding list holds the results, which stay out of this file because it loads into every reading. Still untested: a text the model does not know, a sidecar, and a workshop.
+
+The Whole Rewrite in `3a-workshop` has not been run. Untested: whether the reply stops after one section, whether a confinement holds past the third section, and whether the twelve-line section size is right.
 
 ## Closed
 

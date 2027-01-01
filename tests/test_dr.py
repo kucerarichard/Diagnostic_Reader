@@ -88,11 +88,11 @@ class SnapshotTests(unittest.TestCase):
         self.assertIsNone(header_version("# X\nno version here\n"))
 
     def test_versions_resolved(self):
-        self.assertEqual(SNAP.version_of("0a-portable-poetics-kernel"), "0.3.20")
+        self.assertEqual(SNAP.version_of("0a-portable-poetics-kernel"), "0.3.21")
         self.assertEqual(SNAP.version_of("2-harris-voice-module"), "0.3.1")
         self.assertEqual(SNAP.version_of("12-confinement-inventory"), "0.17")
-        self.assertEqual(SNAP.version_of("0-poetics-boot-hollow"), "0.24")
-        self.assertEqual(SNAP.version_of("3a-workshop"), "0.7.4")
+        self.assertEqual(SNAP.version_of("0-poetics-boot-hollow"), "0.25")
+        self.assertEqual(SNAP.version_of("3a-workshop"), "0.7.5")
         self.assertEqual(SNAP.version_of("15-martino-extraction"), "0.1")
         self.assertEqual(len(SNAP.files), 30)
         self.assertIn("README.md", SNAP.skipped)
@@ -246,7 +246,7 @@ class ResolveTests(unittest.TestCase):
             snap = load_snapshot(d, REG)
             req = normalize(Request(task="workshop", dial_trial=""), REG)
             p = resolve(req, REG, snap, "")
-            self.assertTrue(any("needs 0a-portable-poetics-kernel 0.3.20" in e for e in p.errors))
+            self.assertTrue(any("needs 0a-portable-poetics-kernel 0.3.21" in e for e in p.errors))
             self.assertTrue(any("13-speaker-dials needs 0a-portable-poetics-kernel 0.3.16" in e for e in p.errors))
 
     def test_deterministic(self):
@@ -618,6 +618,154 @@ class CliCompileTests(unittest.TestCase):
         self.assertIn("header block", err)
 
 
+class BlindTests(unittest.TestCase):
+    CARD = ("Title: Plain Title\nAuthor: Ada Quillfeather\nDate: 1987\nEdition: Hidden Book\n"
+            "Provenance: published in Hidden Book\nCopyright: Copyright \u00a9 1987 by Ada Quillfeather\n\n")
+    POEM = "a line of verse\nand another\n"
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def run_cli(self, *argv, card=None, poem=None):
+        spec = self.tmp / "quillfeather-secret.txt"
+        spec.write_text((self.CARD if card is None else card) + (poem or self.POEM), encoding="utf-8")
+        dest = self.tmp / "out"
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            try:
+                code = cli.main(["--framework", str(ROOT), argv[0], "--specimen", str(spec), *argv[1:],
+                                 "--out", str(dest)])
+            except SystemExit as exc:
+                code = exc.code
+        prompt = (dest / "prompt.md").read_text(encoding="utf-8") if code == 0 else ""
+        return code, prompt[prompt.rfind("SPECIMEN: "):], out.getvalue() + err.getvalue()
+
+    def test_blind_hides_everything_that_names_the_poet(self):
+        for argv in (("read", "--quick"), ("read",), ("workshop",), ("extract",)):
+            code, tail, _ = self.run_cli(*argv, "--blind")
+            self.assertEqual(code, 0, argv)
+            for name in ("Quillfeather", "quillfeather", "Hidden Book", "1987"):
+                self.assertNotIn(name, tail, argv)
+            self.assertIn("SPECIMEN: Plain Title", tail)
+            self.assertRegex(tail, r"Author: +withheld by the operator")
+            self.assertRegex(tail, r"(Copyright|Source status): +in copyright")
+            self.assertRegex(tail, r"(?i)read blind")
+
+    def test_blind_all_hides_the_title_too(self):
+        for argv in (("read", "--quick"), ("workshop",)):
+            _, tail, _ = self.run_cli(*argv, "--blind", "all")
+            self.assertNotIn("Plain Title", tail)
+            self.assertIn("SPECIMEN: withheld", tail)
+            self.assertRegex(tail, r"(?i)read blind, title withheld")
+
+    def test_an_open_prompt_is_unchanged(self):
+        _, tail, _ = self.run_cli("workshop")
+        self.assertIn("Ada Quillfeather", tail)
+        self.assertNotIn("withheld by the operator", tail)
+
+    def test_the_manifest_keeps_the_real_card(self):
+        self.run_cli("workshop", "--blind", "all")
+        m = json.loads((self.tmp / "out" / "build-manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(m["specimens"][0]["meta"]["author"], "Ada Quillfeather")
+        self.assertEqual(m["request"]["blind"], "all")
+
+    def test_a_file_name_is_no_title(self):
+        _, tail, _ = self.run_cli("workshop", "--blind", card="")
+        self.assertIn("SPECIMEN: not given", tail)
+        self.assertNotIn("quillfeather", tail)
+
+    def test_an_uncarded_poem_is_not_called_the_users(self):
+        _, tail, _ = self.run_cli("workshop", "--blind", card="")
+        self.assertNotIn("the user", tail[:tail.index("LOAD SET")])
+        self.assertRegex(tail, r"Copyright: +in copyright")
+
+    def test_copyright_status_survives_without_the_name(self):
+        for value, shown in (("public domain", "public domain"), ("the user's", "in copyright"),
+                             ("unknown", "unknown"), ("Hidden House, Ltd.", "unknown")):
+            _, tail, _ = self.run_cli("workshop", "--blind", card=f"Author: A B\nCopyright: {value}\n\n")
+            self.assertRegex(tail, rf"Copyright: +{shown}\n")
+
+    def test_leaks_in_the_text_are_warned(self):
+        _, _, said = self.run_cli("workshop", "--blind", poem="by ADA QUILLFEATHER\n\na line\n")
+        self.assertIn("the author (Ada Quillfeather) may still show, at line 1", said)
+        _, _, said = self.run_cli("workshop", "--blind", "--ask", "Is this good Quillfeather?")
+        self.assertIn("is named in --ask", said)
+        titled = "Plain Title\n\na line\n"
+        self.assertIn("the title (Plain Title)", self.run_cli("workshop", "--blind", "all", poem=titled)[2])
+        self.assertNotIn("the title (", self.run_cli("workshop", "--blind", poem=titled)[2])
+        self.assertNotIn("--blind:", self.run_cli("workshop", "--blind")[2])
+
+    def test_a_poem_the_catalog_names_is_warned(self):
+        card = "Title: After Apple-Picking\nAuthor: Robert Frost\n\n"
+        said = self.run_cli("workshop", "--blind", card=card)[2]
+        self.assertRegex(said, r"framework files in this prompt name the author \(Robert Frost\): .*12-confinement")
+        self.assertNotIn("framework files in this prompt", self.run_cli("workshop", card=card)[2])
+
+    def test_a_blind_calibration_author_cannot_stand_down(self):
+        card = "Author: Steve Kowit\n\n"
+        self.assertIn("nothing will stand down", self.run_cli("workshop", "--blind", card=card)[2])
+        self.assertIn("expect a jurisdiction stand-down", self.run_cli("workshop", card=card)[2])
+
+    def test_refusals(self):
+        note = self.tmp / "note.txt"
+        note.write_text("the poet says", encoding="utf-8")
+        for argv in (("read", "--datum", "--blind"), ("read", "--blind", "--account", str(note))):
+            code, _, said = self.run_cli(*argv)
+            self.assertEqual(code, 2, argv)
+            self.assertIn("DATUM", said)
+        with self.assertRaises(RegistryError):
+            normalize(Request(task="scan", scan_source="canon", scan_devices=["x"], blind="card"), REG)
+        self.assertEqual(self.run_cli("read", "--blind", "title")[0], 2)
+
+
+class RewriteWholeTests(unittest.TestCase):
+    def lines(self, **kw):
+        return render_request_line(normalize(Request(task="workshop", rewrite_whole=True, **kw), REG), REG).split("\n")
+
+    WHOLE = "rewrite the whole poem, one section at a time"
+
+    def test_one_trial_or_none(self):
+        self.assertEqual(self.lines(), ["workshop this specimen", self.WHOLE])
+        self.assertEqual(self.lines(rewrites=True), ["workshop this specimen", self.WHOLE])
+        self.assertEqual(self.lines(rewrite_under=["found inscription"]),
+                         ["workshop this specimen", "rewrite under found inscription", self.WHOLE])
+        self.assertEqual(self.lines(rewrite_at=["tempo:slow"]),
+                         ["workshop this specimen", "rewrite at tempo: slow", self.WHOLE])
+        self.assertIn("rewrite the whole text, one section at a time", self.lines(kind="news report"))
+
+    def test_two_trials_are_refused(self):
+        for kw in ({"rewrite_under": ["a", "b"]}, {"rewrite_under": ["a"], "dial_trial": ""},
+                   {"rewrites": True, "dial_trial": ""}, {"rewrite_at": ["tempo:slow", "certainty:unsure"]},
+                   {"rewrites": False}):
+            with self.assertRaises(RegistryError, msg=str(kw)):
+                self.lines(**kw)
+
+    def test_a_dial_loads_the_dial_file(self):
+        self.assertIn("13-speaker-dials", plan_for(task="workshop", rewrite_whole=True, rewrite_at=["tempo:slow"]).stems())
+        self.assertNotIn("13-speaker-dials", plan_for(task="workshop", rewrite_whole=True).stems())
+
+    def test_the_framework_answers_both_requests(self):
+        shop, kernel = (SNAP.require(s).read_text() for s in ("3a-workshop", "0a-portable-poetics-kernel"))
+        self.assertIn("### Whole Rewrite", shop)
+        self.assertIn("rewrite the whole poem", shop)
+        self.assertIn("## Blind Reading", kernel)
+        self.assertIn("`withheld by the operator`", kernel)
+
+    def test_an_older_framework_is_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            for f in ROOT.glob("*.md"):
+                if not f.name.startswith("3a-workshop"):
+                    shutil.copy(f, d / f.name)
+            (d / "3a-workshop-v0_7_4.md").write_text("# JIG WORKSHOP MODE\nVersion: 0.7.4\n", encoding="utf-8")
+            req = normalize(Request(task="workshop", rewrite_whole=True), REG)
+            errors = resolve(req, REG, load_snapshot(d, REG), "").errors
+            self.assertTrue(any("--rewrite-whole needs 3a-workshop 0.7.5" in e for e in errors), errors)
+
+
 REG_DIR = ROOT / "regression"
 
 
@@ -807,7 +955,7 @@ class DriftTests(unittest.TestCase):
             for f in ROOT.glob("*.md"):
                 shutil.copy(f, d / f.name)
             t = (d / "README.md").read_text(encoding="utf-8")
-            t = t.replace("| `0c-voice-designations` | 0.7 |", "| `0c-voice-designations` | 0.6 |")
+            t = t.replace("| `0c-voice-designations` | 0.8 |", "| `0c-voice-designations` | 0.6 |")
             t = t.replace("| Quick reading | `0a`, `0c` |", "| Quick reading | `0a`, `0c`, `7` |")
             (d / "README.md").write_text(t, encoding="utf-8")
             msgs = [f.message for f in lint(REG, load_snapshot(d, REG)) if f.check == "readme"]
@@ -1798,6 +1946,11 @@ class RunCardCommandTests(unittest.TestCase):
         self._round_trip("workshop", "--rewrite-under", "axis: upward",
                          "--rewrite-at", "diction altitude:high", "--specimen", "SPEC")
         self._round_trip("workshop", "--no-dial-trials", "--specimen", "SPEC")
+
+    def test_blind_and_rewrite_whole_survive(self):
+        self._round_trip("read", "--quick", "--blind", "--specimen", "SPEC")
+        self._round_trip("workshop", "--blind", "all", "--rewrite-whole", "--specimen", "SPEC")
+        self._round_trip("workshop", "--rewrite-whole", "--rewrite-at", "tempo:slow", "--specimen", "SPEC")
 
     def test_all_is_shorthand_and_can_be_narrowed(self):
         def explained(*argv):

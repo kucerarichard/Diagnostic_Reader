@@ -130,9 +130,79 @@ def load_specimen(path: Path, role: str, overrides: Dict[str, str]) -> Specimen:
     return Specimen(path=str(path), text=body, sha256=sha256(raw.encode("utf-8")), meta=meta, role=role)
 
 
+WITHHELD = "withheld by the operator"
+
+
+def _blind_copyright(value: str) -> str:
+    """The copyright status with nobody named in it.
+
+    A pasted notice carries the poet's name. `the user's` says who wrote the poem, and the
+    user's own poem is in copyright too, so it reads as that, under the stricter ceiling.
+    """
+    from .checks import copyright_status                 # deferred: checks imports this module
+
+    status = copyright_status(value)
+    return "in copyright" if status == "the user's" else status or "unknown"
+
+
+def blind_leaks(sp: Specimen, req: Request) -> List[str]:
+    """Places where a blind prompt still says what its card withholds.
+
+    The card is masked and the poem is not touched, so a byline above the text, or a name
+    typed into --ask, goes through to the model.
+    """
+    if not req.blind:
+        return []
+    hidden: List[Tuple[str, str, List[str]]] = []
+    author = sp.meta.get("author", "").strip()
+    if author and author.lower() not in ("the user", "anonymous", "unknown") \
+            and not author.lower().startswith("withheld"):
+        pats = [rf"(?i)(?<!\w){re.escape(author)}(?!\w)"]
+        surname = author.split()[-1].strip(".,")
+        if len(surname) > 2:
+            pats.append(rf"(?<!\w)(?:{re.escape(surname)}|{re.escape(surname.upper())})(?!\w)")
+        hidden.append(("author", author, pats))
+    for key, on in (("edition", True), ("title", req.blind == "all")):
+        value = sp.meta.get(key, "").strip()
+        if on and len(value) > 2 and not value.lower().startswith("withheld"):
+            hidden.append((key, value, [rf"(?i)(?<!\w){re.escape(value)}(?!\w)"]))
+    out = []
+    lines = [l for l in sp.text.split("\n") if l.strip()]
+    for key, value, pats in hidden:
+        hit = next((n for n, l in enumerate(lines, 1) if any(re.search(p, l) for p in pats)), None)
+        if hit:
+            out.append(f"--blind: the {key} ({value}) may still show, at line {hit} of the text: "
+                       f"{lines[hit - 1].strip()[:60]!r}")
+        if req.ask and any(re.search(p, req.ask) for p in pats):
+            out.append(f"--blind: the {key} ({value}) is named in --ask")
+    return out
+
+
+def blind_leaks_in_files(sp: Specimen, req: Request, plan: LoadPlan, snap: Snapshot) -> List[str]:
+    """Framework files in this prompt that name the author or the title being withheld.
+
+    The catalog and the source corpora quote named poems, so a poem they hold can be looked
+    up from inside the prompt.
+    """
+    if not req.blind:
+        return []
+    out = []
+    for key in ("author", "title"):
+        value = sp.meta.get(key, "").strip()
+        if len(value.split()) < 2 or value.lower() == "the user" or value.lower().startswith("withheld"):
+            continue                    # one common word would match anywhere
+        pat = re.compile(rf"(?<!\w){re.escape(value)}(?!\w)", re.I)
+        hits = [f.stem for f in plan.files if pat.search(snap.require(f.stem).read_text())]
+        if hits:
+            out.append(f"--blind: the framework files in this prompt name the {key} ({value}): {', '.join(hits)}")
+    return out
+
+
 def specimen_card(sp: Specimen, req: Request, index: int, total: int, prefix: str = "") -> str:
     m = sp.meta
     title = m.get("title") or Path(sp.path).stem
+    if req.blind:                       # the file's name can be the poet's, so it is no fallback
+        title = "withheld" if req.blind == "all" else m.get("title") or "not given"
     kind = m.get("kind", req.kind)
     unit = m.get("unit", req.unit or "line")
     rows: List[Tuple[str, str]] = []
@@ -146,21 +216,26 @@ def specimen_card(sp: Specimen, req: Request, index: int, total: int, prefix: st
             author = m.get("author", "unknown")
             provenance = m.get("provenance", "found")
         copyright_ = m.get("copyright", "the user's" if provenance == "the user's own draft" else "unknown")
+        found_by = m.get("found by", "the user")
+        if req.blind:
+            author, provenance = WITHHELD, f"{WITHHELD}; do not ask"
+            copyright_ = _blind_copyright(copyright_)
+            found_by = WITHHELD if m.get("found by") else found_by
         rows += [("Author", author), ("Provenance", provenance), ("Copyright", copyright_),
                  ("Kind", kind), ("Unit", unit)]
         if kind != "poem":
-            rows.append(("Found by", m.get("found by", "the user")))
+            rows.append(("Found by", found_by))
         rows.append(("Length", f"{sp.units(unit)} {unit}s"))
     else:
         rows += [("Title", title)]
-        if m.get("author"):
-            rows.append(("Author", m["author"]))
+        if m.get("author") or req.blind:
+            rows.append(("Author", WITHHELD if req.blind else m["author"]))
         if m.get("date"):
-            rows.append(("Date", m["date"]))
+            rows.append(("Date", WITHHELD if req.blind else m["date"]))
         if m.get("edition"):
-            rows.append(("Edition or source", m["edition"]))
+            rows.append(("Edition or source", WITHHELD if req.blind else m["edition"]))
         if m.get("copyright"):
-            rows.append(("Source status", m["copyright"]))
+            rows.append(("Source status", _blind_copyright(m["copyright"]) if req.blind else m["copyright"]))
         rows += [("Kind", kind), ("Unit", unit), ("Length", f"{sp.units(unit)} {unit}s")]
     width = max(len(k) for k, _ in rows) + 1
     card = "\n".join(f"{(k + ':').ljust(width)} {v}" for k, v in rows)
