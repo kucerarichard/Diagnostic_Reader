@@ -166,10 +166,41 @@ def answer_start(lines: list) -> int:
     return i
 
 
+def request_cell(text: str) -> str:
+    """The request as one table cell. A line break inside a cell ends the table."""
+    spans = []
+    for line in text.splitlines():
+        if line.strip():
+            line = line.strip().replace("|", "\\|")
+            spans.append(f"`` {line} ``" if "`" in line else f"`{line}`")
+    return "<br>".join(spans) or "`?`"
+
+
+def without_split_request(lines: list) -> list:
+    """Drop the lines an earlier version spilled out of a Request line row.
+
+    It wrote a request of several lines as it stood, so the rest of the row followed on
+    lines of its own. Those are the script's, and read as notes they would be kept and
+    written again at every rebuild.
+    """
+    out, i = [], 0
+    while i < len(lines):
+        out.append(lines[i])
+        if lines[i].startswith("| Request line | `") and not lines[i].rstrip().endswith("|"):
+            end = i + 1
+            while end < len(lines) and lines[end].strip() and not lines[end].startswith("|"):
+                if lines[end].endswith("` |"):
+                    i = end
+                    break
+                end += 1
+        i += 1
+    return out
+
+
 def strays(lines: list, labels: set) -> list:
     """Operator text in the part of a section the script writes, in order."""
     out, fenced = [], False
-    for line in lines:
+    for line in without_split_request(lines):
         s = line.strip()
         if s.startswith("```"):
             fenced = not fenced
@@ -438,7 +469,7 @@ def main(argv=None) -> int:
               "the run, so the card flags and --split-on are absent by design:", "",
               "```", command_for(task, m, f"{a.run_dir.as_posix()}/{task}"), "```", "",
               "| | |", "|---|---|",
-              f"| Request line | `{m.get('request_line','?')}` |",
+              f"| Request line | {request_cell(m.get('request_line','?'))} |",
               f"| Framework | `{snap}` |",
               f"| Files | {len(m.get('files', []))} |",
               f"| Characters | {m.get('prompt_chars', 0):,} |",

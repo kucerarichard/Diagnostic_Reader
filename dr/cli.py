@@ -543,6 +543,11 @@ def _main(argv: Optional[List[str]]) -> int:
         print("ERROR: --split-on and --split-titles need --run, since each piece is written "
               "to its own file in the run directory and hashed there.", file=sys.stderr)
         return 2
+    if a.label and not a.run:
+        print(f"ERROR: --label names a folder inside a run, so it needs --run. Add --run NAME to save the "
+              f"specimen and this compile under {a.runs_dir.as_posix()}/, or drop --label to write a one-off "
+              f"to {out_dir.as_posix()}/.", file=sys.stderr)
+        return 2
     try:
         if a.run:
             # Read the specimen before the run directory is touched, so that a bad path or a

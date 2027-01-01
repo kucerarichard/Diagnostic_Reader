@@ -408,7 +408,7 @@ The source flag is positional and required. The apparatus never substitutes one 
 | `--chars-per-token F` | estimate divisor, default 4 |
 | `--part-size CHARS` | split the prompt into parts under this size, at file boundaries, for upload limits |
 | `--out DIR` | output directory, default `compiled-run` |
-| `--ask TEXT` | free text appended to the request line, for anything the grammar lacks |
+| `--ask TEXT` | free text appended to the request line, for anything the grammar lacks. The model acts on it, and it loads no files |
 | `--explain` | print the plan instead of compiling |
 | `--json` | machine-readable output |
 | `--framework PATH` | snapshot directory or ZIP; default `$DR_FRAMEWORK`, else the repo root |
@@ -590,7 +590,7 @@ G         Pragmatic and Ethical Devices         22
 python -m unittest discover -s tests
 ```
 
-205 tests, standard library only, under five seconds. They read the framework files in the repository root, so counts and load sets pinned in them move when the bundle does; that is the point.
+208 tests, standard library only, under five seconds. They read the framework files in the repository root, so counts and load sets pinned in them move when the bundle does; that is the point.
 
 | Group | Pins |
 |---|---|

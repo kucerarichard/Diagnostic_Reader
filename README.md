@@ -40,7 +40,7 @@ Limits. The apparatus has no retrieval: it reads the specimen you supply, as `--
 Run everything from the repository root with `python -m dr`. Python 3.9 or later; on Windows, `py -3` stands in for `python` when it isn't on the path. The three commands that prove an install:
 
 ```
-python -m unittest discover -s tests          205 tests, OK (the compiler's own tests; the regression cases are regression/tests/)
+python -m unittest discover -s tests          208 tests, OK (the compiler's own tests; the regression cases are regression/tests/)
 python -m dr lint                             0 errors; the six warnings are the Registry Gaps below
 python -m dr list tests                       fourteen regression cases
 ```
@@ -321,6 +321,32 @@ The compiler masks the card and leaves the poem alone. It warns when the author'
 
 `--blind` is refused with `scan`, `--datum`, and `--account`. A poem by one of the authors a voice is calibrated on gets a warning, because the voice can't stand down for a name it isn't shown.
 
+### Free-Text Requests
+
+`--ask` adds your own words to the end of the request. The model reads them and acts on them, so don't use it for notes to yourself. Those go on the run card, which the model never sees.
+
+Use an option where there is one. An option uses the words the framework files look for and loads the files the request needs; `--ask` loads nothing. Keep `--ask` for what no option covers:
+
+```
+# an option covers this: leave the dials alone
+python -m dr workshop --run swan --label whole-nodials --rewrite-whole --no-dial-trials
+
+# no option covers this: don't let the speaker's way of talking drift
+python -m dr workshop --run swan --label whole-steady --rewrite-whole --no-dial-trials --ask "Keep the speaker's diction, tempo and certainty as they are in the original, except where the confinement changes them."
+```
+
+The "except" is there because some confinements have to change the wording to work.
+
+Some ordinary words are commands or have a set meaning in the framework files:
+
+| In `--ask` | The model may take it as |
+|---|---|
+| `confinement rewrites` | a request for two separate trials, which conflicts with `--rewrite-whole` |
+| `dial trial` | a request for a dial trial, without the dial file that `--dial-trial` loads |
+| `voice` | ASSAY, PLUMB, or another commentator; write "the speaker" for the voice in the poem |
+
+To compare two runs, give both the same `--ask` and the same extra options, so that the one thing you changed is the only difference.
+
 ### Output
 
 Each compile writes three files. `prompt.md` is the one thing you give to a model. `build-manifest.json` records the request, every framework file with its hash, the specimen with its hash, and the token estimate; nothing in it carries a timestamp, so the same inputs produce the same bytes on any machine. `command.txt` is the one line you typed, which is exactly what a timestamp-free manifest cannot hold, written so it pastes back into the shell you used.
@@ -356,7 +382,7 @@ For a file holding several poems, `--split-on` cuts it into one carded specimen 
 
 Three things are refused, because a run directory is a record: overwriting a compile that exists, replacing a specimen other compiles are pinned to, and naming a run with no specimen to start it. `--force` covers the first two, and a refusal leaves nothing behind.
 
-`--out DIR` still writes a compile wherever you point it, for a one-off that does not need a run.
+Without `--run`, a compile is a one-off. It goes to `compiled-run/`, nothing saves the specimen beside it, and the next one-off overwrites it. `--label` names a folder inside a run, so it is refused without `--run`. `--out DIR` sends a one-off somewhere else.
 
 Give `prompt.md` to the model, by upload where the shell takes one, and save the reply beside it as `output.md`. That is the name the existing runs use and the one the `verify` examples assume; a read produces a reading and a workshop a treatment, so the file is named for its place rather than its contents. The directory is then a complete record of what was asked, what was loaded, what was read, and what came back. `tools/run-card.py` gathers it onto the run card afterwards, taking the conditions from the manifests and the commands from the `command.txt` files, so nothing has to be copied down by hand. The two things no file knows are which model ran the prompt and what it was told beyond the prompt, and those matter most when a prompt goes to an agent rather than a chat.
 
@@ -784,13 +810,15 @@ A found text's provenance is `found`, which admits both the standard reading and
 
 Five voice modules can take zones in a reading. A voice declares its zones, governs only those, and speaks in its own person inside them. The default register governs everything else.
 
-| Designation | Calibration source | Unit | Fires when | Holds silent when |
-|---|---|---|---|---|
-| ASSAY | Rother | a ranking | A work is valued above or below what its inheritance earns | No misfiling to correct |
-| PLUMB | Harris | a witness | A system hides its cost and there's ground to stand on | No ground, or the subject sits above the body |
-| TARE | Kowit | a relationship | Cost is laundered or a reader is gated | A difficult poem earns its difficulty |
-| RETICLE | Perloff | a genealogy | A procedure is present and misnamed as noise | The force is narrative, bodily, or vernacular |
-| DATUM | Hersh | a record | An official account and a record both exist | Either is missing, or interpretation was asked for |
+| Designation | The word | Calibration source | Unit | Fires when | Holds silent when |
+|---|---|---|---|---|---|
+| ASSAY | a test of a metal's purity; here, whether a work is worth its ranking | Rother | a ranking | A work is valued above or below what its inheritance earns | No misfiling to correct |
+| PLUMB | to find a depth with a weighted line; here, how deep the cost goes | Harris | a witness | A system hides its cost and there's ground to stand on | No ground, or the subject sits above the body |
+| TARE | the container's weight, which a scale subtracts by resetting to zero; here, the dressing comes off to find the poem's true weight | Kowit | a relationship | Cost is laundered or a reader is gated | A difficult poem earns its difficulty |
+| RETICLE | the grid of lines in an eyepiece; here, a measuring grid laid over the page | Perloff | a genealogy | A procedure is present and misnamed as noise | The force is narrative, bodily, or vernacular |
+| DATUM | the fixed point measurements are taken from; here, the record an account is measured against | Hersh | a record | An official account and a record both exist | Either is missing, or interpretation was asked for |
+
+The names describe what each voice does and have no connection to the critics. If a voice's source changed, its name would stay.
 
 Every voice can hold the closing verdict and a triangulated commentary paragraph, and every voice except DATUM can translate the device inventory into its register. Each also holds special zones: ASSAY an institutional-rhetoric auxiliary; PLUMB a body-in-system witness section; TARE the cult-gating, body-cost, and moral-substrate diagnostics; RETICLE lineage placement and a re-readability test; DATUM the omission audit.
 
@@ -1195,6 +1223,8 @@ After each section, reply in the chat with one of these:
 Sections follow the poem's own divisions, at about twelve lines or fewer each. Each one ships with a `Carried` line, for what later sections now depend on, and a `Seam` line, for where it strained.
 
 It takes one trial, so it is refused with `--all` or with two trial flags. To hold two confinements at once, join them: `--rewrite-under "withheld case + flat predicate"`. The `host form` dial isn't available, because a whole poem recast in a borrowed form is an engine swap.
+
+No dial is turned unless you name one. `--no-dial-trials` also says so in the request. To keep the speaker's way of talking from drifting, add the `--ask` shown under Free-Text Requests.
 
 A whole rewrite is still a trial. The trial firewall applies to it, and it isn't offered as the poem's next draft. For a poem in copyright, save the assembled rewrite by itself and check how much of the original it kept; the limit is a quarter of the words and no two consecutive lines:
 

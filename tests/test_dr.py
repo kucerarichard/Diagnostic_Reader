@@ -611,6 +611,15 @@ class CliCompileTests(unittest.TestCase):
         self.assertIn("Nothing written", err)
         self.assertFalse((self.tmp / "run").exists())
 
+    def test_a_label_without_a_run_is_refused(self):
+        dest = self.tmp / "one-off"
+        argv = ["read", "--quick", "--specimen", str(self.tmp / "draft.txt"), "--out", str(dest)]
+        code, _, err = self.run_cli(*argv, "--label", "whole")
+        self.assertEqual(code, 2)
+        self.assertIn("--label names a folder inside a run, so it needs --run", err)
+        self.assertFalse(dest.exists())
+        self.assertEqual(self.run_cli(*argv)[0], 0)
+
     def test_multi_specimen_metadata_conflict(self):
         code, _, err = self.run_cli("read", "--quick", "--specimen", str(self.tmp / "draft.txt"),
                                     "--specimen", str(TYGER), "--title", "x", "--out", str(self.tmp / "run"))
@@ -1886,6 +1895,54 @@ class RunCardTypedCommandTests(unittest.TestCase):
             card, said = self._card(rc, run)
             self.assertIn(rc.TYPED_PLACEHOLDER, card)
             self.assertNotIn("carried forward", said)
+
+
+class RunCardRequestRowTests(unittest.TestCase):
+    """A workshop request can run to several lines, and its table row cannot."""
+
+    _script, _card = RunCardTypedCommandTests._script, RunCardTypedCommandTests._card
+
+    def _workshop(self, td, *extra):
+        run = Path(td) / "a-run"
+        out = run / "workshop"
+        out.mkdir(parents=True)
+        spec = run / "specimen.txt"
+        spec.write_text("Title: T\n\na line of verse\n", encoding="utf-8")
+        code = cli.main(["--framework", str(ROOT), "workshop", "--specimen", str(spec),
+                         "--no-dial-trials", "--rewrite-whole", *extra, "--out", str(out)])
+        self.assertEqual(code, 0)
+        request = json.loads((out / "build-manifest.json").read_text(encoding="utf-8"))["request_line"]
+        self.assertIn("\n", request)
+        return run, request
+
+    def test_a_request_of_several_lines_is_one_row(self):
+        with tempfile.TemporaryDirectory() as td:
+            run, request = self._workshop(td, "--ask", "weigh `phoning` | the title")
+            card, _ = self._card(self._script(), run)
+            table = card.split("## workshop", 1)[1].split("|---|---|\n", 1)[1]
+            rows = table.split("\n\nLoad set:", 1)[0].splitlines()
+            self.assertEqual(len(rows), 6, rows)
+            self.assertTrue(all(r.startswith("| ") and r.endswith(" |") for r in rows), rows)
+            self.assertEqual(rows[0].count("<br>"), len(request.splitlines()) - 1)
+            self.assertIn("weigh `phoning` \\| the title", rows[0])
+
+    def test_rebuilding_a_card_with_a_split_row_mends_it(self):
+        """The spilled lines were taken for notes and copied again at every rebuild."""
+        with tempfile.TemporaryDirectory() as td:
+            run, request = self._workshop(td)
+            rc = self._script()
+            card, _ = self._card(rc, run)
+            row = next(x for x in card.splitlines() if x.startswith("| Request line |"))
+            split = card.replace(row, f"| Request line | `{request}` |")
+            split = split.replace("TODO Model: which model ran it, and how it got the prompt.",
+                                  "Model: one I trust")
+            (run / "RUN-CARD.md").write_text(split, encoding="utf-8")
+            for _ in range(2):
+                card, _ = self._card(rc, run)
+                self.assertIn(row, card)
+                self.assertEqual(card.count("Model: one I trust"), 1)
+                for line in request.splitlines()[1:]:
+                    self.assertEqual(card.count(line), 1, f"{line!r} was copied as a note")
 
 
 class RunCardCommandTests(unittest.TestCase):
