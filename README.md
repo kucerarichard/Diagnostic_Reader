@@ -1222,6 +1222,19 @@ After each section, reply in the chat with one of these:
 
 Sections follow the poem's own divisions, at about twelve lines or fewer each. Each one ships with a `Carried` line, for what later sections now depend on, and a `Seam` line, for where it strained.
 
+In a `redo` note, name the section and the object or action to change. This one, from the phoning run, moved a sign from a closed picture house to the speaker's kitchen phone:
+
+```text
+redo section 1, and put the inscription on something that belongs to the phone, such as a do-not-call notice, instead of the picture house
+```
+
+The irony came from the new object: the card above a silent phone reads NO INCOMING CALLS. Asked for more irony in general terms, the chat drifted into prose and couldn't be used again. Decide what in the poem would produce the effect, and ask for that.
+
+- Start with `redo`. A message without one of the replies above may be answered as ordinary chat.
+- Change one thing in each note, and name any line you want kept.
+- Read the plan's `Hold` line first. In the same run, the one for petition only ruled out irony, so a note asking for it would work against the trial.
+- Save a version you like before you redo it. A bad version stays in the chat and can pull the next one toward it. If the chat app lets you edit an earlier message, go back to the last good point and send a new note from there.
+
 It takes one trial, so it is refused with `--all` or with two trial flags. To hold two confinements at once, join them: `--rewrite-under "withheld case + flat predicate"`. The `host form` dial isn't available, because a whole poem recast in a borrowed form is an engine swap.
 
 No dial is turned unless you name one. `--no-dial-trials` also says so in the request. To keep the speaker's way of talking from drifting, add the `--ask` shown under Free-Text Requests.
